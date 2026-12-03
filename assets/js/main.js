@@ -150,9 +150,78 @@
     });
   }
 
+  // ---- countdown to the first post ---------------------------------
+  // The clock ships hidden and the date is in the prose above it, so
+  // without JavaScript a reader still learns when the blog starts.
+  function launch() {
+    var root = document.getElementById("launch");
+    if (!root) { return; }
+
+    var at = Date.parse(root.getAttribute("data-at"));
+    if (isNaN(at)) { return; }
+
+    var clock = document.getElementById("launch-clock");
+    var live = document.getElementById("launch-live");
+    var cells = {};
+    [].forEach.call(root.querySelectorAll("[data-unit]"), function (el) {
+      cells[el.getAttribute("data-unit")] = el;
+    });
+    if (!cells.days) { return; }
+
+    var timer = null;
+
+    // The markup ships the Eastern time, which is what a reader with
+    // JavaScript off sees. Everyone else gets it in their own zone.
+    var when = root.querySelector("time[datetime]");
+    if (when && window.Intl && Intl.DateTimeFormat) {
+      try {
+        when.textContent = new Intl.DateTimeFormat(undefined, {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "short"
+        }).format(new Date(at));
+      } catch (e) {
+        /* leave the Eastern text in place */
+      }
+    }
+
+    function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+    function tick() {
+      var left = at - Date.now();
+
+      if (left <= 0) {
+        if (clock) { clock.hidden = true; }
+        if (live) { live.hidden = false; }
+        if (timer) { clearTimeout(timer); }
+        return;
+      }
+
+      var secs = Math.floor(left / 1000);
+      var days = Math.floor(secs / 86400);
+
+      cells.days.textContent = String(days);
+      cells.hours.textContent = pad(Math.floor(secs / 3600) % 24);
+      cells.minutes.textContent = pad(Math.floor(secs / 60) % 60);
+      cells.seconds.textContent = pad(secs % 60);
+
+      var label = cells.days.nextElementSibling;
+      if (label) { label.textContent = days === 1 ? "day" : "days"; }
+
+      if (clock) { clock.hidden = false; }
+      timer = setTimeout(tick, 1000 - (Date.now() % 1000));
+    }
+
+    tick();
+  }
+
   function start() {
     tags();
     flow();
+    launch();
 
     var saved = get();
     if (saved !== "day" && saved !== "night") {

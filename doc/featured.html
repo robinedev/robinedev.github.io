@@ -1,0 +1,48 @@
+---
+layout: page
+title: Featured
+permalink: /doc/featured/
+description: >-
+  Writing, talks, and anything else of mine that lives on someone
+  else's site.
+---
+
+<div class="page-head">
+  <h1>Featured</h1>
+  <p class="standfirst">
+    Things of mine that live on someone else&rsquo;s site.
+  </p>
+</div>
+
+{% if site.data.featured and site.data.featured != empty %}
+  <ul class="work-list">
+    {% for item in site.data.featured %}
+      <li>
+        <a href="{{ item.url }}">{{ item.title }}</a>
+        <span>
+          {% if item.where %}<em class="where">{{ item.where }}</em>{% endif %}
+          {{ item.note }}
+        </span>
+        {% if item.video %}
+          <div class="video-embed">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/{{ item.video }}"
+              title="{{ item.title }}"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="encrypted-media; picture-in-picture; fullscreen"
+              allowfullscreen></iframe>
+          </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+<div class="prose">
+  <p>
+    Everything I&rsquo;ve contributed is
+    <a href="https://github.com/fleetdm/fleet/pulls?q=is%3Apr+author%3Arobinedev">on GitHub</a>
+    if you want the full list.
+  </p>
+</div>

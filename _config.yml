@@ -1,0 +1,72 @@
+# ===== aube paul // jekyll config =====
+# No gem-based theme and no plugins on purpose: every layout, style and
+# script in this repo is local and readable, so there is no third-party
+# code in the build path. GitHub Pages only needs this file to resolve
+# the layouts in _layouts/.
+
+title: Aube Paul · IT Engineer
+handle: aubep
+tagline: Building IT infrastructure for startups
+description: Blog of Aube, ex-HashiCorp IT Engineer and avid tea lover
+author: Aube Paul
+role: IT engineer
+bio: >-
+  I build IT infrastructures for startups! Anything from device
+  endpoints, identity, and paperwork for audit trails.
+
+# shown under your name in the sidebar. delete the line to hide it.
+pronouns:
+
+# sidebar link list. add a row, it appears. delete the block to hide it.
+elsewhere:
+  - label: github
+    text: robinedev
+    url: https://github.com/robinedev
+  - label: linkedin
+    text: aubep
+    url: https://www.linkedin.com/in/aubep/
+  - label: tea chat
+    text: book a time
+    url: https://calendar.app.google/N1T7zn7EtQMpVNeX8
+  - label: rss
+    text: subscribe
+    url: /feed.xml
+    icon: rss
+
+# the sidebar block. edit freely, delete to hide it.
+now:
+  - label: "Studying For:"
+    text: Okta Certified Professional
+  - label: reading
+    text: "Building Microservices: Designing Fine-Grained Systems"
+  - label: steeping
+    text: hibiscus
+  - label: tending
+    text: two jade bonsai, and rather a lot of succulents
+url: https://robinedev.io
+baseurl: ""
+
+# ===== build =====
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+permalink: /doc/blog/:title/
+timezone: America/New_York
+
+# ===== front matter defaults =====
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: page
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+
+exclude:
+  - README.md
+  - .gitignore
+  - preview

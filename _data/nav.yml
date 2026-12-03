@@ -1,0 +1,15 @@
+# ===== sidebar nav =====
+# One entry per page. Order here is the order shown.
+
+- title: Home
+  url: /
+- title: About
+  url: /doc/about/
+- title: README
+  url: /doc/readme/
+- title: Blog
+  url: /doc/blog/
+- title: Featured
+  url: /doc/featured/
+- title: Contact
+  url: /doc/contact/

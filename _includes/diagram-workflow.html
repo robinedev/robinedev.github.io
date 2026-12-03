@@ -1,0 +1,68 @@
+{%- comment -%}
+  Four stages, each one expandable. Plain HTML rather than SVG so it
+  is keyboard accessible, reflows on a phone, and picks up the theme
+  colours. Behaviour lives in assets/js/main.js, flow().
+
+  Without JavaScript every panel stays visible, so the content is
+  never hidden behind a script.
+{%- endcomment -%}
+<div class="flow" id="flow">
+  <p class="flow-label">how a request moves</p>
+
+  <ol class="flow-track">
+    <li>
+      <button type="button" class="flow-step" id="flow-b1"
+              aria-expanded="false" aria-controls="flow-p1">
+        <span class="flow-num">1</span>
+        <span class="flow-name">Requirements</span>
+        <span class="flow-note">what you need, in my words</span>
+      </button>
+    </li>
+    <li>
+      <button type="button" class="flow-step" id="flow-b2"
+              aria-expanded="false" aria-controls="flow-p2">
+        <span class="flow-num">2</span>
+        <span class="flow-name">Design</span>
+        <span class="flow-note">written up, open to comment</span>
+      </button>
+    </li>
+    <li>
+      <button type="button" class="flow-step" id="flow-b3"
+              aria-expanded="false" aria-controls="flow-p3">
+        <span class="flow-num">3</span>
+        <span class="flow-name">Build</span>
+        <span class="flow-note">tried small first, then rolled out</span>
+      </button>
+    </li>
+    <li>
+      <button type="button" class="flow-step" id="flow-b4"
+              aria-expanded="false" aria-controls="flow-p4">
+        <span class="flow-num">4</span>
+        <span class="flow-name">Handover</span>
+        <span class="flow-note">written down and yours to keep</span>
+      </button>
+    </li>
+  </ol>
+
+  <div class="flow-panel" id="flow-p1" role="region" aria-labelledby="flow-b1">
+    <p>I'll write back what I understood, so you can check I've got
+      it right before anything starts.</p>
+  </div>
+  <div class="flow-panel" id="flow-p2" role="region" aria-labelledby="flow-b2">
+    <p>I'll put the plan in a short document everyone can read and
+      comment on. For bigger changes that's a more formal write-up,
+      called an RFC.</p>
+  </div>
+  <div class="flow-panel" id="flow-p3" role="region" aria-labelledby="flow-b3">
+    <p>A small group tries it first. Once it's working nicely for
+      them, I roll it out to everyone and automate the repetitive
+      parts.</p>
+  </div>
+  <div class="flow-panel" id="flow-p4" role="region" aria-labelledby="flow-b4">
+    <p>You get written instructions for all of it, so everything
+      keeps running smoothly even when I'm not around.</p>
+  </div>
+
+  <p class="flow-foot">I use Jira, or whatever project management tool
+    you already have, to track the work.</p>
+</div>

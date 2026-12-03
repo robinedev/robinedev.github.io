@@ -1,0 +1,86 @@
+---
+layout: default
+title: Blog
+permalink: /doc/blog/
+description: >-
+  Tech news I have thoughts about, what I'm building, and notes from
+  projects and events.
+---
+
+<div class="page-head longform">
+  <h1>Blog</h1>
+  <p class="standfirst">
+    Tech news I&rsquo;ve got thoughts about, whatever I&rsquo;m
+    building at the moment, and notes from projects and events.
+  </p>
+</div>
+
+<div class="prose longform">
+  <p>
+    Some of these are notes to myself that just happen to be public,
+    and others are me explaining something properly.
+  </p>
+</div>
+
+<div class="rule"></div>
+
+{% if site.posts.size > 0 %}
+  {% assign tag_list = site.tags | sort %}
+  {% if tag_list.size > 0 %}
+    <div class="tag-filter" id="tag-filter">
+      <label class="block-title" for="tag-search">filter by tag</label>
+      <input type="search" id="tag-search" class="tag-search"
+             placeholder="start typing a tag" autocomplete="off" />
+      <div class="tag-cloud">
+        <a class="tag-chip is-on" href="#all" data-tag="">everything</a>
+        {% for t in tag_list %}
+          <a class="tag-chip" href="#{{ t[0] | slugify }}" data-tag="{{ t[0] | slugify }}">#{{ t[0] }}<span class="tag-count">{{ t[1] | size }}</span></a>
+        {% endfor %}
+      </div>
+      <p class="tag-empty" id="tag-empty" hidden>
+        Nothing filed under that one yet.
+        <a href="#all">Show everything</a>
+      </p>
+    </div>
+  {% endif %}
+
+  <div class="entries longform" id="entries">
+    {% for post in site.posts %}
+      <article class="entry" data-tags="{% for t in post.tags %}{{ t | slugify }} {% endfor %}">
+        <p class="meta">
+          <span>{{ post.date | date: "%b %-d, %Y" | downcase }}</span>
+          {% if post.reading_time %}
+            <span class="dot">&middot;</span><span>{{ post.reading_time }}</span>
+          {% endif %}
+          {% if post.tags and post.tags != empty %}
+            <span class="dot">&middot;</span>
+            <span class="entry-tags">{% for t in post.tags %}<a href="#{{ t | slugify }}">#{{ t }}</a>{% endfor %}</span>
+          {% endif %}
+        </p>
+        <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
+        <p>{{ post.description | default: post.excerpt | strip_html | truncate: 200 }}</p>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  {% comment %}
+    No posts yet, so this page renders the intro and stops. A reader
+    sees nothing here, not a note about empty folders.
+
+    To publish the first one: write it in _drafts/, then move it to
+    _posts/ and rename it with the date in front, like
+    2026-03-14-what-i-learned.md. The date in the filename is what
+    Jekyll goes by, so it has to match the one in the front matter.
+    There is a scaffold ready to go in _drafts/your-first-post.md.
+
+    This block is a Liquid comment, so it is stripped at build time
+    and never reaches the browser or the page source.
+  {% endcomment %}
+{% endif %}
+
+<div class="prose">
+  <p class="feed-note">
+    New posts turn up in any feed reader if you
+    <a href="{{ '/feed.xml' | relative_url }}">subscribe here</a>.
+  </p>
+</div>

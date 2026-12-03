@@ -1,0 +1,47 @@
+# Anything of mine that lives on someone else's site.
+# Add a row and it shows up on /doc/featured/. Newest first.
+#
+#   title  what to call it
+#   where  the outlet or platform
+#   url    where it lives
+#   note   one line on what it is
+#   video  optional. a YouTube id, and the player appears under the entry.
+#          just the id, not the whole url: dQw4w9WgXcQ
+
+- title: A single asterisk left Alpine Linux open for ten years
+  where: Fleet
+  url: https://fleetdm.com/industry-news/sshhole-openssh-alpine-password-bypass
+  note: Covered the same week by BleepingComputer and CSO Online.
+
+- title: Your Windows patch report can't see Microsoft Paint
+  where: Fleet
+  url: https://fleetdm.com/industry-news/microsoft-paint-cve-2026-83844-default-apps
+  note: Picked up by Dark Reading and Cybernews.
+
+- title: Firefox Enterprise, and whether it's worth managing
+  where: Fleet
+  url: https://fleetdm.com/industry-news/firefox-enterprise-what-it-means-for-it
+  note: For admins weighing up whether to manage a second browser.
+
+- title: The swan in a suit
+  where: LinkedIn
+  url: https://lnkd.in/p/eQed9RYR
+  note: >-
+    A launch post pitched as a two panel comic. Fleet's CEO turned up
+    in the comments to add detail rather than hitting like, which is
+    my bar now.
+
+- title: November newsletter
+  where: Fleet
+  url: https://fleetdm.com/newsletters/newsletter-2026-11
+  note: Monthly roundup, November 2026.
+
+- title: October newsletter
+  where: Fleet
+  url: https://fleetdm.com/newsletters/newsletter-2026-10
+  note: Monthly roundup, October 2026.
+
+- title: September newsletter
+  where: Fleet
+  url: https://fleetdm.com/newsletters/newsletter-2026-09
+  note: Monthly roundup, September 2026.

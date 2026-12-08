@@ -1,0 +1,38 @@
+# Featured projects on the home page. Newest or proudest first.
+# Add a row and it shows up. Delete a row and it goes away.
+#
+#   title  what to call it
+#   tags   a few short words, shown above the title
+#   note   one or two lines on what it was and why it mattered
+#   url    optional. where to read more. a path on this site or a full link
+
+- title: One MDM for the whole fleet
+  tags: [Jamf, Fleet, EDR]
+  note: >-
+    Moved about a hundred machines onto a single management
+    platform and rolled out EDR alongside it, so every device now
+    takes its orders from one set of profiles.
+  url: /doc/about/
+
+- title: Onboarding off one HR record
+  tags: [Okta, SCIM, HRIS]
+  note: >-
+    Put thirty-odd apps behind Okta with SCIM, which means a new
+    hire's accounts, groups, and laptop all flow from a single HR
+    record.
+  url: /doc/about/
+
+- title: Audit ready, all year
+  tags: [SOC 2, HITRUST, ISO 27001]
+  note: >-
+    Built device and identity controls that line up with SOC 2,
+    HITRUST, and ISO 27001, while Vanta keeps the evidence tidy
+    between audits.
+  url: /doc/about/
+
+- title: Writing for Mac admins
+  tags: [Fleet, CVEs, newsletter]
+  note: >-
+    I write the industry news and the monthly newsletter at Fleet,
+    aimed at the folks who are out there patching the machines.
+  url: /doc/featured/

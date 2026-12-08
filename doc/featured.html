@@ -10,8 +10,33 @@ description: >-
 <div class="page-head">
   <h1>Featured</h1>
   <p class="standfirst">
-    Things of mine that live on someone else&rsquo;s site.
+    Things I&rsquo;ve built, plus writing of mine that lives on
+    someone else&rsquo;s site.
   </p>
+</div>
+
+<div class="prose">
+  <h2>Projects</h2>
+</div>
+
+<ul class="projects featured-projects">
+  <li class="project project-play">
+    <p class="project-tags">JavaScript &middot; no dependencies</p>
+    <h3><a href="{{ '/doc/projects/zero-touch-tactics/' | relative_url }}">Zero Touch Tactics</a></h3>
+    <p>A small strategy game about IT basics, where each tool is the
+      real fix for one kind of incident. It has a one-minute tutorial,
+      five maps, and short notes that explain each matchup. You can play
+      the whole thing right here, or read
+      <a href="{{ '/doc/projects/zero-touch-tactics/' | relative_url }}">how it maps to real IT</a>.</p>
+  </li>
+</ul>
+
+<div class="featured-game">
+  {% include zero-touch-tactics.html %}
+</div>
+
+<div class="prose">
+  <h2>Writing and posts</h2>
 </div>
 
 {% if site.data.featured and site.data.featured != empty %}

@@ -2,7 +2,7 @@
 
 My personal site and blog. Static, built by GitHub Pages with Jekyll.
 
-Live at **https://robinedev.github.io**
+Live at **https://robinedev.io**
 
 ## Dependencies
 
@@ -19,21 +19,37 @@ reader asks for it, so a page nobody comments on makes no third party
 request at all. Delete `_includes/comments.html` and the two lines that
 include it to remove it entirely.
 
+## Zero Touch Tactics
+
+The small IT strategy game on the home page, the Featured page, and
+`/doc/projects/zero-touch-tactics/`. Its own repo,
+**[robinedev/zero-touch-tactics](https://github.com/robinedev/zero-touch-tactics)**,
+has the full write-up and the feedback form. This site carries a copy
+of the game in `assets/js/tactics.js` and `_includes/zero-touch-tactics.html`,
+with its styles under "Zero Touch Tactics" in `assets/css/main.css`.
+
 ## Layout
 
 ```text
 .
 ├── _config.yml          site settings, bio, "currently" block
-├── _data/nav.yml        sidebar nav
-├── _includes/           inline SVG figures, comments block
+├── _data/
+│   ├── nav.yml          sidebar nav
+│   ├── projects.yml     home page project cards
+│   └── featured.yml     writing listed on the Featured page
+├── _includes/
+│   ├── zero-touch-tactics.html   the game's markup, included where it's embedded
+│   └── comments.html, diagram-workflow.html
 ├── _layouts/            default (sidebar shell), page, post
 ├── _posts/              YYYY-MM-DD-slug.md
 ├── assets/
 │   ├── css/main.css     the whole theme, color tokens at the top
 │   ├── js/main.js       day/night steep toggle, comment loader
+│   ├── js/tactics.js    Zero Touch Tactics, commented top to bottom
 │   ├── images/avatar.png
 │   └── favicon.svg
 ├── doc/                 content pages
+│   └── projects/zero-touch-tactics.html   the game's project page
 ├── index.html
 └── 404.html
 ```

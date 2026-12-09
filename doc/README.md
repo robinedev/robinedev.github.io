@@ -9,7 +9,10 @@ description: >-
 
 # Readme.md
 
-A bit about how I work, and how I communicate while I'm doing it.
+Most of the IT problems I inherit were never technical. Someone left,
+and the only copy of how it worked left with them.
+
+So here's how I work, and how I talk to you while I'm doing it.
 
 ## When you send me something
 
@@ -25,7 +28,7 @@ to draw one up and walk through it with you.
 
 For anything with real consequences I like to write it up as an RFC,
 usually from the
-[HashiCorp template](https://www.hashicorp.com/en/how-hashicorp-works/articles/rfc-template),
+[HashiCorp template](https://www.hashicorp.com/en/how-hashicorp-works/articles/rfc-template).
 That keeps the reasoning out in the open, with room for everyone to
 weigh in. I'm happy to use whatever your team already runs on.
 
@@ -83,3 +86,6 @@ Whatever I build should keep running without me, automated and
 documented and owned in one place. And if something goes wrong, or
 turns out to be outside my lane, you'll hear it from me early. Usually
 with a name of someone better placed to help.
+
+The job isn't done when it works. It's done when it keeps working
+without me.

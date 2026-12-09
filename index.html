@@ -3,17 +3,78 @@ layout: default
 title: Home
 permalink: /
 description: >-
-  Aube Paul, IT engineer. Endpoints, identity, and security operations
-  for startups. Previously HashiCorp and TravelPerk.
+  Aube Paul, Mac admin and IT engineer. Endpoints, identity, and
+  security operations for startups. Previously HashiCorp and Perk.
 ---
 
 <div class="page-head">
+  <p class="kicker">Mac admin &middot; IT engineer</p>
   <h1>Hi, I&rsquo;m Aube.</h1>
   <p class="standfirst">
-    I find the gaps in IT and close them. Mostly endpoints, identity,
-    and compliance.
+    I find the gaps in IT and close them, which mostly means Macs, MDM,
+    identity, and the compliance work that tags along with all three.
   </p>
+  <ul class="stack" aria-label="Tools I work with">
+    <li>Jamf</li>
+    <li>Fleet</li>
+    <li>Intune</li>
+    <li>Okta</li>
+    <li>Google Workspace</li>
+    <li>Vanta</li>
+    <li>Bash &amp; Python</li>
+  </ul>
 </div>
+
+<div class="rule-mark"><span>&#10087;</span></div>
+
+<section aria-labelledby="projects-h">
+  <div class="prose">
+    <h2 id="projects-h">Featured projects</h2>
+  </div>
+
+  <ul class="projects">
+    {% for p in site.data.projects %}
+      <li class="project">
+        {% if p.tags %}
+          <p class="project-tags">{{ p.tags | join: ' &middot; ' }}</p>
+        {% endif %}
+        <h3>
+          {% if p.url %}
+            <a href="{% if p.url contains '://' %}{{ p.url }}{% else %}{{ p.url | relative_url }}{% endif %}">{{ p.title }}</a>
+          {% else %}
+            {{ p.title }}
+          {% endif %}
+        </h3>
+        <p>{{ p.note }}</p>
+      </li>
+    {% endfor %}
+    <li class="project project-play">
+      <p class="project-tags">JavaScript &middot; no dependencies</p>
+      <h3><a href="{{ '/doc/projects/zero-touch-tactics/' | relative_url }}">Zero Touch Tactics</a></h3>
+      <p>A small strategy game where MDM, SSO, MFA, and GitOps take on
+        the incidents they fix, from phishing to a rogue AI agent. Every
+        round is a new map, and you can play it right below.</p>
+    </li>
+  </ul>
+</section>
+
+<div class="rule-mark"><span>&#10087;</span></div>
+
+<section class="zt-section" id="play" aria-labelledby="play-h">
+  <div class="prose">
+    <h2 id="play-h">Play a round</h2>
+    <p>
+      Zero Touch Tactics is a small strategy game where each IT tool is
+      the real fix for a certain kind of incident, like MDM for Shadow IT
+      or SSO for phishing. Every round is a new map, there&rsquo;s a
+      one-minute tutorial, and the
+      <a href="{{ '/doc/projects/zero-touch-tactics/' | relative_url }}">project page</a>
+      explains how it all maps to real IT work.
+    </p>
+  </div>
+
+  {% include zero-touch-tactics.html %}
+</section>
 
 <div class="rule-mark"><span>&#10087;</span></div>
 
@@ -39,7 +100,13 @@ description: >-
       building right now, and notes from projects and events.</span>
   </li>
   <li>
+    <span class="ll-name"><a href="{{ '/doc/featured/' | relative_url }}">Featured</a></span>
+    <span class="ll-note">Writing and posts of mine that live on someone
+      else&rsquo;s site.</span>
+  </li>
+  <li>
     <span class="ll-name"><a href="{{ '/doc/contact/' | relative_url }}">Contact</a></span>
     <span class="ll-note">Say hi, or grab a slot for a tea chat.</span>
   </li>
 </ul>
+

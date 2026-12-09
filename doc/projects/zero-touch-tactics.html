@@ -1,0 +1,113 @@
+---
+layout: default
+title: Zero Touch Tactics
+permalink: /doc/projects/zero-touch-tactics/
+description: >-
+  A small strategy game about IT basics, where MDM, SSO, MFA, GitOps,
+  patching, and disk encryption each take on the incidents they fix.
+---
+
+<div class="page-head">
+  <p class="kicker">Project &middot; browser game</p>
+  <h1>Zero Touch Tactics</h1>
+  <p class="standfirst">
+    Most IT security comes down to a handful of tools, each one built to
+    stop a specific kind of problem. This game turns that idea into a
+    small turn-based strategy game you can finish in a few minutes.
+  </p>
+</div>
+
+{% include zero-touch-tactics.html %}
+
+<div class="prose zt-notes">
+  <h2>How to play</h2>
+  <p>
+    Your IT tools are the blue pieces and the incidents are red. On your
+    turn, each tool can move once and act once, and then the incidents
+    take their turn. Send each tool after the incident it fixes for a
+    best match, which deals extra damage, and keep your weaker tools out
+    of reach.
+  </p>
+  <ul>
+    <li>Every round is a new map, from a server room to a coffee
+      shop.</li>
+    <li>A gray laptop sits on each map, and any tool that walks up to it
+      enrolls it onto your team.</li>
+    <li>Your squad carries one hotfix, which restores 8 HP, and one
+      security key, which adds 2 defense.</li>
+    <li>Every incident has a special move that mirrors the real thing.
+      Phishing steals the login of a tool it knocks out and turns it
+      against you, password spray locks a tool in place, and a rogue AI
+      agent hits twice.</li>
+    <li>Tap any piece to see its full stats, and tap a target once to
+      see the battle forecast before you commit.</li>
+    <li>Short field notes explain each matchup the first time you see
+      it.</li>
+  </ul>
+
+  <h2>How it maps to real IT</h2>
+  <ul class="link-list">
+    <li>
+      <span class="ll-name">MDM</span>
+      <span class="ll-note">Fixes Shadow IT. An enrolled device gets the
+        same settings, updates, and security as everything else, whether
+        it runs macOS, Windows, or Linux.</span>
+    </li>
+    <li>
+      <span class="ll-name">SSO</span>
+      <span class="ll-note">Fixes phishing, since people sign in once at
+        the identity provider instead of typing passwords into every app.
+        It also reins in a rogue AI agent, because each agent gets its own
+        login with only the access it needs.</span>
+    </li>
+    <li>
+      <span class="ll-name">MFA</span>
+      <span class="ll-note">Fixes password spray, because a guessed
+        password isn&rsquo;t enough on its own.</span>
+    </li>
+    <li>
+      <span class="ll-name">GitOps</span>
+      <span class="ll-note">Fixes config drift by keeping the right
+        settings in a git repo, and slows down a malicious insider since
+        every change needs a second person to approve it.</span>
+    </li>
+    <li>
+      <span class="ll-name">Patching</span>
+      <span class="ll-note">Fixes zero-days by getting the vendor&rsquo;s
+        fix installed before attackers can use the hole.</span>
+    </li>
+    <li>
+      <span class="ll-name">Encryption</span>
+      <span class="ll-note">Fixes lost laptops, as an encrypted disk
+        leaves a stranger with hardware and no data.</span>
+    </li>
+  </ul>
+
+  <h2>Why it&rsquo;s built this way</h2>
+  <p>
+    The whole game is one JavaScript file and a block of CSS, with no
+    framework and no network calls. That keeps it working under this
+    site&rsquo;s strict content security policy, which blocks inline
+    styles, so even the piece positions are CSS classes. The trade-off
+    is a bit more code than a canvas game would need, and I&rsquo;d
+    switch if the board ever got bigger than 8 by 7.
+  </p>
+  <p>
+    What isn&rsquo;t done yet: there&rsquo;s no saved progress between
+    visits, the incidents follow a simple &ldquo;hit whatever hurts
+    most&rdquo; rule, and the difficulty has only been tested by a
+    script that plays itself.
+  </p>
+
+  <h2>Feedback</h2>
+  <p>
+    If something broke, felt unfair, or explained an IT idea badly,
+    <a href="https://github.com/robinedev/zero-touch-tactics/issues/new?template=game-feedback.yml">open a feedback issue on GitHub</a>.
+    It&rsquo;s a short form, and every answer goes straight onto my list.
+    Quick reactions are welcome in the comments below too. The code
+    lives in its own repo,
+    <a href="https://github.com/robinedev/zero-touch-tactics">robinedev/zero-touch-tactics</a>.
+  </p>
+</div>
+
+{% include comments.html %}

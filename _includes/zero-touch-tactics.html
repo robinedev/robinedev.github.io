@@ -1,0 +1,120 @@
+{%- comment -%}
+  Zero Touch Tactics, a small tactics game about IT basics.
+  Include zero-touch-tactics.html on any page to embed it. The
+  script (assets/js/tactics.js) only runs when it finds #zt, and it
+  expects one game per page. Styles live in main.css under
+  "Zero Touch Tactics".
+{%- endcomment -%}
+<div class="zt" id="zt">
+  <noscript><p class="zt-hint">The game needs JavaScript. Everything else on this site works without it.</p></noscript>
+
+  <!-- top bar: which map, which turn, who's left -->
+  <div class="zt-top">
+    <p class="zt-map">Round 1</p>
+    <p class="zt-status" aria-live="polite">
+      <span class="zt-chip">Turn <b class="zt-turn">1</b></span>
+      <span class="zt-chip is-admin">Tools <b class="zt-online">4</b></span>
+      <span class="zt-chip is-threat">Incidents <b class="zt-open">4</b></span>
+    </p>
+  </div>
+
+  <!-- tutorial coach, only shown during the tutorial -->
+  <div class="zt-coach" role="status" hidden>
+    <p class="zt-coach-step"></p>
+    <p class="zt-coach-text"></p>
+    <button type="button" class="zt-coach-skip" data-zt="skip-tut">Skip tutorial</button>
+  </div>
+
+  <!-- the board: a grid of squares, with pieces floating above it -->
+  <div class="zt-stage">
+    <div class="zt-tiles" role="grid" aria-label="Game board, 8 by 7. Use the arrow keys to move between squares."></div>
+    <div class="zt-units"></div>
+    <p class="zt-phase" aria-hidden="true"></p>
+
+    <div class="zt-start" hidden>
+      <p class="zt-start-title">Zero Touch Tactics</p>
+      <p class="zt-start-text">New to tactics games? The tutorial takes about a minute and shows you everything.</p>
+      <div class="zt-start-btns">
+        <button type="button" class="zt-btn zt-btn-main" data-zt="learn">Start the tutorial</button>
+        <button type="button" class="zt-btn" data-zt="skip">Jump into round 1</button>
+      </div>
+    </div>
+
+    <div class="zt-end" role="status" hidden>
+      <p class="zt-end-title"></p>
+      <p class="zt-end-text"></p>
+      <div class="zt-start-btns">
+        <button type="button" class="zt-btn zt-btn-main" data-zt="again">Next map</button>
+        <button type="button" class="zt-btn" data-zt="retry">Try again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- field notes: short lessons that show up as you play -->
+  <div class="zt-lesson is-sys" aria-live="polite">
+    <p class="zt-lesson-title">Field notes</p>
+    <p class="zt-lesson-text"></p>
+  </div>
+
+  <ul class="zt-legend" aria-label="Board key">
+    <li class="k-move">Can move</li>
+    <li class="k-reach">Can attack</li>
+    <li class="k-danger">Incident's reach</li>
+    <li class="k-fw">Firewall, +2 defense</li>
+  </ul>
+
+  <!-- actions for the selected tool -->
+  <div class="zt-controls">
+    <button type="button" class="zt-btn" data-zt="wait" disabled>Wait</button>
+    <button type="button" class="zt-btn" data-zt="cancel" disabled>Cancel</button>
+    <button type="button" class="zt-btn zt-btn-item" data-zt="hotfix" disabled title="Restores 8 HP to the selected tool">Hotfix <span class="zt-count">&times;1</span></button>
+    <button type="button" class="zt-btn zt-btn-item" data-zt="key" disabled title="Gives the selected tool +2 defense">Security key <span class="zt-count">&times;1</span></button>
+    <button type="button" class="zt-btn zt-btn-main" data-zt="end">End turn</button>
+  </div>
+
+  <div class="zt-info"></div>
+  <ol class="zt-log" aria-live="polite" aria-label="What just happened"></ol>
+
+  <div class="zt-foot">
+    <details class="zt-help">
+      <summary>How to play</summary>
+      <ol>
+        <li>Tap a blue tool. Blue squares show where it can walk, and red
+          squares show what it could attack from there.</li>
+        <li>Tap a square to move, then tap a red incident with a ring to
+          attack. Or tap Wait to skip, or Cancel to undo the move.</li>
+        <li>Tap a target once to see the battle forecast, then tap it
+          again to attack.</li>
+        <li>When every tool has gone, the incidents take a turn. Tap any
+          incident to see its stats, its special move, and its reach.</li>
+        <li>Watch for special moves. Phishing steals the login of any tool
+          it knocks out, and that tool fights for the incidents until you
+          knock it out to reset it.</li>
+        <li>Each tool is the real fix for certain incidents. That best
+          match deals +3 damage, and the incident glows green when you
+          pick the right tool.</li>
+        <li>Walk any tool next to the gray laptop to enroll it, and it
+          joins your team.</li>
+        <li>You get one Hotfix (+8 HP) and one Security key (+2 defense)
+          per round. Using one takes that tool's turn.</li>
+      </ol>
+      <p class="zt-help-h">Which tool fixes what</p>
+      <ul class="zt-match-list">
+        <li><b>MDM</b> fixes Shadow IT</li>
+        <li><b>SSO</b> fixes phishing and rogue AI agents</li>
+        <li><b>MFA</b> fixes password spray</li>
+        <li><b>GitOps</b> fixes config drift and malicious insiders</li>
+        <li><b>Patching</b> fixes zero-days</li>
+        <li><b>Disk encryption</b> fixes lost laptops</li>
+      </ul>
+    </details>
+    <span class="zt-foot-btns">
+      <button type="button" class="zt-link" data-zt="tutorial">Tutorial</button>
+      <button type="button" class="zt-link" data-zt="reset">Restart map</button>
+      <button type="button" class="zt-link" data-zt="new">Skip map</button>
+      <a class="zt-link" href="https://github.com/robinedev/zero-touch-tactics/issues/new?template=game-feedback.yml" rel="noopener noreferrer" target="_blank">Feedback</a>
+    </span>
+  </div>
+</div>
+
+<script src="{{ '/assets/js/tactics.js' | relative_url }}" defer></script>

@@ -10,36 +10,196 @@ description: >-
 <div class="page-head">
   <h1>Hi, I&rsquo;m Aube.</h1>
   <p class="standfirst">
-    I find the gaps in IT and close them. Mostly endpoints, identity,
-    and compliance.
+    I&rsquo;m an IT engineer at a healthcare startup, working on
+    endpoints, identity, and compliance.
   </p>
 </div>
 
-<div class="rule-mark"><span>&#10087;</span></div>
+<div class="rule-mark"><span>&#10087;&#65038;</span></div>
 
-<div class="prose">
-  <h2>Where to go</h2>
-</div>
+<section class="home-block">
+  <p class="kicker">From the blog</p>
+  <h2 class="section-head">Writing it <em>down</em></h2>
+  {% if site.posts.size > 0 %}
+    {% assign latest = site.posts.first %}
+    <article class="post-teaser">
+      <p class="post-meta">
+        <time datetime="{{ latest.date | date_to_xmlschema }}">{{ latest.date | date: "%-d %B %Y" }}</time>
+      </p>
+      <h3><a href="{{ latest.url | relative_url }}">{{ latest.title }}</a></h3>
+      <p>{{ latest.description | default: latest.excerpt | strip_html | truncate: 200 }}</p>
+      <p class="more"><a href="{{ '/doc/blog/' | relative_url }}">All posts &rarr;</a></p>
+    </article>
+  {% else %}
+    {% include launch.html %}
+  {% endif %}
+</section>
 
-<ul class="link-list">
-  <li>
-    <span class="ll-name"><a href="{{ '/doc/about/' | relative_url }}">About</a></span>
-    <span class="ll-note">My career, the things I've shipped, and what I get
-      up to when I'm nowhere near a terminal.</span>
-  </li>
-  <li>
-    <span class="ll-name"><a href="{{ '/doc/readme/' | relative_url }}">README</a></span>
-    <span class="ll-note">How I work once we're working together.
-      Process, communication, and what you can expect from me on a
-      project.</span>
-  </li>
-  <li>
-    <span class="ll-name"><a href="{{ '/doc/blog/' | relative_url }}">Blog</a></span>
-    <span class="ll-note">Tech news I've got opinions about, whatever I'm
-      building right now, and notes from projects and events.</span>
-  </li>
-  <li>
-    <span class="ll-name"><a href="{{ '/doc/contact/' | relative_url }}">Contact</a></span>
-    <span class="ll-note">Say hi, or grab a slot for a tea chat.</span>
-  </li>
-</ul>
+<div class="rule-mark"><span>&#10087;&#65038;</span></div>
+
+<section class="home-block">
+  <p class="kicker">Experience</p>
+  <h2 class="section-head">Professional <em>journey</em></h2>
+  <p class="section-sub">
+    Seven years at high-growth startups, mostly building the IT
+    function while the company outgrew it.
+  </p>
+
+  <ol class="journey" id="journey">
+    <li class="journey-item">
+      <div class="journey-head">
+        <p class="journey-org">FuturHealth &middot; Remote</p>
+        <h3 class="journey-role">Senior IT Engineer, Head of IT</h3>
+        <p class="journey-when">Sep 2025 &ndash; present</p>
+        <button type="button" class="journey-toggle" aria-expanded="true" aria-controls="j-futurhealth">
+          <span class="jt-label">Details</span>
+        </button>
+      </div>
+      <div class="journey-body" id="j-futurhealth">
+        <ul>
+          <li>Own IT end to end: identity, endpoints, compliance,
+            vendor strategy, and service delivery.</li>
+          <li>Brought the service desk in house from an outsourced MSP
+            and rebuilt it AI-assisted. First response times dropped and
+            ticket volume fell as people started answering their own
+            questions.</li>
+          <li>Maintain the <strong>HITRUST</strong> security framework
+            and the third-party vendor risk reviews behind it.</li>
+          <li>Migrated <strong>100+ macOS and Windows endpoints</strong>
+            onto one platform, with CrowdStrike EDR and SSO enforced on
+            tier-one apps.</li>
+          <li>Run IT FinOps: renewal negotiation, license cleanup, and
+            utilization tuning.</li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="journey-item">
+      <div class="journey-head">
+        <p class="journey-org">TravelPerk &middot; Chicago, IL</p>
+        <h3 class="journey-role">Infrastructure Specialist</h3>
+        <p class="journey-when">Oct 2024 &ndash; Jul 2025</p>
+        <button type="button" class="journey-toggle" aria-expanded="true" aria-controls="j-travelperk">
+          <span class="jt-label">Details</span>
+        </button>
+      </div>
+      <div class="journey-body" id="j-travelperk">
+        <ul>
+          <li>Led the compliance program that secured
+            <strong>SOC 2 Type 1</strong> for TechOps.</li>
+          <li>Integrated applications with <strong>Okta</strong> for SSO
+            and SAML, so access was granted and revoked in one
+            place.</li>
+          <li>Built the IT operations structure behind
+            <strong>four North American offices</strong>.</li>
+          <li>Supported office moves and buildouts, including Meraki
+            networking and remote access.</li>
+          <li>Owned the IT side of an acquisition.
+            <strong>300+ devices</strong> enrolled and compliant on day
+            one.</li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="journey-item">
+      <div class="journey-head">
+        <p class="journey-org">HashiCorp &middot; Remote</p>
+        <h3 class="journey-role">Associate Client Platform Engineer</h3>
+        <p class="journey-when">May 2022 &ndash; Oct 2024</p>
+        <button type="button" class="journey-toggle" aria-expanded="true" aria-controls="j-hashicorp">
+          <span class="jt-label">Details</span>
+        </button>
+      </div>
+      <div class="journey-body" id="j-hashicorp">
+        <ul>
+          <li>Ran the Mac fleet in <strong>Jamf Pro Cloud</strong>:
+            configuration profiles and a Self Service software
+            catalog.</li>
+          <li>Handled Windows configuration management through
+            <strong>Workspace ONE</strong>.</li>
+          <li>Wired the <strong>Oomnitza</strong> integrations that kept
+            asset data current across Jamf and Workspace ONE.</li>
+          <li>Drove the IT asset management gap analysis, closing
+            endpoint gaps on <strong>2,000+ assets</strong> for ISO 27001
+            and bringing <strong>400 unmonitored devices</strong> into
+            SOC 2 through Vanta.</li>
+        </ul>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="earlier">
+    <button type="button" class="earlier-toggle" id="earlier-toggle"
+            aria-expanded="true" aria-controls="earlier-list">
+      <span class="et-label">Earlier roles</span>
+      <span class="et-years">2022 &ndash; 2019</span>
+    </button>
+
+    <ol class="journey journey-compact" id="earlier-list">
+    <li class="journey-item">
+      <div class="journey-head">
+        <p class="journey-org">Kearney &middot; Chicago, IL</p>
+        <h3 class="journey-role">IT Assistant</h3>
+        <p class="journey-when">Sep 2021 &ndash; May 2022</p>
+      </div>
+      <div class="journey-body journey-body-open" id="j-kearney">
+        <ul>
+          <li>Looked after <strong>3,000+ endpoints</strong> across macOS
+            and Windows with Intune and Jamf.</li>
+          <li>Implemented Microsoft Bookings for the recruiting
+            team.</li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="journey-item">
+      <div class="journey-head">
+        <p class="journey-org">CSC Corptax &middot; Remote</p>
+        <h3 class="journey-role">Technology Intern</h3>
+        <p class="journey-when">May 2021 &ndash; Aug 2021</p>
+      </div>
+      <div class="journey-body journey-body-open" id="j-corptax">
+        <ul>
+          <li>Automated routine tasks in Power Automate, working across
+            Azure.</li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="journey-item">
+      <div class="journey-head">
+        <p class="journey-org">Keno Kozie Associates &middot; Chicago, IL</p>
+        <h3 class="journey-role">Help Desk Analyst</h3>
+        <p class="journey-when">Jul 2019 &ndash; Jan 2021</p>
+      </div>
+      <div class="journey-body journey-body-open" id="j-kenokozie">
+        <ul>
+          <li>Fielded front-line support for law firm clients across a
+            mixed estate.</li>
+          <li>Learned to script here, to stop answering the same ticket
+            forty times.</li>
+        </ul>
+      </div>
+    </li>
+    </ol>
+  </div>
+
+  <p class="more">
+    <a href="{{ '/doc/about/' | relative_url }}">More about me &rarr;</a>
+  </p>
+</section>
+
+<div class="rule-mark"><span>&#10087;&#65038;</span></div>
+
+<section class="home-block">
+  <p class="kicker">Projects</p>
+  <h2 class="section-head">Case <em>studies</em></h2>
+  <p class="section-sub">
+    Endpoint migrations, an identity rollout, an acquisition
+    integration, and the compliance programs running underneath them.
+  </p>
+  <p class="more">
+    <a href="{{ '/doc/projects/' | relative_url }}">Read the case studies &rarr;</a>
+  </p>
+</section>

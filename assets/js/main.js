@@ -150,6 +150,71 @@
     });
   }
 
+  // ---- collapsible groups: journey timeline, system walk -----------
+  // Both ship fully expanded so a reader without JavaScript sees every
+  // panel. JS turns them into an accordion and opens the first one.
+  function accordion(rootId, headClass) {
+    var root = document.getElementById(rootId);
+    if (!root) { return; }
+
+    var heads = [].slice.call(root.querySelectorAll("." + headClass));
+    if (!heads.length) { return; }
+
+    function panelOf(btn) {
+      return document.getElementById(btn.getAttribute("aria-controls"));
+    }
+
+    function closeAll() {
+      heads.forEach(function (b) {
+        b.setAttribute("aria-expanded", "false");
+        b.classList.remove("is-open");
+        var p = panelOf(b);
+        if (p) { p.hidden = true; }
+      });
+    }
+
+    function open(btn) {
+      btn.setAttribute("aria-expanded", "true");
+      btn.classList.add("is-open");
+      var p = panelOf(btn);
+      if (p) { p.hidden = false; }
+    }
+
+    closeAll();
+    open(heads[0]);
+
+    heads.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var wasOpen = btn.getAttribute("aria-expanded") === "true";
+        closeAll();
+        if (!wasOpen) { open(btn); }
+      });
+    });
+  }
+
+  // ---- earlier roles ------------------------------------------------
+  // The group ships open so a reader without JavaScript sees the whole
+  // career. JS folds it away behind one button.
+  function earlier() {
+    var btn = document.getElementById("earlier-toggle");
+    if (!btn) { return; }
+
+    var list = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!list) { return; }
+
+    function set(open) {
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.classList.toggle("is-open", open);
+      list.hidden = !open;
+    }
+
+    set(false);
+
+    btn.addEventListener("click", function () {
+      set(btn.getAttribute("aria-expanded") !== "true");
+    });
+  }
+
   // ---- countdown to the first post ---------------------------------
   // The clock ships hidden and the date is in the prose above it, so
   // without JavaScript a reader still learns when the blog starts.
@@ -222,6 +287,8 @@
     tags();
     flow();
     launch();
+    accordion("journey", "journey-toggle");
+    earlier();
 
     var saved = get();
     if (saved !== "day" && saved !== "night") {

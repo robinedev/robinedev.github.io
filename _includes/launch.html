@@ -1,0 +1,20 @@
+{%- comment -%}
+  Shown wherever there is no post yet: the blog index and the home page.
+  The markup ships with the Eastern date visible and the clock hidden, so
+  a reader with JS off still gets the date. main.js localizes the time and
+  reveals the clock.
+{%- endcomment -%}
+<div class="launch" id="launch" data-at="2026-12-11T12:00:00-05:00">
+  <p class="block-title">launching soon</p>
+  <p class="launch-when">
+    The first post goes up
+    <time datetime="2026-12-11T12:00:00-05:00">Friday 11 December at noon Eastern</time>.
+  </p>
+  <ul class="launch-clock" id="launch-clock" hidden>
+    <li><span class="n" data-unit="days">&ndash;&ndash;</span><span class="u">days</span></li>
+    <li><span class="n" data-unit="hours">&ndash;&ndash;</span><span class="u">hours</span></li>
+    <li><span class="n" data-unit="minutes">&ndash;&ndash;</span><span class="u">minutes</span></li>
+    <li><span class="n" data-unit="seconds">&ndash;&ndash;</span><span class="u">seconds</span></li>
+  </ul>
+  <p class="launch-live" id="launch-live" hidden>Any moment now.</p>
+</div>

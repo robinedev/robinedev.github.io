@@ -475,9 +475,11 @@ img { max-width: 100%; height: auto; }
 }
 
 .rule-mark span {
-  font-size: 0.72rem;
-  color: var(--ink-faint);
-  letter-spacing: 0.3em;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--leaf);
+  /* a single glyph wants no tracking, or it sits left of centre */
+  letter-spacing: 0;
 }
 
 /* ===== meta line, tags ===== */
@@ -1183,3 +1185,463 @@ article.longform .standfirst { font-family: var(--display); }
 
 .pitch-cta-link { margin: 14px 0 0; }
 .pitch-cta-link a { font-size: 0.98rem; }
+
+/* =============================================================
+   Section furniture, the journey timeline, and the system walk.
+   Ink lines and pointed arches rather than filled boxes: the page
+   should read like something drawn, not something boxed.
+   ============================================================= */
+
+.kicker {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kicker::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: var(--accent);
+  flex: none;
+}
+
+.section-head {
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+}
+
+.section-head em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.section-sub {
+  margin: 0 0 26px;
+  color: var(--ink-soft);
+  max-width: 52ch;
+}
+
+.home-block { margin: 34px 0; }
+
+.more {
+  margin: 22px 0 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.page-head .kicker { margin-bottom: 12px; }
+.page-head h1 em { font-style: italic; color: var(--accent); }
+
+/* ===== latest post teaser ===== */
+.post-teaser {
+  padding: 20px 22px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+}
+
+.post-teaser h3 {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 6px 0 8px;
+}
+
+.post-teaser p { margin: 0; color: var(--ink-soft); }
+.post-teaser .post-meta {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  margin: 0;
+}
+
+/* ===== journey timeline ===== */
+.journey {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 26px;
+  position: relative;
+}
+
+/* the rail the whole career hangs off */
+.journey::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--rule);
+}
+
+.journey-item {
+  position: relative;
+  margin: 0 0 24px;
+}
+
+.journey-item::before {
+  content: "";
+  position: absolute;
+  left: -26px;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--accent);
+  background: var(--paper);
+  transform: rotate(45deg);
+}
+
+.journey-item:first-child::before { background: var(--accent); }
+
+.journey-org {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  margin: 0 0 4px;
+}
+
+.journey-role {
+  font-family: var(--display);
+  font-size: 1.12rem;
+  font-weight: 600;
+  margin: 0 0 3px;
+}
+
+.journey-when {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  margin: 0;
+}
+
+.journey-toggle {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  cursor: pointer;
+}
+
+.journey-toggle .jt-label::after {
+  content: " \2193";
+}
+
+.journey-toggle.is-open .jt-label::after {
+  content: " \2191";
+}
+
+.journey-toggle:hover .jt-label,
+.journey-toggle:focus-visible .jt-label {
+  border-bottom: 1px solid var(--accent);
+}
+
+.journey-body {
+  margin-top: 12px;
+  padding-left: 14px;
+  border-left: 1px solid var(--rule-soft);
+}
+
+.journey-body > :first-child { margin-top: 0; }
+.journey-body > :last-child { margin-bottom: 0; }
+.journey-body p { margin: 0 0 12px; color: var(--ink-soft); }
+.journey-body ul { margin: 0; padding-left: 18px; }
+.journey-body li { margin-bottom: 8px; }
+.journey-body li::marker { color: var(--accent); }
+.journey-body strong { color: var(--ink); }
+
+
+/* =============================================================
+   Longform: a post should look like a page out of a workbook.
+   Fine lines, a lot of air, one ornamental capital, nothing heavy.
+   ============================================================= */
+
+.longform .page-head {
+  padding-bottom: 22px;
+  margin-bottom: 30px;
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+}
+
+/* a small mark hung off the rule, drawn rather than filled */
+.longform .page-head::after {
+  content: "\2767\FE0E";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  padding: 0 10px;
+  background: var(--paper);
+  color: var(--leaf);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.longform .page-head h1 {
+  font-size: 2.35rem;
+  line-height: 1.1;
+}
+
+.longform .meta {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+  margin: 0 0 12px;
+}
+
+.longform .meta .dot { margin: 0 8px; }
+
+/* size and family come from the longform block above; spacing only here */
+.longform .prose p { margin: 0 0 22px; }
+
+/* ornamental capital on the opening paragraph only */
+.longform .prose > p:first-of-type::first-letter {
+  font-family: var(--display);
+  float: left;
+  font-size: 3.4rem;
+  line-height: 0.82;
+  padding: 6px 10px 0 0;
+  color: var(--accent);
+}
+
+.longform .prose > h2 {
+  margin-top: 52px;
+  padding-top: 6px;
+  position: relative;
+}
+
+/* a hairline above each section, stopping short of the margin */
+.longform .prose > h2::before {
+  content: "";
+  position: absolute;
+  top: -16px;
+  left: 0;
+  width: 46px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.longform .prose blockquote {
+  border-left: 0;
+  padding: 4px 0 4px 26px;
+  position: relative;
+  font-style: normal;
+  color: var(--ink-soft);
+}
+
+.longform .prose blockquote::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--accent) 18%,
+    var(--accent) 82%,
+    transparent
+  );
+}
+
+/* code should sit on the paper, not in a slab */
+.longform .prose pre {
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--accent);
+  background: var(--sunk);
+}
+
+/* figures and images get a drawn frame with corner marks */
+.longform .prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  padding: 7px;
+  background: var(--card);
+}
+
+/* the end of the piece, marked rather than just stopped */
+.longform .prose > :last-child::after {
+  content: "\2766\FE0E";
+  display: inline-block;
+  margin-left: 10px;
+  color: var(--leaf);
+  font-size: 0.9rem;
+  vertical-align: 2px;
+}
+
+@media (max-width: 620px) {
+  .longform .page-head h1 { font-size: 1.85rem; }
+  .longform .prose > p:first-of-type::first-letter { font-size: 2.9rem; }
+}
+
+
+/* a hook paragraph wants air under it before the explanation */
+.page-head .standfirst + .standfirst { margin-top: 15px; }
+
+/* =============================================================
+   Project cards. One per thing shipped: where and when, the
+   problem, what I did, the stack, and what came out of it.
+   ============================================================= */
+
+.proj {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+
+@media (min-width: 900px) {
+  .proj { grid-template-columns: 1fr 1fr; }
+}
+
+.proj-card {
+  margin: 0;
+  padding: 20px 22px 22px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+}
+
+.proj-where {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  margin: 0 0 8px;
+}
+
+.proj-title {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 12px;
+}
+
+.proj-problem {
+  margin: 0 0 12px;
+  padding-left: 14px;
+  border-left: 1px solid var(--accent-soft);
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+}
+
+.proj-did {
+  margin: 0 0 14px;
+  font-size: 0.96rem;
+  line-height: 1.7;
+}
+
+.proj-stack {
+  margin: 0 0 14px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  line-height: 1.8;
+  color: var(--ink-faint);
+}
+
+/* the outcome sits at the foot of the card, so a row of cards lines up */
+.proj-out {
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-soft);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.proj-out strong { color: var(--ink); }
+
+/* ===== earlier roles, folded away behind one button ===== */
+.earlier { margin: 4px 0 0 26px; }
+
+.earlier-toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--rule-soft);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.et-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  color: var(--accent);
+}
+
+.et-label::after { content: " \2193"; }
+.earlier-toggle.is-open .et-label::after { content: " \2191"; }
+
+.earlier-toggle:hover .et-label,
+.earlier-toggle:focus-visible .et-label {
+  border-bottom: 1px solid var(--accent);
+}
+
+.et-years {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+
+/* the folded list is quieter and tighter than the three current roles */
+.journey-compact {
+  padding-left: 22px;
+  margin-top: 16px;
+}
+
+.journey-compact::before { left: 3px; }
+
+.journey-compact .journey-item { margin-bottom: 18px; }
+
+.journey-compact .journey-item::before {
+  left: -22px;
+  top: 6px;
+  width: 7px;
+  height: 7px;
+  background: var(--paper);
+}
+
+.journey-compact .journey-role { font-size: 1rem; }
+
+.journey-compact .journey-body {
+  margin-top: 8px;
+  padding-left: 12px;
+}
+
+.journey-compact .journey-body li { margin-bottom: 5px; }

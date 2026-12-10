@@ -11,15 +11,19 @@
      1. Setup and settings
      2. Icons (tiny line drawings, one SVG path each)
      3. The roster: every tool and incident, with its stats
+        3b. Damage types (Identity, Devices, Code)
+        3c. Combat arts, which cost coffee
      4. Items: the two things your squad carries each round
      5. Field notes: the short lessons shown while you play
      6. Maps: one hand-drawn layout per round
+        6b. Story mode: the team, classes, bonds, and chapters
      7. Building a round (random squad, spawns, and a laptop to recruit)
      8. Rules: movement, range, damage
      9. The tutorial coach
     10. Your turn (selecting, moving, attacking, recruiting, items)
     11. The incidents' turn (simple AI)
     12. Drawing the board and the side panels
+        13b. Story mode: saving, the office, and scenes
     13. Starting, restarting, and the next round
 
    No libraries, no network calls, no tracking. The script only runs
@@ -71,6 +75,11 @@
     theft: "M4 13.5V20h16v-6.5M12 15V3.5M7.5 8l4.5-4.5L16.5 8",
     insider: "M12 3.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM4.5 20.5c.8-4 3.8-6.5 7.5-6.5 1.4 0 2.6.3 3.7.9M16.5 15.5l4 4M20.5 15.5l-4 4",
     rogueai: "M7 7.5h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM12 7.5V4.5M12 3.5h.01M9.5 12.5h.01M14.5 12.5h.01M9.5 15.5h5M2.5 11.5v3M21.5 11.5v3",
+    ransom: "M6 2.5h8l4 4v14H6zM14 2.5v4h4M9.5 14.5h5v4h-5zM10.5 14.5V13a1.5 1.5 0 0 1 3 0v1.5",
+    // advanced classes
+    zta: "M12 2.5l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10v-6zM8.5 12l2.5 2.5 4.5-5",
+    plat: "M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5",
+    ir: "M7 18v-6a5 5 0 0 1 10 0v6zM4.5 21h15M12 2.5v2M4.2 6.2l1.4 1.4M19.8 6.2l-1.4 1.4M12 12v3",
     // items
     hotfix: "M9 3h6v4l3 3v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-9l3-3zM12 12v5M9.5 14.5h5",
     key: "M8 14a4 4 0 1 1 0-.01M11.5 12.5L20 4M16 8l2 2M18.5 5.5l2 2",
@@ -105,38 +114,38 @@
   var KINDS = {
     // Your tools (blue)
     mdm: {
-      side: "admin", code: "MDM", name: "MDM", role: "Device management",
+      side: "admin", type: "code", code: "MDM", name: "MDM", role: "Device management",
       hp: 20, atk: 4, def: 1, mov: 3, rng: [1, 1], fixes: ["shadow"], heal: 6,
       blurb: "Enrolls every laptop and phone, on any OS. It can also push a profile to a neighbor to restore 6 HP."
     },
     idp: {
-      side: "admin", code: "SSO", name: "SSO", role: "Identity provider",
+      side: "admin", type: "id", code: "SSO", name: "SSO", role: "Identity provider",
       hp: 17, atk: 6, def: 1, mov: 3, rng: [1, 2], fixes: ["phish", "rogueai"],
       blurb: "One sign-in for every app, run by an identity provider. Hits from up to 2 squares away."
     },
     mfa: {
-      side: "admin", code: "MFA", name: "MFA", role: "Second factor",
+      side: "admin", type: "id", code: "MFA", name: "MFA", role: "Second factor",
       hp: 24, atk: 4, def: 4, mov: 2, rng: [1, 1], fixes: ["spray"],
       blurb: "A passkey or phone prompt on top of the password. Slow, but very tough."
     },
     git: {
-      side: "admin", code: "GIT", name: "GitOps", role: "Config as code",
-      hp: 16, atk: 5, def: 1, mov: 3, rng: [1, 3], fixes: ["drift", "insider"],
+      side: "admin", type: "code", code: "GIT", name: "GitOps", role: "Config as code",
+      hp: 16, atk: 5, def: 1, mov: 3, rng: [1, 3], fixes: ["drift", "insider", "ransom"],
       blurb: "Settings live in a git repo and every change gets reviewed. Hits from up to 3 squares away."
     },
     patch: {
-      side: "admin", code: "UPD", name: "Patching", role: "OS and app updates",
+      side: "admin", type: "dev", code: "UPD", name: "Patching", role: "OS and app updates",
       hp: 18, atk: 6, def: 2, mov: 4, rng: [1, 1], fixes: ["cve"],
       blurb: "Rolls out updates fast. The quickest walker on your team."
     },
     crypt: {
-      side: "admin", code: "ENC", name: "Disk encryption", role: "FileVault, BitLocker, LUKS",
+      side: "admin", type: "dev", code: "ENC", name: "Disk encryption", role: "FileVault, BitLocker, LUKS",
       hp: 22, atk: 5, def: 3, mov: 2, rng: [1, 1], fixes: ["theft"],
       blurb: "Locks the whole disk, so a lost laptop leaks nothing."
     },
     // The laptop you can recruit. It starts gray (neutral) on the map.
     laptop: {
-      side: "neutral", code: "NEW", name: "New laptop", role: "Zero-touch enrollment",
+      side: "neutral", type: "dev", code: "NEW", name: "New laptop", role: "Zero-touch enrollment",
       hp: 13, atk: 3, def: 1, mov: 3, rng: [1, 1], fixes: [],
       blurb: "A brand-new laptop waiting to be set up. Walk any tool next to it to enroll it and add it to your team."
     },
@@ -145,64 +154,148 @@
     // mirrors what the real thing does. A tool is immune to the effect
     // of any incident it's the best match for.
     phish: {
-      side: "threat", code: "PHI", name: "Phishing", role: "Fake sign-in page",
+      side: "threat", type: "id", code: "PHI", name: "Phishing", role: "Fake sign-in page",
       hp: 13, atk: 4, def: 1, mov: 4, rng: [1, 2],
       blurb: "A fake login page that hits from up to 2 squares away.",
       effect: { name: "Steals the login", short: "STOLEN",
         text: "A tool it knocks out turns red and fights for the incidents. Knock that tool out to reset it and get it back." }
     },
     spray: {
-      side: "threat", code: "PWD", name: "Password spray", role: "Guessing passwords",
+      side: "threat", type: "id", code: "PWD", name: "Password spray", role: "Guessing passwords",
       hp: 15, atk: 4, def: 1, mov: 3, rng: [1, 1],
       blurb: "Tries common passwords on every account until one works.",
       effect: { name: "Lockout", short: "LOCKED",
         text: "A tool it hits gets locked out and can't move on your next turn. It can still attack from where it stands." }
     },
     drift: {
-      side: "threat", code: "DRF", name: "Config drift", role: "Manual changes",
+      side: "threat", type: "code", code: "DRF", name: "Config drift", role: "Manual changes",
       hp: 17, atk: 3, def: 3, mov: 2, rng: [1, 1],
       blurb: "Settings changed by hand until nothing matches anymore.",
       effect: { name: "Drift", short: "DRIFT",
         text: "Each hit knocks 1 defense off the tool, down to −2, until MDM or a hotfix puts it back." }
     },
     shadow: {
-      side: "threat", code: "SHD", name: "Shadow IT", role: "Unmanaged device",
+      side: "threat", type: "dev", code: "SHD", name: "Shadow IT", role: "Unmanaged device",
       hp: 14, atk: 4, def: 1, mov: 3, rng: [1, 1],
       blurb: "A laptop nobody enrolled, holding company data.",
       effect: { name: "Off the radar", short: "",
         text: "Nobody is watching it, so it recovers 2 HP at the start of every incident turn." }
     },
     cve: {
-      side: "threat", code: "CVE", name: "Zero-day", role: "Unpatched bug",
+      side: "threat", type: "code", code: "CVE", name: "Zero-day", role: "Unpatched bug",
       hp: 14, atk: 5, def: 1, mov: 3, rng: [1, 1],
       blurb: "A security hole with an exploit already out there.",
       effect: { name: "Exploit", short: "EXPLOIT",
         text: "A tool it hits loses 2 HP at the start of each of your turns until MDM or a hotfix cleans it up." }
     },
     theft: {
-      side: "threat", code: "LST", name: "Lost laptop", role: "Data exposure",
+      side: "threat", type: "dev", code: "LST", name: "Lost laptop", role: "Data exposure",
       hp: 13, atk: 3, def: 2, mov: 3, rng: [1, 1],
       blurb: "Left on a train with whatever is on its disk.",
       effect: { name: "Data exposure", short: "",
         text: "Its hits skip defense completely, because the data is already out. Only Disk encryption blocks it." }
     },
     insider: {
-      side: "threat", code: "INS", name: "Malicious insider", role: "Bad actor with access",
+      side: "threat", type: "id", code: "INS", name: "Malicious insider", role: "Bad actor with access",
       hp: 15, atk: 4, def: 2, mov: 3, rng: [1, 1],
       blurb: "Someone with real access who decides to misuse it.",
       effect: { name: "Already inside", short: "",
         text: "Firewalls guard the edge of the network, and this person is past it, so firewall squares don't protect against them." }
     },
     rogueai: {
-      side: "threat", code: "AI", name: "Rogue AI agent", role: "Too much access",
+      side: "threat", type: "code", code: "AI", name: "Rogue AI agent", role: "Too much access",
       hp: 13, atk: 3, def: 1, mov: 3, rng: [1, 2],
       blurb: "An AI agent with an admin key, doing things nobody asked for.",
       effect: { name: "Machine speed", short: "",
         text: "It works faster than any person, so it hits twice every time it attacks." }
+    },
+    // Story mode's final boss. Never shows up in quick battles.
+    ransom: {
+      side: "threat", type: "code", code: "RAN", name: "Ransomware", role: "Static's payload",
+      hp: 30, atk: 6, def: 2, mov: 2, rng: [1, 1],
+      blurb: "Encrypts everything it touches and leaves a note asking for money.",
+      effect: { name: "Spreads", short: "",
+        text: "At the start of every incident turn, each tool next to it loses 2 HP. GitOps is immune, because it can rebuild from the repo." }
+    },
+
+    // Advanced classes. Only story mode team members can certify into
+    // these, once their skills are high enough (see CLASSES below).
+    zta: {
+      side: "admin", type: "id", code: "ZTA", name: "Zero trust architect", role: "Advanced class",
+      hp: 22, atk: 7, def: 3, mov: 3, rng: [1, 2], fixes: ["phish", "spray", "insider"],
+      blurb: "Checks every sign-in, every device, every time. Hits from up to 2 squares away."
+    },
+    plat: {
+      side: "admin", type: "code", code: "PLT", name: "Platform engineer", role: "Advanced class",
+      hp: 20, atk: 7, def: 2, mov: 3, rng: [1, 2], fixes: ["drift", "shadow", "rogueai"], heal: 6,
+      blurb: "Builds the paved road everyone else uses. Can push a profile to a neighbor to restore 6 HP."
+    },
+    ir: {
+      side: "admin", type: "dev", code: "IR", name: "Incident responder", role: "Advanced class",
+      hp: 23, atk: 7, def: 3, mov: 4, rng: [1, 1], fixes: ["cve", "theft", "ransom"],
+      blurb: "First in when something breaks. Fast, tough, and calm at 2 AM."
     }
   };
 
   var SQUAD_POOL = ["mdm", "idp", "mfa", "git", "patch", "crypt"];
+
+  /* ----- 3b. Damage types -----
+     Every piece is Identity, Devices, or Code. Like a rock, paper,
+     scissors triangle, each type has the edge over one other type:
+       Identity beats Code: a script or agent can only do what its login allows.
+       Code beats Devices: automation fixes a thousand laptops as easily as one.
+       Devices beat Identity: a trusted device and hardware key can't be phished.
+     The edge is worth TYPE_EDGE damage either way. */
+
+  var TYPE_EDGE = 2;
+  var TYPES = {
+    id: { name: "Identity", beats: "code" },
+    code: { name: "Code", beats: "dev" },
+    dev: { name: "Devices", beats: "id" }
+  };
+  // +1 if a has the edge over b, -1 if b has it over a, 0 otherwise.
+  function edge(a, b) {
+    if (TYPES[a.k.type] && TYPES[a.k.type].beats === b.k.type) { return 1; }
+    if (TYPES[b.k.type] && TYPES[b.k.type].beats === a.k.type) { return -1; }
+    return 0;
+  }
+  var TYPE_NOTE = "Every piece has a type: Identity, Devices, or Code. Identity beats Code, Code beats Devices, and Devices beat Identity. The winning side deals +" +
+    TYPE_EDGE + " damage, and the losing side deals " + TYPE_EDGE + " less.";
+
+
+  /* ----- 3c. Combat arts -----
+     Special attacks that cost coffee. Every unit starts a battle with
+     COFFEE cups. Each class has its own art, and story mode team members
+     learn one more for every skill at rank 3 or higher.
+       might: extra damage. vs + vsMight: more damage against one type.
+       range: extra squares of reach. hits: number of strikes.
+       pierce: ignores defense. safe: the target can't hit back.
+       lock: the target can't move on the next incident turn. */
+
+  var COFFEE = 3;
+  var ARTS = {
+    lock: { name: "Remote lock", cost: 1, lock: true,
+      text: "A normal hit, and the target can't move on the next incident turn." },
+    revoke: { name: "Revoke sessions", cost: 1, might: 3, text: "+3 damage." },
+    push: { name: "Push challenge", cost: 1, safe: true, text: "The target can't hit back." },
+    revert: { name: "Revert commit", cost: 1, might: 1, vs: "code", vsMight: 5,
+      text: "+1 damage, or +5 against Code incidents." },
+    rollout: { name: "Emergency rollout", cost: 2, hits: 2, text: "Hits twice." },
+    wipe: { name: "Crypto wipe", cost: 2, pierce: true, text: "Ignores the target's defense." },
+    nevertrust: { name: "Never trust", cost: 2, might: 3, safe: true, text: "+3 damage, and the target can't hit back." },
+    fleet: { name: "Fleet push", cost: 2, hits: 2, range: 1, text: "Hits twice, with 1 extra square of reach." },
+    contain: { name: "Contain", cost: 1, might: 2, lock: true, text: "+2 damage, and the target can't move on the next incident turn." },
+    // Skill arts, learned at rank 3
+    stepup: { name: "Step-up auth", cost: 1, range: 1, might: 1, text: "+1 damage, with 1 extra square of reach." },
+    reimage: { name: "Reimage", cost: 1, might: 1, vs: "dev", vsMight: 5,
+      text: "+1 damage, or +5 against Devices incidents." },
+    oneliner: { name: "One-liner", cost: 1, might: 2, text: "+2 damage. Short, ugly, effective." }
+  };
+  var CLASS_ART = { mdm: "lock", idp: "revoke", mfa: "push", git: "revert", patch: "rollout",
+    crypt: "wipe", zta: "nevertrust", plat: "fleet", ir: "contain" };
+  var SKILL_ART = { id: "stepup", dev: "reimage", code: "oneliner" };
+  var ARTS_NOTE = "Combat arts cost coffee, and each team member brings " + COFFEE +
+    " cups to a battle. Pick an art below the board before you tap a target, and the forecast shows what it does.";
 
   // Which tool fixes a given incident (used for hints).
   function fixerOf(kind) {
@@ -244,7 +337,12 @@
     "git>drift": "With GitOps, the right settings are saved in a git repo, and a pipeline keeps putting systems back to match it. Hand-made changes get undone automatically.",
     "git>insider": "In GitOps every change needs a second person to approve it, and the history is kept forever. That makes it hard for one person to sneak in a bad change.",
     "patch>cve": "Patching installs the vendor's fix, usually to a small test group first and then everyone. The sooner it lands, the less time attackers have.",
-    "crypt>theft": "Disk encryption scrambles everything until the owner unlocks it. A stranger who finds the laptop gets hardware, not data."
+    "crypt>theft": "Disk encryption scrambles everything until the owner unlocks it. A stranger who finds the laptop gets hardware, not data.",
+    "git>ransom": "When every server and laptop is described in a git repo, ransomware can't hold you hostage. You wipe what it touched and rebuild from code.",
+    "ir>ransom": "Incident response means isolating what's infected first, then restoring from clean backups. Speed matters more than anything.",
+    zta: "Zero trust means no sign-in is trusted just because it comes from inside the office. Every request has to prove who it is and what device it's on.",
+    plat: "A platform team builds the shared tools and defaults everyone else uses, so the safe way is also the easy way.",
+    ir: "An incident responder's job is to contain the damage first and ask why second."
   };
 
   var WHAT = {
@@ -255,7 +353,8 @@
     cve: "A zero-day is a security bug attackers can use before a fix is installed. CVE is the ID number it gets.",
     theft: "A lost laptop is a data problem, because anything readable on the disk goes with it.",
     insider: "A malicious insider is someone inside the company who uses their access to cause harm.",
-    rogueai: "A rogue AI agent is an automated helper that has more access than it needs and starts doing things nobody approved."
+    rogueai: "A rogue AI agent is an automated helper that has more access than it needs and starts doing things nobody approved.",
+    ransom: "Ransomware encrypts a company's files and demands payment for the key. Good backups and rebuildable systems take away its leverage."
   };
 
   // Shown the first time each special effect lands.
@@ -267,7 +366,8 @@
     rogueai: "Automation runs at machine speed, so a misconfigured agent can do a lot of harm before a person notices. Keep its access small.",
     theft: "Defense like firewalls and passwords doesn't help once a laptop is in a stranger's hands. Only encryption keeps the data unreadable.",
     insider: "Perimeter tools like firewalls trust whoever is already inside. Reviews, logs, and least access are what catch an insider.",
-    shadow: "A device that nobody manages never gets cleaned up, so problems on it keep coming back."
+    shadow: "A device that nobody manages never gets cleaned up, so problems on it keep coming back.",
+    ransom: "Ransomware moves sideways from one machine to the next. Anything sitting next to it is at risk until it's contained."
   };
   var RESET_NOTE = "When an account is compromised, IT resets the password, signs it out everywhere, and checks what it touched. Then the real owner gets it back.";
 
@@ -285,23 +385,27 @@
 
   // Called on every hit. Decides whether a field note is worth showing.
   function teach(a, b, best) {
-    if (a.compromised || b.compromised) { return; }
+    if (a.compromised || b.compromised) { return false; }
     if (a.side === "admin") {
       var pair = a.kind + ">" + b.kind;
       if (best && !seenNotes[pair]) {
         seenNotes[pair] = true;
-        note("Why " + a.k.name + " beats " + b.k.name, WHY[pair], "admin");
+        note("Why " + a.k.name + " beats " + b.k.name, WHY[pair] || WHY[a.kind] || "", "admin");
+        return true;
       } else if (!best && !seenNotes["miss>" + b.kind]) {
         seenNotes["miss>" + b.kind] = true;
         var fixer = fixerOf(b.kind);
         note("Tip: try a different tool",
           b.k.name + " takes extra damage from " + (fixer ? KINDS[fixer].name : "another tool") +
           ", since that's the real-world fix for it.", "sys");
+        return true;
       }
     } else if (!seenNotes["what>" + a.kind]) {
       seenNotes["what>" + a.kind] = true;
       note("What is " + a.k.name + "?", WHAT[a.kind], "threat");
+      return true;
     }
+    return false;
   }
 
 
@@ -330,14 +434,233 @@
     rows: ["........", "...#....", "........", "........", "..#.~...", "........", "........"] };
 
 
+  /* ----- 6b. Story mode -----
+     A six-week story about a new IT admin at Harbor Labs, a small
+     startup. Each week has an office phase (three actions to spend on
+     training, team lunches, or supplies) and then a Friday mission.
+     Everything here is original to this game. */
+
+  // The team. cls is the class they start in, sk their starting skill
+  // ranks (0 to 5), joins the chapter they show up in (0 is week 1).
+  var CHARS = {
+    juno: { name: "Juno", cls: "mdm", sk: { id: 0, dev: 1, code: 2 }, joins: 0,
+      about: "Help desk lead. Knows every laptop by its serial number." },
+    theo: { name: "Theo", cls: "idp", sk: { id: 2, dev: 0, code: 1 }, joins: 0,
+      about: "Identity admin. Has strong opinions about password rules." },
+    priya: { name: "Priya", cls: "mfa", sk: { id: 2, dev: 1, code: 0 }, joins: 0,
+      about: "Security engineer. Carries three hardware keys at all times." },
+    sam: { name: "Sam", cls: "git", sk: { id: 1, dev: 0, code: 2 }, joins: 1,
+      about: "Infrastructure. Would rather open a pull request than click a button." },
+    lena: { name: "Lena", cls: "patch", sk: { id: 0, dev: 2, code: 1 }, joins: 2,
+      about: "Endpoint engineer. Thinks of Patch Tuesday as a holiday." },
+    wes: { name: "Wes", cls: "crypt", sk: { id: 1, dev: 2, code: 0 }, joins: 3,
+      about: "Field tech. Has seen every way a laptop can get lost." }
+  };
+  var CHAR_IDS = ["juno", "theo", "priya", "sam", "lena", "wes"];
+  var SQUAD_MAX = 4;   // how many go out on a mission
+  var SKILL_MAX = 5;
+  var WEEK_ACTIONS = 3;
+
+  // What each class needs. A certification is free, but only in the office.
+  var CLASSES = [
+    { kind: "mdm", need: { code: 2 } },
+    { kind: "git", need: { code: 2 } },
+    { kind: "idp", need: { id: 2 } },
+    { kind: "mfa", need: { id: 2 } },
+    { kind: "patch", need: { dev: 2 } },
+    { kind: "crypt", need: { dev: 2 } },
+    { kind: "zta", need: { id: 4, dev: 2 } },
+    { kind: "plat", need: { code: 4, id: 2 } },
+    { kind: "ir", need: { dev: 4, code: 2 } }
+  ];
+
+  // Bonds. Points come from team lunches (+3) and from fighting next to
+  // each other (+1 per attack). Each rank unlocks a short conversation
+  // and a bonus when the two stand side by side.
+  var BOND_RANKS = [
+    { name: "C", at: 2, atk: 1, def: 0 },
+    { name: "B", at: 5, atk: 1, def: 1 },
+    { name: "A", at: 9, atk: 2, def: 1 }
+  ];
+  var LUNCH_POINTS = 3;
+
+  var SUPPORTS = {
+    "juno-theo": [
+      [["theo", "You reset nine passwords before 10 AM. Are you okay?"],
+       ["juno", "Better than okay. Every reset is somebody who gets back to work."],
+       ["theo", "I'd rather they never needed one. One login, Juno. Single sign-on."]],
+      [["juno", "Fine. I moved the help desk tools behind SSO."],
+       ["theo", "And?"],
+       ["juno", "And nobody called me today. I was bored. I hate that you were right."]],
+      [["theo", "When Mira leaves, I want you running the help desk side."],
+       ["juno", "Only if you keep writing the password rules nobody reads."],
+       ["theo", "Deal. I'll even make them shorter."]]
+    ],
+    "juno-lena": [
+      [["lena", "Why do you know every serial number by heart?"],
+       ["juno", "Because the asset spreadsheet is wrong and I don't trust it."],
+       ["lena", "Fair. I don't trust anything that isn't patched."]],
+      [["juno", "I wrote a script that pulls every serial straight from MDM."],
+       ["lena", "So the spreadsheet is..."],
+       ["juno", "Gone. I deleted it. It felt amazing."]],
+      [["lena", "Your inventory caught a laptop that missed three updates."],
+       ["juno", "And your patching fixed it in ten minutes."],
+       ["lena", "Two halves of one job. I like this team."]]
+    ],
+    "theo-priya": [
+      [["priya", "Theo, your password rule is fourteen characters with a symbol."],
+       ["theo", "Strong, right?"],
+       ["priya", "It's a sticky note waiting to happen. Let's move everyone to passkeys."]],
+      [["theo", "Passkey rollout just hit 80 percent."],
+       ["priya", "And phishing reports?"],
+       ["theo", "Almost none got anywhere. A fake page can't steal what nobody types."]],
+      [["priya", "You changed your mind fast. Most people argue for a month."],
+       ["theo", "You brought data. I like data."],
+       ["priya", "Then here's more. Nobody has typed a work password in a week."]]
+    ],
+    "priya-wes": [
+      [["wes", "Got a laptop back from a train station lost-and-found."],
+       ["priya", "Encrypted?"],
+       ["wes", "Yep. Whoever found it got a very nice paperweight."]],
+      [["priya", "You carry a screwdriver everywhere."],
+       ["wes", "And you carry three security keys."],
+       ["priya", "Backups, Wes. Always have a backup."]],
+      [["wes", "I used to think security was your job."],
+       ["priya", "And now?"],
+       ["wes", "Now I think it's whoever is holding the laptop. Which is usually me."]]
+    ],
+    "sam-lena": [
+      [["sam", "Your patch schedule is a spreadsheet?"],
+       ["lena", "A very nice spreadsheet."],
+       ["sam", "What if it was a pull request instead?"]],
+      [["lena", "The patch rings live in your repo now. Test group first, then everyone."],
+       ["sam", "And if a patch breaks something?"],
+       ["lena", "Revert the commit. I get it now."]],
+      [["sam", "You've opened more pull requests this month than I have."],
+       ["lena", "Turns out I like reviews. Someone checks my work before it ships."],
+       ["sam", "Welcome to GitOps."]]
+    ],
+    "sam-wes": [
+      [["wes", "Sam, do you ever touch actual hardware?"],
+       ["sam", "As little as possible."],
+       ["wes", "Then who rebuilds the laptops?"],
+       ["sam", "The laptops do. From the repo."]],
+      [["sam", "I watched you swap a keyboard in four minutes."],
+       ["wes", "Some things you still do by hand."],
+       ["sam", "Respect. I'll write it down so the next person can too."]],
+      [["wes", "Next time a laptop comes back wrong, I'm wiping it and letting your repo rebuild it."],
+       ["sam", "No more fixing by hand?"],
+       ["wes", "No more guessing what right looks like."]]
+    ]
+  };
+  var PAIRS = Object.keys(SUPPORTS);
+
+  // Speakers in story scenes. "" is narration.
+  var SPEAKERS = { mira: "Mira", "": "" };
+  CHAR_IDS.forEach(function (c) { SPEAKERS[c] = CHARS[c].name; });
+
+  // One chapter per week. beat is the step of the journey, intro plays
+  // when the week starts, brief shows in the field notes when the
+  // mission starts, and after plays when you win.
+  var CHAPTERS = [
+    { title: "First ticket", beat: "The call", map: "Open office", laptop: true, critical: -1,
+      foes: ["phish", "spray", "shadow"],
+      intro: [
+        ["", "Monday, 8:58 AM. Harbor Labs, a startup of 200 people and one very tired IT team."],
+        ["mira", "You must be the new admin. I'm Mira. I've run IT here since it was six people and a router."],
+        ["mira", "Your laptop shipped to your house, signed itself into MDM, and installed everything before you finished your coffee. That's zero touch. That's the whole job, really."],
+        ["mira", "Here's what nobody told you in the interview. I'm leaving in six weeks, and this team will need a lead. I'd like it to be you."],
+        ["juno", "No pressure, new person."],
+        ["", "Each week you get three actions in the office. Train someone, take two teammates to lunch, or order supplies. On Friday, you lead the team into the field."]
+      ],
+      brief: "A fake sign-in page is going around the office, and it looks exactly like ours. Fix everything before lunch.",
+      after: [
+        ["theo", "Forty people clicked that fake page. Forty."],
+        ["mira", "And none of them got in, because our real sign-in lives in one place. Good first week."],
+        ["mira", "One thing bugs me, though. That page knew our logo, our VPN name, and my name. Someone did their homework."]
+      ] },
+    { title: "The runbook", beat: "Meeting the mentor", map: "Server room", laptop: true, critical: 0,
+      foes: ["drift", "drift", "cve", "shadow"],
+      intro: [
+        ["mira", "This is my runbook. Twelve years of notes that all say some version of \"never again.\" Read page one."],
+        ["", "Page one says: write it down, automate it, and never touch it by hand again."],
+        ["sam", "I'm Sam, infrastructure. Mira says you're ready for the server room. Bring a jacket. The config drift in there is real."]
+      ],
+      brief: "Every server in this room was changed by hand at some point, and none of them match anymore. Put them back the way the repo says.",
+      after: [
+        ["sam", "Every one of those servers is back in the repo. If someone changes one by hand, it gets put back by itself."],
+        ["mira", "I found something in the logs while you were in there. Someone has been quietly testing our doors for months."],
+        ["mira", "They sign their notes with one word. Static."]
+      ] },
+    { title: "Free Wi-Fi", beat: "Allies and tests", map: "Coffee shop Wi-Fi", laptop: false, critical: 3,
+      foes: ["phish", "spray", "theft", "rogueai"],
+      intro: [
+        ["lena", "I'm Lena, endpoints. Half of sales is working from one coffee shop this week, on the free Wi-Fi, on laptops I haven't patched since Tuesday."],
+        ["mira", "Go with them. I'll mind the office. You don't need me in the room anymore."],
+        ["priya", "She says that like it's a compliment. It is, by the way."]
+      ],
+      brief: "Sales is on public Wi-Fi with a deal closing today. Keep their laptops and logins safe while they work.",
+      after: [
+        ["lena", "Every laptop is patched, and the one that went missing was encrypted. We got lucky."],
+        ["priya", "That wasn't luck. That was the baseline doing its job."],
+        ["", "On the table where the lost laptop sat, someone left a business card. It's blank except for one word: Static."]
+      ] },
+    { title: "Inside job", beat: "The road of trials", map: "Home office", laptop: true, critical: 0,
+      foes: ["insider", "theft", "cve", "drift", "shadow"],
+      intro: [
+        ["wes", "I'm Wes, field tech. I get laptops back when people leave, and lately some of them come back wrong."],
+        ["mira", "Wrong how?"],
+        ["wes", "Admin accounts on them that nobody remembers making."]
+      ],
+      brief: "Someone with real access is working against us from a home office. Find them, and lock down everything they touched.",
+      after: [
+        ["theo", "The insider was a contractor whose login should have expired in March."],
+        ["mira", "I made that account, years ago, before we had SSO. I never moved my own old admin accounts over either. They're still out there."],
+        ["mira", "I'll clean them up tomorrow. Tonight I just want to sleep."]
+      ] },
+    { title: "2:14 AM", beat: "The ordeal", map: "Data center", laptop: false, critical: 0,
+      foes: ["rogueai", "phish", "insider", "cve"],
+      intro: [
+        ["", "Mira's last week. Her desk is half empty."],
+        ["mira", "If something happens while I'm gone, don't call me. Open the runbook. You already know more than it does."],
+        ["priya", "Is it weird that this sounds like a goodbye speech?"],
+        ["juno", "Very weird. Don't do that."]
+      ],
+      brief: "2:14 AM. Every alarm in the data center goes off at once. Static is in, using one of Mira's old admin accounts.",
+      after: [
+        ["sam", "It was Mira's old account. Static handed it to an AI agent with full admin rights."],
+        ["juno", "We held the line. But they got a foothold in the backups."],
+        ["", "Your phone buzzes. A text from an unknown number: \"Friday. Everything you own, encrypted. Static.\""]
+      ] },
+    { title: "Zero touch", beat: "The return", map: "Open office", laptop: true, critical: -1,
+      foes: ["ransom", "spray", "rogueai", "theft", "phish"],
+      intro: [
+        ["mira", "I heard. I'm not calling to fix it. I'm calling to tell you you're ready."],
+        ["mira", "Everything that matters lives in the repo now. If Static encrypts it, you rebuild it. That's what all of this was for."],
+        ["theo", "Every old account is gone. Every sign-in goes through SSO now, with a hardware key."],
+        ["juno", "Then let's finish it where we started."]
+      ],
+      brief: "Static's ransomware is loose in the office. GitOps can rebuild anything it touches, so keep it close and keep everyone else back.",
+      after: [
+        ["", "Static's last attack encrypts eleven laptops. Your team rebuilds all eleven from code before lunch, and nobody touches a single one."],
+        ["mira", "I said six weeks. You did it in six Fridays."],
+        ["mira", "The badge says IT lead now. The coffee machine is still broken, though. Some things you can't automate."],
+        ["", "Monday, 8:58 AM. A new hire's laptop signs itself into MDM. You walk over to say hello."],
+        ["", "The end. Thanks for playing. Your team stays the way you built it, and you can start a new story from the office any time."]
+      ] }
+  ];
+
+
   // Lock the data tables so nothing can change the rules mid-game.
-  [KINDS, ITEMS, WHY, WHAT, EFFECT_NOTE].forEach(function (table) {
+  [KINDS, ITEMS, WHY, WHAT, EFFECT_NOTE, TYPES, ARTS, CLASS_ART, SKILL_ART, CHARS, SUPPORTS].forEach(function (table) {
     Object.keys(table).forEach(function (k) {
       if (typeof table[k] === "object") { Object.freeze(table[k]); }
     });
     Object.freeze(table);
   });
   MAPS.forEach(Object.freeze);
+  CHAPTERS.forEach(Object.freeze);
+  CLASSES.forEach(Object.freeze);
   Object.freeze(TUTORIAL_MAP);
 
   /* ----- 7. Building a round ----- */
@@ -364,14 +687,12 @@
     return a;
   }
 
-  // Picks 4 random tools, one incident for each tool to fix, random
-  // starting squares, and a spot in the middle for the new laptop.
-  // One incident is marked critical.
-  function buildRound(mapDef, s) {
-    var r = rngFrom(s);
+  // Finds starting squares: nLeft on the left two columns, nRight on
+  // the right two, and one spot in the middle for the new laptop, all
+  // reachable from each other.
+  function place(mapDef, r, nLeft, nRight) {
     var rows = mapDef.rows.slice();
     if (r() < 0.5) { rows.reverse(); }
-
     for (var tries = 0; tries < 100; tries++) {
       var left = [], right = [], mid = [];
       for (var y = 0; y < H; y++) {
@@ -379,27 +700,62 @@
         [6, 7].forEach(function (x) { if (rows[y].charAt(x) === ".") { right.push([x, y]); } });
         [3, 4].forEach(function (x) { if (rows[y].charAt(x) === ".") { mid.push([x, y]); } });
       }
-      left = shuffle(left, r).slice(0, 4);
-      right = shuffle(right, r).slice(0, 5);
+      left = shuffle(left, r).slice(0, nLeft);
+      right = shuffle(right, r).slice(0, nRight);
       var spot = shuffle(mid, r)[0];
-      if (!connected(rows, left.concat(right, [spot]))) { continue; }
-
-      var squad = shuffle(SQUAD_POOL, r).slice(0, 4);
-      var foes = shuffle(squad.map(function (k) {
-        var f = KINDS[k].fixes;
-        return f[Math.floor(r() * f.length)];
-      }), r);
-      // From round 3 on, a fifth incident joins.
-      if (round >= 3) { foes.push(KINDS[squad[0]].fixes[Math.floor(r() * KINDS[squad[0]].fixes.length)]); }
-      var critical = Math.floor(r() * foes.length);
-
-      var list = [];
-      squad.forEach(function (k, i) { list.push(makeUnit(k, left[i][0], left[i][1], false)); });
-      foes.forEach(function (k, i) { list.push(makeUnit(k, right[i][0], right[i][1], i === critical)); });
-      list.push(makeUnit("laptop", spot[0], spot[1], false));
-      return { map: rows, def: mapDef, units: list };
+      if (connected(rows, left.concat(right, [spot]))) {
+        return { rows: rows, left: left, right: right, spot: spot };
+      }
     }
-    return buildRound(mapDef, s + 1);
+    return null;
+  }
+
+  // Picks 4 random tools, one incident for each tool to fix, random
+  // starting squares, and a spot in the middle for the new laptop.
+  // One incident is marked critical.
+  function buildRound(mapDef, s) {
+    var r = rngFrom(s);
+    var spots = place(mapDef, r, 4, 5);
+    if (!spots) { return buildRound(mapDef, s + 1); }
+    var squad = shuffle(SQUAD_POOL, r).slice(0, 4);
+    var foes = shuffle(squad.map(function (k) { return pickFix(k, r); }), r);
+    // From round 3 on, a fifth incident joins.
+    if (round >= 3) { foes.push(pickFix(squad[0], r)); }
+    var critical = Math.floor(r() * foes.length);
+
+    var list = [];
+    squad.forEach(function (k, i) { list.push(makeUnit(k, spots.left[i][0], spots.left[i][1], false)); });
+    foes.forEach(function (k, i) { list.push(makeUnit(k, spots.right[i][0], spots.right[i][1], i === critical)); });
+    list.push(makeUnit("laptop", spots.spot[0], spots.spot[1], false));
+    return { map: spots.rows, def: mapDef, units: list };
+  }
+
+  // A random incident this tool fixes. The story boss stays out of
+  // quick battles.
+  function pickFix(k, r) {
+    var f = KINDS[k].fixes.filter(function (x) { return x !== "ransom"; });
+    return f[Math.floor(r() * f.length)];
+  }
+
+  // A story mission: your chosen team against the chapter's incidents.
+  // Incidents get a little tougher every week.
+  function buildChapter(ch, s) {
+    var r = rngFrom(s);
+    var def = MAPS.filter(function (m) { return m.name === ch.map; })[0];
+    var team = squadFor();
+    var spots = place(def, r, team.length, ch.foes.length);
+    if (!spots) { return buildChapter(ch, s + 1); }
+    var lvl = CHAPTERS.indexOf(ch);
+    var list = [];
+    team.forEach(function (c, i) { list.push(makeHero(c, spots.left[i][0], spots.left[i][1])); });
+    ch.foes.forEach(function (k, i) {
+      var b = KINDS[k];
+      list.push(makeUnit(k, spots.right[i][0], spots.right[i][1], i === ch.critical,
+        { hp: b.hp + lvl + (i === ch.critical ? 4 : 0),
+          atk: b.atk + (lvl >= 2 ? 1 : 0) + (i === ch.critical ? 1 : 0) }));
+    });
+    if (ch.laptop) { list.push(makeUnit("laptop", spots.spot[0], spots.spot[1], false)); }
+    return { map: spots.rows, def: def, units: list };
   }
 
   // The tutorial is fixed: two tools, two weak incidents, no laptop.
@@ -445,17 +801,30 @@
       id: nextId++, kind: kind, k: k, s: s, side: k.side, critical: critical,
       name: (critical ? "Critical " : "") + k.name,
       x: x, y: y, hp: s.hp, done: false,
-      compromised: false,
+      compromised: false, coffee: COFFEE, fixed: 0, hero: null,
       st: {} // statuses: lock (turn it's locked), drift (0 to 2), exploit (true/false)
     };
   }
 
 
+  // A story team member: their class's stats, plus 1 HP for every two
+  // skill ranks they've earned.
+  function makeHero(c, x, y) {
+    var me = camp.team[c];
+    var k = KINDS[me.cls];
+    var ranks = me.sk.id + me.sk.dev + me.sk.code;
+    var u = makeUnit(me.cls, x, y, false, { hp: k.hp + Math.floor(ranks / 2) });
+    u.hero = c;
+    u.name = CHARS[c].name;
+    return u;
+  }
+
   /* ----- 8. Rules ----- */
 
   var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   var map, mapDef, units, turn, phase, sel, origin, moves, targets, heals, recruits,
-      danger, reachTiles, focusIdx, pending, logLines, timers, mode, tut, seed, round, mapOrder;
+      danger, reachTiles, focusIdx, pending, logLines, timers, mode, tut, seed, round, mapOrder,
+      armed, camp, storyCh;
 
   function tile(x, y) { return map[y].charAt(x); }
   function inBounds(x, y) { return x >= 0 && y >= 0 && x < W && y < H; }
@@ -498,9 +867,34 @@
   // Defense against one attacker, counting statuses and the square.
   function defOf(b, a) {
     if (a.kind === "theft" && !shrugs(b, "theft")) { return 0; }
-    var d = b.s.def - (b.st.drift || 0);
+    var d = b.s.def - (b.st.drift || 0) + bondBonus(b).def;
     if (tile(b.x, b.y) === "~" && (a.kind !== "insider" || shrugs(b, "insider"))) { d += FIREWALL_DEF; }
     return Math.max(0, d);
+  }
+
+  // Bond bonus: a story team member standing next to a teammate they've
+  // bonded with. Only the best bond nearby counts.
+  function bondBonus(u) {
+    var out = { atk: 0, def: 0, with: null, rank: null };
+    if (!u.hero || u.side !== "admin" || !camp) { return out; }
+    units.forEach(function (o) {
+      if (o === u || !o.hero || o.hp <= 0 || o.side !== "admin" || dist(u.x, u.y, o.x, o.y) !== 1) { return; }
+      var r = bondRank(pairOf(u.hero, o.hero));
+      if (r && r.atk + r.def > out.atk + out.def) { out = { atk: r.atk, def: r.def, with: o, rank: r.name }; }
+    });
+    return out;
+  }
+
+  function pairOf(a, b) {
+    return SUPPORTS[a + "-" + b] ? a + "-" + b : SUPPORTS[b + "-" + a] ? b + "-" + a : null;
+  }
+
+  // The highest bond rank reached by a pair, or null.
+  function bondRank(pair) {
+    if (!pair || !camp) { return null; }
+    var pts = camp.bonds[pair] || 0, out = null;
+    BOND_RANKS.forEach(function (r) { if (pts >= r.at) { out = r; } });
+    return out;
   }
 
   // Every square a unit can end its move on. It can walk past friends
@@ -525,15 +919,20 @@
     return out;
   }
 
+  // A unit's reach, plus any extra from a combat art.
+  function rangeOf(u, art) {
+    return [u.s.rng[0], u.s.rng[1] + (art && ARTS[art].range ? ARTS[art].range : 0)];
+  }
+
   // Every square a unit could hit if it stood on any of the given squares.
-  function strikeZone(u, from) {
-    var out = {};
+  function strikeZone(u, from, art) {
+    var out = {}, rg = rangeOf(u, art);
     Object.keys(from).forEach(function (k) {
       var p = k.split(","), x = +p[0], y = +p[1];
-      for (var dy = -u.s.rng[1]; dy <= u.s.rng[1]; dy++) {
-        for (var dx = -u.s.rng[1]; dx <= u.s.rng[1]; dx++) {
+      for (var dy = -rg[1]; dy <= rg[1]; dy++) {
+        for (var dx = -rg[1]; dx <= rg[1]; dx++) {
           var d = Math.abs(dx) + Math.abs(dy);
-          if (d >= u.s.rng[0] && d <= u.s.rng[1] && inBounds(x + dx, y + dy) &&
+          if (d >= rg[0] && d <= rg[1] && inBounds(x + dx, y + dy) &&
               tile(x + dx, y + dy) !== "#") { out[key(x + dx, y + dy)] = true; }
         }
       }
@@ -551,6 +950,9 @@
       for (var i = 0; i < 4; i++) {
         var nx = c[0] + DIRS[i][0], ny = c[1] + DIRS[i][1];
         if (!inBounds(nx, ny) || tile(nx, ny) === "#" || d[key(nx, ny)] !== undefined) { continue; }
+        // A laptop nobody has enrolled yet blocks the way like a desk.
+        var o = unitAt(nx, ny);
+        if (o && o.side === "neutral") { continue; }
         d[key(nx, ny)] = cd + 1;
         q.push([nx, ny]);
       }
@@ -558,24 +960,43 @@
     return d;
   }
 
-  function inRange(a, ax, ay, b) {
-    var r = dist(ax, ay, b.x, b.y);
-    return r >= a.s.rng[0] && r <= a.s.rng[1];
+  function inRange(a, ax, ay, b, art) {
+    var r = dist(ax, ay, b.x, b.y), rg = rangeOf(a, art);
+    return r >= rg[0] && r <= rg[1];
   }
 
   // Damage is attack minus defense, never less than 1. No dice.
-  // hits is 2 for the rogue AI, which strikes twice.
-  function damage(a, b) {
-    var best = a.side === "admin" && a.k.fixes.indexOf(b.kind) !== -1 && !b.compromised;
+  // On top of that: +3 for a best match, +/-2 for the type triangle,
+  // a bond bonus, and whatever a combat art adds. hits is 2 for the
+  // rogue AI, which strikes twice, and for some arts.
+  function damage(a, b, art) {
+    var best = a.side === "admin" && !!a.k.fixes && a.k.fixes.indexOf(b.kind) !== -1 && !b.compromised;
+    var ar = art ? ARTS[art] : {};
+    var e = edge(a, b), bond = bondBonus(a).atk;
+    var atk = a.s.atk + (best ? BEST_MATCH_BONUS : 0) + e * TYPE_EDGE + bond + (ar.might || 0);
+    if (ar.vs && b.k.type === ar.vs) { atk += ar.vsMight - (ar.might || 0); }
+    var hits = ar.hits || (a.kind === "rogueai" && !shrugs(b, "rogueai") ? 2 : 1);
     return {
-      dmg: Math.max(1, a.s.atk + (best ? BEST_MATCH_BONUS : 0) - defOf(b, a)),
-      best: best,
-      hits: a.kind === "rogueai" && !shrugs(b, "rogueai") ? 2 : 1
+      dmg: Math.max(1, atk - (ar.pierce ? 0 : defOf(b, a))),
+      best: best, edge: e, bond: bond, hits: hits
     };
   }
 
-  function targetsFrom(u, x, y) {
-    return units.filter(function (o) { return o.hp > 0 && foes(u, o) && inRange(u, x, y, o); });
+  function targetsFrom(u, x, y, art) {
+    return units.filter(function (o) { return o.hp > 0 && foes(u, o) && inRange(u, x, y, o, art); });
+  }
+
+  // The arts this unit knows right now: its class art, plus one for
+  // each skill at rank 3 or higher (story mode team members only).
+  function artsOf(u) {
+    if (u.side !== "admin" || !CLASS_ART[u.kind]) { return []; }
+    var out = [CLASS_ART[u.kind]];
+    if (u.hero && camp) {
+      ["id", "dev", "code"].forEach(function (t) {
+        if (camp.team[u.hero].sk[t] >= 3) { out.push(SKILL_ART[t]); }
+      });
+    }
+    return out;
   }
 
   function healsFrom(u, x, y) {
@@ -593,13 +1014,24 @@
   }
 
   // One hit, with its animation, log line, and any special effect.
-  function strike(a, b) {
-    var r = damage(a, b);
+  function strike(a, b, art) {
+    var r = damage(a, b, art);
     b.hp = Math.max(0, b.hp - r.dmg);
-    teach(a, b, r.best);
+    var taught = teach(a, b, r.best);
+    if (!taught && r.edge && !a.compromised && !b.compromised && !seenNotes.tri) {
+      seenNotes.tri = true;
+      note("Type " + (r.edge > 0 ? "advantage" : "disadvantage") + ": " +
+        TYPES[a.k.type].name + " vs " + TYPES[b.k.type].name, TYPE_NOTE, "sys");
+    } else if (!taught && r.bond && !seenNotes.bond) {
+      seenNotes.bond = true;
+      note("Bond bonus", a.name + " fights better next to " + bondBonus(a).with.name +
+        ". The higher a bond's rank, the bigger the bonus for standing side by side.", "admin");
+    }
+    if (b.hp === 0 && b.side === "threat" && a.side === "admin") { a.fixed += 1; }
     lunge(a, b);
     later(function () { hit(b, r.dmg, r.best); }, 140);
-    var line = a.name + " hits " + b.name + " for " + r.dmg + (r.best ? ", best match" : "") + ".";
+    var line = a.name + (art ? " uses " + ARTS[art].name + " on " : " hits ") + b.name + " for " + r.dmg +
+      (r.best ? ", best match" : "") + (r.edge > 0 ? ", type edge" : "") + ".";
     if (b.hp === 0 && b.compromised) {
       log(line, a.side);
       restore(b, a);
@@ -613,6 +1045,10 @@
     if (b.hp === 0) { line += " " + b.name + (b.side === "threat" ? " is fixed." : " is down."); }
     log(line, a.side);
     if (b.hp > 0) { applyEffect(a, b); }
+    if (b.hp > 0 && art && ARTS[art].lock && b.side === "threat") {
+      b.st.lock = turn;
+      later(function () { pop(b, "Locked", "heal"); }, 420);
+    }
   }
 
   // Lockout, drift, and exploit stick to a tool after a hit.
@@ -640,8 +1076,8 @@
     b.hp = Math.ceil(b.s.hp / 2);
     b.st = {};
     b.done = true;
-    b.name = "Compromised " + b.k.name;
-    log(b.k.name + "'s login is stolen. It now fights for the incidents.", "threat");
+    b.name = "Compromised " + (b.hero ? CHARS[b.hero].name : b.k.name);
+    log((b.hero ? CHARS[b.hero].name : b.k.name) + "'s login is stolen. It now fights for the incidents.", "threat");
     later(function () { pop(b, "Compromised", "dmg"); fx(b, "is-turned", 700); }, 420);
     effectNote(a.kind);
   }
@@ -653,8 +1089,8 @@
     b.hp = Math.ceil(b.s.hp / 3);
     b.st = {};
     b.done = true;
-    b.name = b.k.name;
-    log(a.name + " resets " + b.k.name + "'s login, and it's back on your team.", "admin");
+    b.name = b.hero ? CHARS[b.hero].name : b.k.name;
+    log(a.name + " resets " + b.name + "'s login, and it's back on your team.", "admin");
     later(function () { pop(b, "Reset", "heal"); fx(b, "is-healed", 600); }, 420);
     if (!seenNotes.reset) { seenNotes.reset = true; note("Reset and recovered", RESET_NOTE, "admin"); }
   }
@@ -669,14 +1105,16 @@
 
   // An attack (twice for the rogue AI), then a hit back if the
   // defender survives, is still an enemy, and can reach.
-  function fight(a, b, done) {
-    var hits = damage(a, b).hits, n = 0;
+  function fight(a, b, done, art) {
+    var hits = damage(a, b, art).hits, n = 0;
+    var safe = art && ARTS[art].safe;
+    if (a.side === "admin") { bondUp(a); }
     function swing() {
-      strike(a, b);
+      strike(a, b, art);
       n += 1;
       later(function () {
         if (n < hits && b.hp > 0 && a.hp > 0 && foes(a, b)) { swing(); return; }
-        if (b.hp > 0 && a.hp > 0 && foes(a, b) && inRange(b, b.x, b.y, a)) {
+        if (!safe && b.hp > 0 && a.hp > 0 && foes(a, b) && inRange(b, b.x, b.y, a)) {
           strike(b, a);
           later(done, 520);
         } else {
@@ -688,12 +1126,14 @@
   }
 
   // The battle forecast: what each side deals if you attack now.
-  function forecast(a, b) {
-    var r = damage(a, b);
+  function forecast(a, b, art) {
+    var r = damage(a, b, art);
     var left = Math.max(0, b.hp - r.dmg * r.hits);
-    var back = left > 0 && inRange(b, b.x, b.y, a) ? damage(b, a) : null;
+    var safe = art && ARTS[art].safe;
+    var back = left > 0 && !safe && inRange(b, b.x, b.y, a) ? damage(b, a) : null;
     return {
-      a: a, b: b, dmg: r.dmg, hits: r.hits, best: r.best, left: left,
+      a: a, b: b, dmg: r.dmg, hits: r.hits, best: r.best, edge: r.edge, bond: r.bond, art: art,
+      backEdge: back ? back.edge : 0, safe: safe, left: left,
       back: back ? back.dmg : null, backHits: back ? back.hits : 0,
       mine: back ? Math.max(0, a.hp - back.dmg * back.hits) : a.hp
     };
@@ -744,7 +1184,7 @@
      is playing), enemy (incidents moving), over (round finished). */
 
   function clear() {
-    sel = null; origin = null; pending = null;
+    sel = null; origin = null; pending = null; armed = null;
     moves = targets = heals = recruits = danger = reachTiles = null;
   }
 
@@ -769,8 +1209,8 @@
     phase = "moved";
     moves = null;
     var here = {}; here[key(sel.x, sel.y)] = true;
-    reachTiles = strikeZone(sel, here);
-    targets = targetsFrom(sel, sel.x, sel.y);
+    reachTiles = strikeZone(sel, here, armed);
+    targets = targetsFrom(sel, sel.x, sel.y, armed);
     heals = healsFrom(sel, sel.x, sel.y);
     recruits = recruitsFrom(sel, sel.x, sel.y);
     var c = coachStep();
@@ -801,13 +1241,32 @@
   }
 
   function attack(u) {
-    var a = sel;
+    var a = sel, art = armed;
+    if (art) { a.coffee -= ARTS[art].cost; }
     phase = "anim";
     moves = targets = heals = recruits = reachTiles = null;
     render();
     var c = coachStep();
     if (c && c.on === "attack" && c.kind === u.kind) { tut += 1; drawCoach(); }
-    fight(a, u, function () { finish(a); });
+    fight(a, u, function () { finish(a); }, art);
+  }
+
+  // Picks a combat art (or puts it away). Targets and the red reach
+  // squares change to match the art's range.
+  function toggleArt(id) {
+    if (!sel || (phase !== "selected" && phase !== "moved") || artsOf(sel).indexOf(id) === -1) { return; }
+    if (armed !== id && sel.coffee < ARTS[id].cost) { return; }
+    armed = armed === id ? null : id;
+    pending = null;
+    var from = {};
+    if (phase === "selected") { from = moves; } else { from[key(sel.x, sel.y)] = true; }
+    reachTiles = strikeZone(sel, from, armed);
+    targets = targetsFrom(sel, sel.x, sel.y, armed);
+    if (armed && !seenNotes.arts) { seenNotes.arts = true; note("Combat arts", ARTS_NOTE, "admin"); }
+    inspect(sel, armed ? ARTS[armed].name + " is ready. " + ARTS[armed].text +
+      (targets.length ? " Tap a target to see the forecast." : " Nothing is in reach yet, so move first.")
+      : "Art put away.");
+    render();
   }
 
   // First tap on a target shows the battle forecast. A second tap on
@@ -815,7 +1274,8 @@
   function aim(u) {
     if (pending === u) { attack(u); return; }
     pending = u;
-    inspect(u, "Tap " + u.k.code + " again to attack, or tap another square to look around.", forecast(sel, u));
+    inspect(u, "Tap " + u.k.code + " again to " + (armed ? "use " + ARTS[armed].name : "attack") +
+      ", or tap another square to look around.", forecast(sel, u, armed));
     render();
   }
 
@@ -913,7 +1373,7 @@
     if (sel && pending) {
       return; // keep the forecast up until the player decides
     } else if (sel && u && isIn(targets, u)) {
-      inspect(u, "Tap it to lock in this forecast.", forecast(sel, u));
+      inspect(u, "Tap it to lock in this forecast.", forecast(sel, u, armed));
     } else if (sel && u && isIn(heals, u)) {
       inspect(u, "Push a profile here to restore " + Math.min(sel.k.heal, u.s.hp - u.hp) + " HP and clear drift or exploits.");
     } else if (sel && u && isIn(recruits, u)) {
@@ -964,6 +1424,17 @@
         t.hp = Math.min(t.s.hp, t.hp + 2);
         later(function () { pop(t, "+2", "heal"); }, 300);
         effectNote("shadow");
+      }
+      // Ransomware hurts every tool next to it (never fatally).
+      if (t.kind === "ransom") {
+        alive("admin").forEach(function (u) {
+          if (dist(t.x, t.y, u.x, u.y) !== 1 || shrugs(u, "ransom") || u.hp <= 1) { return; }
+          var n = Math.min(2, u.hp - 1);
+          u.hp -= n;
+          later(function () { pop(u, "−" + n, "dmg"); fx(u, "is-hit", 360); }, 300);
+          log("Ransomware spreads to " + u.name + " for " + n + ".", "threat");
+          effectNote("ransom");
+        });
       }
     });
     var queue = alive("threat"), i = 0;
@@ -1027,6 +1498,7 @@
 
   function checkEnd() {
     if (phase === "over") { return true; }
+    if (mode === "story") { return storyEnd(); }
     if (!alive("threat").length) {
       if (mode === "tutorial") {
         coach("win");
@@ -1127,11 +1599,20 @@
     btn("end").addEventListener("click", endTurn);
     btn("hotfix").addEventListener("click", function () { useItem("hotfix"); });
     btn("key").addEventListener("click", function () { useItem("key"); });
-    btn("reset").addEventListener("click", function () { mode === "tutorial" ? startTutorial() : startRound(round, seed); });
+    btn("reset").addEventListener("click", restart);
+    btn("story").addEventListener("click", function () { hideStart(); startStory(); });
+    btn("office").addEventListener("click", startStory);
+    hubEl.addEventListener("click", onHub);
+    artsEl.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-art]");
+      if (b && artsEl.contains(b) && ARTS[b.dataset.art]) { toggleArt(b.dataset.art); }
+    });
     btn("new").addEventListener("click", function () { startRound(round + 1); });
     btn("tutorial").addEventListener("click", startTutorial);
-    btn("again").addEventListener("click", function () { mode === "tutorial" ? startRound(1) : startRound(round + 1); });
-    btn("retry").addEventListener("click", function () { mode === "tutorial" ? startTutorial() : startRound(round, seed); });
+    btn("again").addEventListener("click", function () {
+      if (mode === "story") { openHub(); } else if (mode === "tutorial") { startRound(1); } else { startRound(round + 1); }
+    });
+    btn("retry").addEventListener("click", restart);
     btn("learn").addEventListener("click", function () { hideStart(); startTutorial(); });
     btn("skip").addEventListener("click", function () { hideStart(); startRound(1); });
     btn("skip-tut").addEventListener("click", function () { startRound(1); });
@@ -1158,7 +1639,7 @@
     piece.appendChild(icon(u.kind));
     var code = document.createElement("span");
     code.className = "zt-code";
-    code.textContent = u.k.code;
+    code.textContent = u.hero ? CHARS[u.hero].name.slice(0, 4).toUpperCase() : u.k.code;
     var bar = document.createElement("span");
     bar.className = "zt-bar";
     bar.appendChild(document.createElement("span"));
@@ -1229,7 +1710,12 @@
       el.classList.toggle("has-tag", !!tag);
     });
 
-    mapNameEl.textContent = mode === "tutorial" ? "Tutorial" : "Round " + round + " · " + mapDef.name;
+    mapNameEl.textContent = mode === "tutorial" ? "Tutorial"
+      : mode === "story" ? "Week " + (storyCh + 1) + " · " + CHAPTERS[storyCh].title
+      : "Round " + round + " · " + mapDef.name;
+    btn("new").hidden = mode === "story";
+    btn("reset").hidden = false;
+    drawArts();
     turnEl.textContent = turn;
     onlineEl.textContent = alive("admin").length;
     openEl.textContent = alive("threat").length;
@@ -1349,17 +1835,18 @@
     var hv = document.createElement("span");
     hv.textContent = u.hp + "/" + u.s.hp + " HP";
     hp.appendChild(hb); hp.appendChild(hv);
-    var who = u.compromised ? "Compromised tool · " : u.side === "admin" ? "Your tool · "
+    var who = u.compromised ? "Compromised tool · " : u.side === "admin" ? (u.hero ? u.k.name + " · " : "Your tool · ")
       : u.side === "neutral" ? "Not enrolled yet · " : "Incident · ";
-    infoEl.appendChild(head(u.kind, u.name, who + u.k.role, u.side, hp));
+    infoEl.appendChild(head(u.kind, u.name, who + (u.hero ? CHARS[u.hero].about : u.k.role), u.side, hp));
 
     // The stat window: five numbers in a row, like a tactics game's
     // unit screen. Defense shows what it is on this square.
     var grid = document.createElement("div");
     grid.className = "zt-grid";
-    var defNow = Math.max(0, u.s.def - (u.st.drift || 0)) + (tile(u.x, u.y) === "~" ? FIREWALL_DEF : 0);
+    var bb = bondBonus(u);
+    var defNow = Math.max(0, u.s.def - (u.st.drift || 0) + bb.def) + (tile(u.x, u.y) === "~" ? FIREWALL_DEF : 0);
     [["HP", u.hp + "/" + u.s.hp],
-     ["ATK", String(u.s.atk) + (u.kind === "rogueai" ? " ×2" : "")],
+     ["ATK", String(u.s.atk + bb.atk) + (u.kind === "rogueai" ? " ×2" : "")],
      ["DEF", String(defNow)],
      ["MOV", String(moveOf(u))],
      ["RNG", u.s.rng[0] === u.s.rng[1] ? String(u.s.rng[0]) : u.s.rng[0] + "–" + u.s.rng[1]]
@@ -1386,6 +1873,11 @@
       rows.appendChild(dt); rows.appendChild(dd);
     }
     fact("About", u.k.blurb);
+    var ty = TYPES[u.k.type];
+    if (ty && u.side !== "neutral") {
+      fact("Type", ty.name + ", strong against " + TYPES[ty.beats].name + " and weak to " +
+        TYPES[Object.keys(TYPES).filter(function (t) { return TYPES[t].beats === u.k.type; })[0]].name);
+    }
     if (u.compromised) {
       fact("Special", "Its login was stolen, so it fights for the incidents. Knock it out to reset it and get it back.", "is-bad");
     } else if (u.side === "threat") {
@@ -1401,6 +1893,12 @@
         if (immune.length) { fact("Immune to", immune.map(function (k) { return KINDS[k].effect.name; }).join(" and ")); }
       }
       if (u.k.heal) { fact("Support", "Pushes a profile to a teammate next to it, restoring " + u.k.heal + " HP and clearing drift or exploits."); }
+      var arts = artsOf(u);
+      if (arts.length) {
+        fact("Arts", arts.map(function (a) { return ARTS[a].name + " (" + ARTS[a].cost + ")"; }).join(", ") +
+          ". Coffee left: " + u.coffee + " of " + COFFEE + ".");
+      }
+      if (bb.with) { fact("Bond", "Next to " + bb.with.name + " (rank " + bb.rank + "): +" + bb.atk + " ATK" + (bb.def ? ", +" + bb.def + " DEF" : ""), "is-good"); }
     }
     var tags = statusTags(u);
     if (tags.length) { fact("Status", tags.join(", "), "is-bad"); }
@@ -1447,13 +1945,19 @@
       if (note) { line("", note); }
       return col;
     }
-    box.appendChild(side(f.a, "is-admin", f.dmg, f.hits, f.mine, f.best ? "Best match" : ""));
+    var mine = [];
+    if (f.art) { mine.push(ARTS[f.art].name); }
+    if (f.best) { mine.push("Best match"); }
+    if (f.edge) { mine.push("Type " + (f.edge > 0 ? "+" : "−") + TYPE_EDGE); }
+    if (f.bond) { mine.push("Bond +" + f.bond); }
+    box.appendChild(side(f.a, "is-admin", f.dmg, f.hits, f.mine, mine.join(", ")));
     var vs = document.createElement("span");
     vs.className = "zt-vs";
     vs.textContent = "vs";
     box.appendChild(vs);
     box.appendChild(side(f.b, "is-threat", f.back, f.backHits, f.left,
-      f.left === 0 ? (f.b.compromised ? "Gets reset" : "Fixed") : f.back === null ? "Can't hit back" : ""));
+      f.left === 0 ? (f.b.compromised ? "Gets reset" : "Fixed") : f.back === null ? "Can't hit back"
+        : f.backEdge ? "Type " + (f.backEdge > 0 ? "+" : "−") + TYPE_EDGE : ""));
     return box;
   }
 
@@ -1499,6 +2003,480 @@
   }
 
 
+  /* ----- 13b. Story mode: progress, the office, and scenes -----
+     Progress is saved in this browser's localStorage, so the story
+     picks up where you left off. Nothing is ever sent anywhere. */
+
+  var STORE_KEY = "ztt-story-v1";
+  var hubEl = mount.querySelector(".zt-hub");
+  var artsEl = mount.querySelector(".zt-arts");
+  var hubOpen = null;     // whose class list is open in the office
+  var hubMsg = "";        // the last thing that happened in the office
+  var wipeArmed = false;  // "New story" needs two taps
+
+  function newCamp() {
+    var team = {};
+    CHAR_IDS.forEach(function (c) {
+      team[c] = { cls: CHARS[c].cls, sk: { id: CHARS[c].sk.id, dev: CHARS[c].sk.dev, code: CHARS[c].sk.code } };
+    });
+    return { v: 1, ch: 0, ap: WEEK_ACTIONS, team: team, bonds: {}, read: {},
+      extra: { hotfix: 0, key: 0 }, deploy: ["juno", "theo", "priya"],
+      scene: { src: "intro", ch: 0, i: 0 } };
+  }
+
+  function int(n, lo, hi) { return typeof n === "number" && n % 1 === 0 && n >= lo && n <= hi; }
+
+  // Reads the save, checking every field. Anything odd means a fresh start.
+  function readCamp() {
+    var raw = null;
+    try { raw = JSON.parse(window.localStorage.getItem(STORE_KEY) || "null"); } catch (e) { return null; }
+    if (!raw || raw.v !== 1 || !int(raw.ch, 0, CHAPTERS.length) || !int(raw.ap, 0, WEEK_ACTIONS)) { return null; }
+    var c = newCamp();
+    c.ch = raw.ch; c.ap = raw.ap;
+    var ok = CHAR_IDS.every(function (id) {
+      var t = raw.team && raw.team[id];
+      if (!t || !t.sk || !KINDS[t.cls] || !CLASSES.some(function (k) { return k.kind === t.cls; })) { return false; }
+      if (!["id", "dev", "code"].every(function (s) { return int(t.sk[s], 0, SKILL_MAX); })) { return false; }
+      c.team[id] = { cls: t.cls, sk: { id: t.sk.id, dev: t.sk.dev, code: t.sk.code } };
+      return true;
+    });
+    if (!ok) { return null; }
+    PAIRS.forEach(function (p) {
+      if (raw.bonds && int(raw.bonds[p], 0, 99)) { c.bonds[p] = raw.bonds[p]; }
+      [0, 1, 2].forEach(function (r) { if (raw.read && raw.read[p + ":" + r] === true) { c.read[p + ":" + r] = true; } });
+    });
+    ["hotfix", "key"].forEach(function (k) { c.extra[k] = raw.extra && int(raw.extra[k], 0, WEEK_ACTIONS) ? raw.extra[k] : 0; });
+    c.deploy = Array.isArray(raw.deploy) ? raw.deploy.filter(function (d, i, a) {
+      return CHARS[d] && a.indexOf(d) === i;
+    }).slice(0, SQUAD_MAX) : [];
+    var sc = raw.scene;
+    c.scene = null;
+    if (sc && int(sc.i, 0, 20) && ((sc.src === "intro" || sc.src === "after") && int(sc.ch, 0, CHAPTERS.length - 1) ||
+        sc.src === "talk" && SUPPORTS[sc.pair] && int(sc.rank, 0, 2))) {
+      c.scene = { src: sc.src, ch: sc.ch, pair: sc.pair, rank: sc.rank, i: sc.i, next: sc.next === true,
+        extra: typeof sc.extra === "string" ? sc.extra.slice(0, 400) : "" };
+    }
+    return c;
+  }
+
+  function saveCamp() {
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(camp)); } catch (e) { /* private mode: play without saving */ }
+  }
+
+  function hasSave() {
+    try { return !!window.localStorage.getItem(STORE_KEY); } catch (e) { return false; }
+  }
+
+  function recruited(c) { return CHARS[c].joins <= camp.ch; }
+
+  // Who goes out on Friday: the deploy list, or the first four people.
+  function squadFor() {
+    var team = camp.deploy.filter(recruited).slice(0, SQUAD_MAX);
+    if (!team.length) { team = CHAR_IDS.filter(recruited).slice(0, SQUAD_MAX); }
+    return team;
+  }
+
+  function className(kind) { return KINDS[kind].name; }
+  function needText(need) {
+    return Object.keys(need).map(function (t) { return TYPES[t].name + " " + need[t]; }).join(", ");
+  }
+  function meets(c, need) {
+    return Object.keys(need).every(function (t) { return camp.team[c].sk[t] >= need[t]; });
+  }
+
+  // Fighting next to a bonded teammate builds the bond.
+  function bondUp(a) {
+    if (mode !== "story" || !a.hero) { return; }
+    units.forEach(function (o) {
+      if (o === a || !o.hero || o.hp <= 0 || o.side !== "admin" || dist(a.x, a.y, o.x, o.y) !== 1) { return; }
+      var p = pairOf(a.hero, o.hero);
+      if (!p) { return; }
+      var before = bondRank(p);
+      camp.bonds[p] = Math.min(99, (camp.bonds[p] || 0) + 1);
+      var after = bondRank(p);
+      if (after && after !== before) {
+        later(function () { pop(o, "Bond " + after.name, "heal"); }, 700);
+        log(a.name + " and " + o.name + " reach bond rank " + after.name + ". A new talk is waiting in the office.", "admin");
+      }
+    });
+    saveCamp();
+  }
+
+  // Win or lose in story mode. Winning grows the team and moves the
+  // story along to next week.
+  function storyEnd() {
+    var ch = CHAPTERS[camp.ch];
+    if (!alive("threat").length) {
+      var grew = [];
+      units.forEach(function (u) {
+        if (!u.hero || u.side !== "admin" || u.hp <= 0 || !u.fixed) { return; }
+        var me = camp.team[u.hero], t = KINDS[me.cls].type;
+        if (me.sk[t] < SKILL_MAX) { me.sk[t] += 1; grew.push(u.name + " (" + TYPES[t].name + " " + me.sk[t] + ")"); }
+      });
+      var was = camp.ch;
+      camp.ch += 1;
+      camp.ap = WEEK_ACTIONS;
+      camp.extra = { hotfix: 0, key: 0 };
+      CHAR_IDS.forEach(function (c) {
+        if (CHARS[c].joins === camp.ch && camp.deploy.length < SQUAD_MAX) { camp.deploy.push(c); }
+      });
+      camp.scene = { src: "after", ch: was, i: 0, next: camp.ch < CHAPTERS.length,
+        extra: grew.length ? "Learned on the job this week: " + grew.join(", ") + "." : "" };
+      hubMsg = "";
+      saveCamp();
+      end(true, "Mission complete", ch.title + " is done. " +
+        (grew.length ? "Anyone who fixed an incident earned a skill rank." : "Nobody had to file a ticket."),
+        "Back to the office");
+      return true;
+    }
+    if (!alive("admin").length) {
+      end(false, "Mission failed",
+        "The whole team is down. Try the mission again, or head back to the office and spend your actions first.",
+        "Back to the office");
+      return true;
+    }
+    return false;
+  }
+
+  function startStory() {
+    camp = camp || readCamp() || newCamp();
+    openHub();
+  }
+
+  function startChapter(s) {
+    seed = s || newSeed();
+    storyCh = camp.ch;
+    var ch = CHAPTERS[camp.ch];
+    load(buildChapter(ch, seed), "story");
+    note("Week " + (camp.ch + 1) + ": " + ch.title, ch.brief, "story");
+  }
+
+  function sceneLines(sc) {
+    if (sc.src === "talk") { return SUPPORTS[sc.pair][sc.rank]; }
+    var lines = CHAPTERS[sc.ch][sc.src].slice();
+    if (sc.extra) { lines.push(["", sc.extra]); }
+    return lines;
+  }
+
+  function endScene() {
+    var sc = camp.scene;
+    camp.scene = null;
+    if (sc && sc.src === "after" && sc.next) { camp.scene = { src: "intro", ch: camp.ch, i: 0 }; }
+    saveCamp();
+    drawHub();
+  }
+
+  function openHub() {
+    (timers || []).forEach(clearTimeout);
+    timers = [];
+    mode = "hub";
+    phase = "over";
+    clear();
+    startEl.hidden = true;
+    endEl.hidden = true;
+    coachEl.hidden = true;
+    mount.classList.add("in-hub");
+    hubEl.hidden = false;
+    btn("reset").hidden = true;
+    btn("new").hidden = true;
+    hubOpen = null;
+    wipeArmed = false;
+    drawHub();
+  }
+
+  // Tiny DOM helper: el("p", "zt-x", "text")
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined && text !== null) { n.textContent = text; }
+    return n;
+  }
+  function hbtn(label, action, cls, off) {
+    var b = el("button", "zt-btn " + (cls || ""), label);
+    b.type = "button";
+    b.dataset.h = action;
+    b.disabled = !!off;
+    return b;
+  }
+
+  function drawHub() {
+    hubEl.textContent = "";
+    var done = camp.ch >= CHAPTERS.length;
+    mapNameEl.textContent = done ? "Story mode · The end" : "Week " + (camp.ch + 1) + " of " + CHAPTERS.length + " · The office";
+
+    // A story scene takes over the whole office until it's done.
+    if (camp.scene) {
+      var lines = sceneLines(camp.scene);
+      var i = Math.min(camp.scene.i, lines.length - 1), line = lines[i];
+      var box = el("div", "zt-scene");
+      var title = camp.scene.src === "talk"
+        ? "Bond talk · " + camp.scene.pair.split("-").map(function (c) { return CHARS[c].name; }).join(" & ") +
+          " · Rank " + BOND_RANKS[camp.scene.rank].name
+        : "Week " + (camp.scene.ch + 1) + " · " + CHAPTERS[camp.scene.ch].beat;
+      box.appendChild(el("p", "zt-scene-kicker", title));
+      var who = el("p", "zt-scene-who is-" + (line[0] === "mira" ? "mentor" : line[0] ? "team" : "narr"),
+        line[0] ? SPEAKERS[line[0]] : "");
+      box.appendChild(who);
+      box.appendChild(el("p", "zt-scene-text", line[1]));
+      var foot = el("div", "zt-scene-foot");
+      foot.appendChild(el("span", "zt-scene-step", (i + 1) + " / " + lines.length));
+      foot.appendChild(hbtn("Skip", "skip", "zt-btn-quiet"));
+      foot.appendChild(hbtn(i + 1 < lines.length ? "Next" : "Continue", "next", "zt-btn-main"));
+      box.appendChild(foot);
+      hubEl.appendChild(box);
+      var nb = hubEl.querySelector("[data-h='next']");
+      if (nb && hubEl.contains(document.activeElement)) { nb.focus(); }
+      return;
+    }
+
+    if (done) {
+      var fin = el("div", "zt-hub-card");
+      fin.appendChild(el("p", "zt-hub-title", "Harbor Labs is safe"));
+      fin.appendChild(el("p", "zt-hub-text", "Static is gone, your team runs on code, and you're the IT lead now. Your team stays the way you built it."));
+      var row = el("div", "zt-hub-row");
+      row.appendChild(hbtn("Replay the ending", "ending", "zt-btn-main"));
+      row.appendChild(hbtn("Quick battle", "quick"));
+      row.appendChild(hbtn(wipeArmed ? "Tap again to erase your story" : "New story", "wipe", wipeArmed ? "is-warn" : ""));
+      fin.appendChild(row);
+      hubEl.appendChild(fin);
+      return;
+    }
+
+    var ch = CHAPTERS[camp.ch];
+    // Header: the week, its step in the journey, and actions left.
+    var head = el("div", "zt-hub-head");
+    head.appendChild(el("p", "zt-hub-title", ch.beat));
+    var ap = el("p", "zt-hub-ap");
+    ap.appendChild(el("span", null, "Actions left "));
+    for (var a = 0; a < WEEK_ACTIONS; a++) { ap.appendChild(el("span", "zt-pip" + (a < camp.ap ? " is-on" : ""))); }
+    ap.appendChild(el("b", null, " " + camp.ap + "/" + WEEK_ACTIONS));
+    head.appendChild(ap);
+    hubEl.appendChild(head);
+    var msg = el("p", "zt-hub-msg", hubMsg || (camp.ap
+      ? "Spend this week's actions, then start Friday's mission. Certifying and choosing the team are free."
+      : "That's the week. Time for Friday."));
+    msg.setAttribute("aria-live", "polite");
+    hubEl.appendChild(msg);
+
+    // Friday's mission
+    var mission = el("div", "zt-hub-card is-mission");
+    mission.appendChild(el("p", "zt-hub-kicker", "Friday's mission · " + ch.map));
+    mission.appendChild(el("p", "zt-hub-title", ch.title));
+    mission.appendChild(el("p", "zt-hub-text", ch.brief));
+    var squad = squadFor();
+    mission.appendChild(el("p", "zt-hub-text is-soft", "Going out: " +
+      squad.map(function (c) { return CHARS[c].name; }).join(", ") + " (up to " + SQUAD_MAX + ")." +
+      (camp.extra.hotfix || camp.extra.key ? " Extra supplies: " + camp.extra.hotfix + " hotfix, " + camp.extra.key + " security key." : "")));
+    var mrow = el("div", "zt-hub-row");
+    mrow.appendChild(hbtn("Start Friday's mission", "go", "zt-btn-main"));
+    mrow.appendChild(hbtn("Replay this week's story", "intro", "zt-btn-quiet"));
+    mission.appendChild(mrow);
+    hubEl.appendChild(mission);
+
+    // The team: skills, training, classes, who goes out
+    hubEl.appendChild(el("p", "zt-hub-h", "Your team"));
+    hubEl.appendChild(el("p", "zt-hub-text is-soft", "Train a skill for 1 action. Skills unlock new classes, and rank 3 in any skill teaches a combat art."));
+    var grid = el("div", "zt-team");
+    CHAR_IDS.filter(recruited).forEach(function (c) {
+      var me = camp.team[c], k = KINDS[me.cls];
+      var card = el("div", "zt-hub-card zt-member" + (hubOpen === c ? " is-open" : ""));
+      var top = el("div", "zt-member-top");
+      var ic = el("span", "zt-ins-icon");
+      ic.appendChild(icon(me.cls));
+      top.appendChild(ic);
+      var nm = el("div");
+      nm.appendChild(el("p", "zt-member-name", CHARS[c].name));
+      nm.appendChild(el("p", "zt-member-cls", k.name + " · " + TYPES[k.type].name));
+      top.appendChild(nm);
+      var on = camp.deploy.indexOf(c) !== -1;
+      top.appendChild(hbtn(on ? "On the team" : "On the bench", "deploy:" + c, "zt-btn-tag" + (on ? " is-on" : "")));
+      card.appendChild(top);
+      card.appendChild(el("p", "zt-member-about", CHARS[c].about));
+      ["id", "dev", "code"].forEach(function (t) {
+        var r = el("div", "zt-skill");
+        r.appendChild(el("span", "zt-skill-name", TYPES[t].name));
+        var pips = el("span", "zt-skill-pips");
+        for (var n = 0; n < SKILL_MAX; n++) { pips.appendChild(el("span", "zt-pip" + (n < me.sk[t] ? " is-on" : ""))); }
+        r.appendChild(pips);
+        r.appendChild(hbtn("Train", "train:" + c + ":" + t, "zt-btn-sm", !camp.ap || me.sk[t] >= SKILL_MAX));
+        card.appendChild(r);
+      });
+      var arts = [CLASS_ART[me.cls]];
+      ["id", "dev", "code"].forEach(function (t) { if (me.sk[t] >= 3) { arts.push(SKILL_ART[t]); } });
+      card.appendChild(el("p", "zt-member-about", "Arts: " + arts.map(function (x) { return ARTS[x].name; }).join(", ")));
+      var crow = el("div", "zt-hub-row");
+      // Only count advanced classes as news. Same-type base classes are always open.
+      var ready = CLASSES.filter(function (cl) { return Object.keys(cl.need).length > 1 && cl.kind !== me.cls && meets(c, cl.need); }).length;
+      crow.appendChild(hbtn(hubOpen === c ? "Hide classes" : "Classes" + (ready ? " (advanced class ready)" : ""), "open:" + c,
+        "zt-btn-sm" + (ready ? " is-new" : "")));
+      card.appendChild(crow);
+      if (hubOpen === c) {
+        var list = el("ul", "zt-classes");
+        CLASSES.forEach(function (cl) {
+          var li = el("li", cl.kind === me.cls ? "is-current" : "");
+          var txt = el("div");
+          txt.appendChild(el("b", null, className(cl.kind)));
+          txt.appendChild(el("span", null, " · " + TYPES[KINDS[cl.kind].type].name + " · needs " + needText(cl.need)));
+          txt.appendChild(el("span", "zt-classes-blurb", KINDS[cl.kind].blurb + " Art: " + ARTS[CLASS_ART[cl.kind]].name + ", " + ARTS[CLASS_ART[cl.kind]].text.toLowerCase()));
+          li.appendChild(txt);
+          if (cl.kind === me.cls) { li.appendChild(el("span", "zt-tagline", "Current")); }
+          else { li.appendChild(hbtn("Certify", "cert:" + c + ":" + cl.kind, "zt-btn-sm", !meets(c, cl.need))); }
+          list.appendChild(li);
+        });
+        card.appendChild(list);
+      }
+      grid.appendChild(card);
+    });
+    hubEl.appendChild(grid);
+
+    // Bonds: team lunches and the talks they unlock
+    var pairs = PAIRS.filter(function (p) { return p.split("-").every(recruited); });
+    hubEl.appendChild(el("p", "zt-hub-h", "Team lunch"));
+    hubEl.appendChild(el("p", "zt-hub-text is-soft", "Lunch builds a bond by " + LUNCH_POINTS +
+      " for 1 action, and fighting side by side builds it by 1. Bonded teammates standing next to each other get a bonus: C is +1 attack, B adds +1 defense, A is +2 attack and +1 defense."));
+    var bl = el("ul", "zt-bonds");
+    pairs.forEach(function (p) {
+      var pts = camp.bonds[p] || 0, r = bondRank(p);
+      var nextR = BOND_RANKS.filter(function (x) { return pts < x.at; })[0];
+      var li = el("li");
+      var txt = el("div");
+      txt.appendChild(el("b", null, p.split("-").map(function (c) { return CHARS[c].name; }).join(" & ")));
+      txt.appendChild(el("span", null, " · Bond " + (r ? r.name : "none") + " · " + pts + " pts" +
+        (nextR ? ", rank " + nextR.name + " at " + nextR.at : ", maxed")));
+      li.appendChild(txt);
+      var btns = el("span", "zt-bonds-btns");
+      BOND_RANKS.forEach(function (x, i) {
+        if (pts >= x.at) {
+          btns.appendChild(hbtn((camp.read[p + ":" + i] ? "" : "New: ") + x.name + " talk", "read:" + p + ":" + i,
+            "zt-btn-sm" + (camp.read[p + ":" + i] ? " zt-btn-quiet" : " is-new")));
+        }
+      });
+      btns.appendChild(hbtn("Lunch", "lunch:" + p, "zt-btn-sm", !camp.ap || !nextR));
+      li.appendChild(btns);
+      bl.appendChild(li);
+    });
+    hubEl.appendChild(bl);
+
+    // Supplies for Friday
+    hubEl.appendChild(el("p", "zt-hub-h", "Supply order"));
+    var srow = el("div", "zt-hub-row");
+    srow.appendChild(hbtn("Order a hotfix (" + (1 + camp.extra.hotfix) + " on Friday)", "supply:hotfix", "zt-btn-sm", !camp.ap));
+    srow.appendChild(hbtn("Order a security key (" + (1 + camp.extra.key) + " on Friday)", "supply:key", "zt-btn-sm", !camp.ap));
+    hubEl.appendChild(srow);
+
+    var foot = el("div", "zt-hub-row is-foot");
+    foot.appendChild(hbtn(wipeArmed ? "Tap again to erase your story" : "New story", "wipe", "zt-btn-quiet" + (wipeArmed ? " is-warn" : "")));
+    foot.appendChild(hbtn("Quick battle", "quick", "zt-btn-quiet"));
+    hubEl.appendChild(foot);
+  }
+
+  // Every tap in the office lands here. Actions are "verb:arg:arg".
+  function onHub(e) {
+    var b = e.target.closest("button[data-h]");
+    if (!b || !hubEl.contains(b) || b.disabled) { return; }
+    var p = b.dataset.h.split(":"), c = p[1];
+    var wasWipe = wipeArmed;
+    wipeArmed = false;
+    if (p[0] === "next" && camp.scene) {
+      camp.scene.i += 1;
+      if (camp.scene.i >= sceneLines(camp.scene).length) { endScene(); return; }
+      saveCamp();
+    } else if (p[0] === "skip") {
+      endScene(); return;
+    } else if (p[0] === "go") {
+      startChapter(); return;
+    } else if (p[0] === "intro") {
+      camp.scene = { src: "intro", ch: camp.ch, i: 0 };
+    } else if (p[0] === "ending") {
+      camp.scene = { src: "after", ch: CHAPTERS.length - 1, i: 0 };
+    } else if (p[0] === "quick") {
+      hubEl.hidden = true;
+      mount.classList.remove("in-hub");
+      startRound(1); return;
+    } else if (p[0] === "wipe") {
+      if (wasWipe) {
+        try { window.localStorage.removeItem(STORE_KEY); } catch (err) { /* nothing saved */ }
+        camp = newCamp();
+        hubMsg = "";
+      } else {
+        wipeArmed = true;
+      }
+    } else if (p[0] === "train" && CHARS[c] && recruited(c) && TYPES[p[2]] && camp.ap) {
+      var me = camp.team[c];
+      if (me.sk[p[2]] < SKILL_MAX) {
+        me.sk[p[2]] += 1;
+        camp.ap -= 1;
+        hubMsg = CHARS[c].name + " spent the day on " + TYPES[p[2]].name + " and reached rank " + me.sk[p[2]] + "." +
+          (me.sk[p[2]] === 3 ? " New combat art: " + ARTS[SKILL_ART[p[2]]].name + "." : "") +
+          (CLASSES.some(function (cl) { return cl.kind !== me.cls && meets(c, cl.need) && cl.need[p[2]] === me.sk[p[2]]; })
+            ? " A new class is ready to certify." : "");
+      }
+    } else if (p[0] === "open" && CHARS[c]) {
+      hubOpen = hubOpen === c ? null : c;
+    } else if (p[0] === "cert" && CHARS[c] && recruited(c)) {
+      var cl = CLASSES.filter(function (x) { return x.kind === p[2]; })[0];
+      if (cl && meets(c, cl.need)) {
+        camp.team[c].cls = cl.kind;
+        hubMsg = CHARS[c].name + " is now certified as a " + className(cl.kind) + ".";
+        hubOpen = null;
+      }
+    } else if (p[0] === "deploy" && CHARS[c] && recruited(c)) {
+      var at = camp.deploy.indexOf(c);
+      if (at !== -1) { camp.deploy.splice(at, 1); hubMsg = CHARS[c].name + " sits this one out."; }
+      else if (camp.deploy.length >= SQUAD_MAX) { hubMsg = "The team is full. Bench someone first."; }
+      else { camp.deploy.push(c); hubMsg = CHARS[c].name + " is on Friday's team."; }
+    } else if (p[0] === "lunch" && SUPPORTS[c] && c.split("-").every(recruited) && camp.ap) {
+      var before = bondRank(c);
+      camp.bonds[c] = Math.min(99, (camp.bonds[c] || 0) + LUNCH_POINTS);
+      camp.ap -= 1;
+      var after = bondRank(c), names = c.split("-").map(function (x) { return CHARS[x].name; }).join(" and ");
+      hubMsg = names + " grab lunch together.";
+      if (after && after !== before) {
+        var r = BOND_RANKS.indexOf(after);
+        hubMsg += " Their bond reached rank " + after.name + ".";
+        camp.read[c + ":" + r] = true;
+        camp.scene = { src: "talk", pair: c, rank: r, i: 0 };
+      }
+    } else if (p[0] === "read" && SUPPORTS[c] && int(+p[2], 0, 2) && (camp.bonds[c] || 0) >= BOND_RANKS[+p[2]].at) {
+      camp.read[c + ":" + p[2]] = true;
+      camp.scene = { src: "talk", pair: c, rank: +p[2], i: 0 };
+    } else if (p[0] === "supply" && ITEMS[c] && camp.ap) {
+      camp.extra[c] += 1;
+      camp.ap -= 1;
+      hubMsg = "Supplies ordered. You'll have " + (1 + camp.extra[c]) + (c === "hotfix" ? " hotfixes" : " security keys") + " on Friday.";
+    }
+    saveCamp();
+    drawHub();
+    var again = hubEl.querySelector("[data-h='" + b.dataset.h + "']") || hubEl.querySelector("[data-h='next']");
+    if (again && !again.disabled) { again.focus(); }
+  }
+
+  // Combat art buttons under the board, for the selected unit.
+  var artsSig = "";
+  function drawArts() {
+    var acting = sel && (phase === "selected" || phase === "moved");
+    var list = acting ? artsOf(sel) : [];
+    var sig = list.length ? sel.id + "|" + armed + "|" + sel.coffee + "|" + list.join(",") : "";
+    if (sig === artsSig) { return; }
+    artsSig = sig;
+    artsEl.textContent = "";
+    artsEl.hidden = !list.length;
+    if (!list.length) { return; }
+    artsEl.appendChild(el("span", "zt-arts-cup", "Coffee " + sel.coffee + "/" + COFFEE));
+    list.forEach(function (id) {
+      var a = ARTS[id];
+      var b = el("button", "zt-btn zt-btn-art" + (armed === id ? " is-armed" : ""), a.name + " ");
+      b.type = "button";
+      b.dataset.art = id;
+      b.title = a.text;
+      b.setAttribute("aria-pressed", armed === id ? "true" : "false");
+      b.appendChild(el("span", "zt-count", "☕" + a.cost));
+      b.disabled = armed !== id && sel.coffee < a.cost;
+      artsEl.appendChild(b);
+    });
+  }
+
+
   /* ----- 13. Starting rounds ----- */
 
   function hideStart() {
@@ -1509,6 +2487,17 @@
   function newSeed() { return 1000 + Math.floor(Math.random() * 9000); }
 
   function startTutorial() { load(buildTutorial(), "tutorial"); }
+
+  // Restart map / Try again: the same layout as before.
+  function restart() {
+    if (mode === "tutorial") { startTutorial(); }
+    else if (mode === "story") {
+      // After a win the story has moved on, so go back to the office.
+      if (storyCh !== camp.ch) { openHub(); } else { startChapter(seed); }
+    }
+    else if (mode === "hub") { return; }
+    else { startRound(round, seed); }
+  }
 
   // Round n uses the nth map in a shuffled order, so back-to-back
   // rounds never repeat a map until every map has been played.
@@ -1525,7 +2514,12 @@
     mode = m;
     tut = 0;
     seenNotes = {};
-    bag = m === "tutorial" ? { hotfix: 0, key: 0 } : { hotfix: 1, key: 1 };
+    bag = m === "tutorial" ? { hotfix: 0, key: 0 }
+      : m === "story" ? { hotfix: 1 + camp.extra.hotfix, key: 1 + camp.extra.key }
+      : { hotfix: 1, key: 1 };
+    mount.classList.remove("in-hub");
+    hubEl.hidden = true;
+    artsSig = "-";
     endEl.hidden = true;
     endEl.classList.remove("is-show");
     phaseEl.classList.remove("is-show");
@@ -1549,6 +2543,7 @@
     render();
     inspect(null);
     if (m === "play") { banner(mapDef.name, "admin"); }
+    if (m === "story") { banner(CHAPTERS[storyCh].title, "admin"); }
   }
 
   // Start-up: shuffle the map order, draw round 1 behind the start
@@ -1556,6 +2551,12 @@
   mapOrder = shuffle(MAPS, Math.random);
   build();
   startRound(1);
+  if (hasSave()) {
+    camp = readCamp();
+    if (camp) {
+      btn("story").textContent = camp.ch >= CHAPTERS.length ? "Story mode (finished)" : "Continue story · week " + (camp.ch + 1);
+    }
+  }
   startEl.hidden = false;
   startEl.classList.add("is-show");
   mount.classList.add("is-ready");

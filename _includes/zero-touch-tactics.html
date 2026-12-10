@@ -18,6 +18,10 @@
     </p>
   </div>
 
+  <!-- story mode office: weekly actions, training, bonds, and story
+       scenes. Filled in by tactics.js. -->
+  <div class="zt-hub" hidden></div>
+
   <!-- tutorial coach, only shown during the tutorial -->
   <div class="zt-coach" role="status" hidden>
     <p class="zt-coach-step"></p>
@@ -33,10 +37,11 @@
 
     <div class="zt-start" hidden>
       <p class="zt-start-title">Zero Touch Tactics</p>
-      <p class="zt-start-text">New to tactics games? The tutorial takes about a minute and shows you everything.</p>
+      <p class="zt-start-text">Story mode is six weeks at a small startup, with a team to train between missions. New to tactics games? The tutorial takes about a minute.</p>
       <div class="zt-start-btns">
-        <button type="button" class="zt-btn zt-btn-main" data-zt="learn">Start the tutorial</button>
-        <button type="button" class="zt-btn" data-zt="skip">Jump into round 1</button>
+        <button type="button" class="zt-btn zt-btn-main" data-zt="story">Story mode</button>
+        <button type="button" class="zt-btn" data-zt="learn">Tutorial</button>
+        <button type="button" class="zt-btn" data-zt="skip">Quick battle</button>
       </div>
     </div>
 
@@ -72,6 +77,9 @@
     <button type="button" class="zt-btn zt-btn-main" data-zt="end">End turn</button>
   </div>
 
+  <!-- combat arts for the selected unit -->
+  <div class="zt-arts" aria-label="Combat arts" hidden></div>
+
   <div class="zt-info"></div>
   <ol class="zt-log" aria-live="polite" aria-label="What just happened"></ol>
 
@@ -97,18 +105,28 @@
           joins your team.</li>
         <li>You get one Hotfix (+8 HP) and one Security key (+2 defense)
           per round. Using one takes that tool's turn.</li>
+        <li>Every piece has a type. Identity beats Code, Code beats
+          Devices, and Devices beat Identity, for 2 damage either way.</li>
+        <li>Combat arts are special attacks that cost coffee. Pick one
+          under the board before you tap a target. Everyone brings 3
+          cups to a battle.</li>
+        <li>In story mode, each week you get three actions in the office:
+          train a skill, take two teammates to lunch to build their bond,
+          or order supplies. Bonded teammates fight better side by side,
+          and skills unlock new classes.</li>
       </ol>
       <p class="zt-help-h">Which tool fixes what</p>
       <ul class="zt-match-list">
         <li><b>MDM</b> fixes Shadow IT</li>
         <li><b>SSO</b> fixes phishing and rogue AI agents</li>
         <li><b>MFA</b> fixes password spray</li>
-        <li><b>GitOps</b> fixes config drift and malicious insiders</li>
+        <li><b>GitOps</b> fixes config drift, malicious insiders, and ransomware</li>
         <li><b>Patching</b> fixes zero-days</li>
         <li><b>Disk encryption</b> fixes lost laptops</li>
       </ul>
     </details>
     <span class="zt-foot-btns">
+      <button type="button" class="zt-link" data-zt="office">Story mode</button>
       <button type="button" class="zt-link" data-zt="tutorial">Tutorial</button>
       <button type="button" class="zt-link" data-zt="reset">Restart map</button>
       <button type="button" class="zt-link" data-zt="new">Skip map</button>

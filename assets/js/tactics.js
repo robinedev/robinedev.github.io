@@ -486,77 +486,107 @@
 
   var SUPPORTS = {
     "juno-theo": [
-      [["theo", "You reset nine passwords before 10 AM. Are you okay?"],
-       ["juno", "Better than okay. Every reset is somebody who gets back to work."],
-       ["theo", "I'd rather they never needed one. One login, Juno. Single sign-on."]],
-      [["juno", "Fine. I moved the help desk tools behind SSO."],
+      [["theo", "You've reset nine passwords, and it's ten in the morning."],
+       ["juno", "Ten. You missed one."],
+       ["theo", "Juno, that isn't a brag. That's a symptom."],
+       ["juno", "Of what?"],
+       ["theo", "Of too many passwords."]],
+      [["juno", "So. I moved the help desk tools behind single sign-on."],
        ["theo", "And?"],
-       ["juno", "And nobody called me today. I was bored. I hate that you were right."]],
-      [["theo", "When Mira leaves, I want you running the help desk side."],
-       ["juno", "Only if you keep writing the password rules nobody reads."],
-       ["theo", "Deal. I'll even make them shorter."]]
+       ["juno", "And nobody called me today. Not once. I reorganized my desk drawer, Theo."],
+       ["theo", "I'm trying very hard not to say I told you so."],
+       ["juno", "Try harder."]],
+      [["theo", "When Mira goes, someone has to run the help desk side."],
+       ["juno", "Is this you asking me? Because it sounds like you asking me."],
+       ["theo", "It's me asking you."],
+       ["juno", "Then yes. On one condition. You keep writing the password rules nobody reads."],
+       ["theo", "People read them."],
+       ["juno", "Theo."]]
     ],
     "juno-lena": [
-      [["lena", "Why do you know every serial number by heart?"],
-       ["juno", "Because the asset spreadsheet is wrong and I don't trust it."],
-       ["lena", "Fair. I don't trust anything that isn't patched."]],
-      [["juno", "I wrote a script that pulls every serial straight from MDM."],
-       ["lena", "So the spreadsheet is..."],
-       ["juno", "Gone. I deleted it. It felt amazing."]],
-      [["lena", "Your inventory caught a laptop that missed three updates."],
-       ["juno", "And your patching fixed it in ten minutes."],
-       ["lena", "Two halves of one job. I like this team."]]
+      [["lena", "How do you know every serial number by heart? Is it a trick? Can you teach me?"],
+       ["juno", "The asset spreadsheet is wrong. It's always been wrong. So I just remember them."],
+       ["lena", "That's horrifying. I love it."]],
+      [["juno", "I wrote a script. It pulls every serial number straight from MDM."],
+       ["lena", "So the spreadsheet..."],
+       ["juno", "Gone. Deleted. I watched it go."],
+       ["lena", "How did it feel?"],
+       ["juno", "Like taking off a backpack I'd been wearing for three years."]],
+      [["lena", "Your inventory flagged a laptop that missed three updates."],
+       ["juno", "And you had it patched before I finished my sentence."],
+       ["lena", "You find it, I fix it."],
+       ["juno", "Don't turn that into a catchphrase."],
+       ["lena", "Too late. It's on a mug."]]
     ],
     "theo-priya": [
-      [["priya", "Theo, your password rule is fourteen characters with a symbol."],
-       ["theo", "Strong, right?"],
-       ["priya", "It's a sticky note waiting to happen. Let's move everyone to passkeys."]],
-      [["theo", "Passkey rollout just hit 80 percent."],
-       ["priya", "And phishing reports?"],
-       ["theo", "Almost none got anywhere. A fake page can't steal what nobody types."]],
-      [["priya", "You changed your mind fast. Most people argue for a month."],
-       ["theo", "You brought data. I like data."],
-       ["priya", "Then here's more. Nobody has typed a work password in a week."]]
+      [["priya", "Your password rule. Fourteen characters, one symbol, changed every ninety days."],
+       ["theo", "It's strong."],
+       ["priya", "It's a sticky note on a monitor. Every single time."],
+       ["theo", "How many sticky notes?"],
+       ["priya", "I stopped counting at thirty."]],
+      [["theo", "Passkeys hit eighty percent this morning."],
+       ["priya", "And phishing?"],
+       ["theo", "Three attempts. Zero logins. You can't hand over a password you never type."],
+       ["priya", "Say that again. Slower. I want to remember it."]],
+      [["priya", "You changed your mind in a day. Most people need a month and a meeting."],
+       ["theo", "You brought data. I'm weak to data."],
+       ["priya", "Then here's more. Nobody at this company has typed a work password in a week."],
+       ["theo", "I think I need to sit down."]]
     ],
     "priya-wes": [
-      [["wes", "Got a laptop back from a train station lost-and-found."],
+      [["wes", "Laptop came back from a train station lost-and-found."],
        ["priya", "Encrypted?"],
-       ["wes", "Yep. Whoever found it got a very nice paperweight."]],
+       ["wes", "Yep."],
+       ["priya", "So whoever found it got..."],
+       ["wes", "A very expensive paperweight."]],
       [["priya", "You carry a screwdriver everywhere."],
-       ["wes", "And you carry three security keys."],
-       ["priya", "Backups, Wes. Always have a backup."]],
-      [["wes", "I used to think security was your job."],
+       ["wes", "You carry three security keys everywhere."],
+       ["priya", "In case I lose one."],
+       ["wes", "And the third?"],
+       ["priya", "In case I lose two."]],
+      [["wes", "Used to think security was your job."],
        ["priya", "And now?"],
-       ["wes", "Now I think it's whoever is holding the laptop. Which is usually me."]]
+       ["wes", "Now I think it's whoever's holding the laptop."],
+       ["priya", "Which is usually you."],
+       ["wes", "Which is usually me."]]
     ],
     "sam-lena": [
-      [["sam", "Your patch schedule is a spreadsheet?"],
-       ["lena", "A very nice spreadsheet."],
-       ["sam", "What if it was a pull request instead?"]],
-      [["lena", "The patch rings live in your repo now. Test group first, then everyone."],
-       ["sam", "And if a patch breaks something?"],
-       ["lena", "Revert the commit. I get it now."]],
+      [["sam", "Your patch schedule lives in a spreadsheet."],
+       ["lena", "A beautiful spreadsheet. It has colors."],
+       ["sam", "What if it lived in a pull request instead?"],
+       ["lena", "Does a pull request have colors?"],
+       ["sam", "It can have green ones."]],
+      [["lena", "The patch rings are in your repo now! Test group first, everyone after."],
+       ["sam", "And when a patch breaks something?"],
+       ["lena", "Revert the commit, and we're back to normal."],
+       ["sam", "Look at you."]],
       [["sam", "You've opened more pull requests this month than I have."],
-       ["lena", "Turns out I like reviews. Someone checks my work before it ships."],
+       ["lena", "I like it! Someone checks my work before it goes out. It's like a hug, but for code."],
+       ["sam", "That's the worst description of code review I've ever heard."],
+       ["lena", "You're smiling, though."],
        ["sam", "Welcome to GitOps."]]
     ],
     "sam-wes": [
-      [["wes", "Sam, do you ever touch actual hardware?"],
-       ["sam", "As little as possible."],
+      [["wes", "You ever touch actual hardware?"],
+       ["sam", "As little as humanly possible."],
        ["wes", "Then who rebuilds the laptops?"],
-       ["sam", "The laptops do. From the repo."]],
+       ["sam", "The laptops do. From the repo."],
+       ["wes", "Huh."]],
       [["sam", "I watched you swap a keyboard in four minutes."],
-       ["wes", "Some things you still do by hand."],
-       ["sam", "Respect. I'll write it down so the next person can too."]],
-      [["wes", "Next time a laptop comes back wrong, I'm wiping it and letting your repo rebuild it."],
+       ["wes", "Three and a half."],
+       ["sam", "So some things you still do by hand."],
+       ["wes", "Some things."],
+       ["sam", "Then I'll write it down, so the next person can do it in three."]],
+      [["wes", "Next laptop that comes back wrong, I'm wiping it and letting your repo rebuild it."],
        ["sam", "No more fixing by hand?"],
-       ["wes", "No more guessing what right looks like."]]
+       ["wes", "No more guessing what right looks like."],
+       ["sam", "That's the nicest thing anyone's said to me all year."]]
     ]
   };
   var PAIRS = Object.keys(SUPPORTS);
 
   // Speakers in story scenes. "" is narration.
-  var SPEAKERS = { mira: "Mira", "": "" };
+  var SPEAKERS = { mira: "Mira", static: "Static", "": "" };
   CHAR_IDS.forEach(function (c) { SPEAKERS[c] = CHARS[c].name; });
 
   // One chapter per week. beat is the step of the journey, intro plays
@@ -566,86 +596,141 @@
     { title: "First ticket", beat: "The call", map: "Open office", laptop: true, critical: -1,
       foes: ["phish", "spray", "shadow"],
       intro: [
-        ["", "Monday, 8:58 AM. Harbor Labs, a startup of 200 people and one very tired IT team."],
-        ["mira", "You must be the new admin. I'm Mira. I've run IT here since it was six people and a router."],
-        ["mira", "Your laptop shipped to your house, signed itself into MDM, and installed everything before you finished your coffee. That's zero touch. That's the whole job, really."],
-        ["mira", "Here's what nobody told you in the interview. I'm leaving in six weeks, and this team will need a lead. I'd like it to be you."],
-        ["juno", "No pressure, new person."],
-        ["", "Each week you get three actions in the office. Train someone, take two teammates to lunch, or order supplies. On Friday, you lead the team into the field."]
+        ["", "Harbor Labs, third floor. 8:58 on a Monday."],
+        ["", "The coffee machine has a sign taped to it: OUT OF ORDER. Under it, in pen, someone has added: STILL."],
+        ["juno", "You're the new admin? Great. Welcome. Don't touch the coffee machine."],
+        ["juno", "I'm Juno, help desk. If it plugs in, I've fixed it. If it doesn't, someone's asked me to anyway."],
+        ["mira", "Juno. Let them sit down first."],
+        ["mira", "Mira Vance. I run IT here. For a little while longer, anyway."],
+        ["juno", "Six weeks. She's leaving in six weeks. We're all very calm about it."],
+        ["mira", "Your laptop shipped to your house, signed itself in, and set itself up before you finished breakfast. Nobody here touched it."],
+        ["mira", "That's the job. Make it so nobody has to touch anything."],
+        ["theo", "Mira? Sorry. Sorry to interrupt."],
+        ["theo", "People are getting sign-in emails. Our logo, our colors. Except the link goes somewhere that is very much not us."],
+        ["priya", "Forty-one clicks so far."],
+        ["priya", "Forty-two."],
+        ["mira", "They'll hit us properly on Friday. They always pick Friday afternoon, when everyone's half gone."],
+        ["mira", "So. Here's your first ticket."],
+        ["", "Before each mission you get three actions in the office. Train a teammate, take two of them to lunch, or put in a supply order. Then you lead the team out."]
       ],
-      brief: "A fake sign-in page is going around the office, and it looks exactly like ours. Fix everything before lunch.",
+      brief: "The fake sign-in page is back, and it brought friends. Shut it down before anyone else hands over a password.",
       after: [
-        ["theo", "Forty people clicked that fake page. Forty."],
-        ["mira", "And none of them got in, because our real sign-in lives in one place. Good first week."],
-        ["mira", "One thing bugs me, though. That page knew our logo, our VPN name, and my name. Someone did their homework."]
+        ["theo", "Forty-two people typed their password into a fake page."],
+        ["priya", "And not one of them got in. Our real sign-in lives in one place. The fake page had nothing to talk to."],
+        ["juno", "Rookie's first Friday, and nobody cried. New record."],
+        ["mira", "Don't celebrate yet. Look at this."],
+        ["", "On Mira's screen is the fake page's source code. Your logo. Your VPN's name. Mira's name, spelled correctly."],
+        ["mira", "Someone did their homework on us."]
       ] },
     { title: "The runbook", beat: "Meeting the mentor", map: "Server room", laptop: true, critical: 0,
       foes: ["drift", "drift", "cve", "shadow"],
       intro: [
-        ["mira", "This is my runbook. Twelve years of notes that all say some version of \"never again.\" Read page one."],
-        ["", "Page one says: write it down, automate it, and never touch it by hand again."],
-        ["sam", "I'm Sam, infrastructure. Mira says you're ready for the server room. Bring a jacket. The config drift in there is real."]
+        ["", "Monday. Mira drops a binder on your desk. It lands like a brick."],
+        ["mira", "My runbook. Twelve years of notes, and most of them say some version of \"never again.\""],
+        ["mira", "Read page one. Just page one. You'll learn the rest the hard way, same as I did."],
+        ["", "Page one is a single line, underlined twice: Write it down. Automate it. Never touch it by hand again."],
+        ["sam", "Ah. The famous page one."],
+        ["sam", "I'm Sam, infrastructure. I'm the reason the servers have names instead of numbers. You're welcome."],
+        ["sam", "Mira says you're ready for the server room. Bring a jacket. And don't believe anything in there that says it's configured correctly."],
+        ["juno", "He means everything in there is lying to you."],
+        ["sam", "Lovingly. They lie lovingly."]
       ],
-      brief: "Every server in this room was changed by hand at some point, and none of them match anymore. Put them back the way the repo says.",
+      brief: "Every server in this room was changed by hand at some point, and now no two of them agree. Put them back the way the repo says.",
       after: [
-        ["sam", "Every one of those servers is back in the repo. If someone changes one by hand, it gets put back by itself."],
-        ["mira", "I found something in the logs while you were in there. Someone has been quietly testing our doors for months."],
-        ["mira", "They sign their notes with one word. Static."]
+        ["sam", "There. Every server matches the repo again. If someone changes one by hand, it quietly changes itself back."],
+        ["juno", "That's a little creepy."],
+        ["sam", "That's peace of mind."],
+        ["mira", "While you were in there, I went through the logs. Someone has been trying our doors for months. Small, patient, careful."],
+        ["mira", "And they leave a note every time."],
+        ["", "One word, over and over, all through the access logs."],
+        ["static", "static. static. static."]
       ] },
     { title: "Free Wi-Fi", beat: "Allies and tests", map: "Coffee shop Wi-Fi", laptop: false, critical: 3,
       foes: ["phish", "spray", "theft", "rogueai"],
       intro: [
-        ["lena", "I'm Lena, endpoints. Half of sales is working from one coffee shop this week, on the free Wi-Fi, on laptops I haven't patched since Tuesday."],
-        ["mira", "Go with them. I'll mind the office. You don't need me in the room anymore."],
-        ["priya", "She says that like it's a compliment. It is, by the way."]
+        ["lena", "Hi! Hello! I'm Lena, endpoints. You're the new admin, I've heard so much about you. Okay, we have a problem."],
+        ["lena", "Half of sales is camped at the coffee shop on Fifth. Free Wi-Fi, a big deal closing today, and laptops I haven't patched since Tuesday."],
+        ["priya", "So, a buffet."],
+        ["lena", "So, a buffet!"],
+        ["mira", "Go with them. I'll hold the office."],
+        ["juno", "You're not coming?"],
+        ["mira", "They don't need me in the room anymore. That's sort of the point."]
       ],
-      brief: "Sales is on public Wi-Fi with a deal closing today. Keep their laptops and logins safe while they work.",
+      brief: "Sales is on public Wi-Fi with a deal closing in an hour. Keep their laptops and their logins in one piece.",
       after: [
-        ["lena", "Every laptop is patched, and the one that went missing was encrypted. We got lucky."],
+        ["lena", "Every laptop's patched, and the one that walked off was encrypted. We got lucky."],
         ["priya", "That wasn't luck. That was the baseline doing its job."],
-        ["", "On the table where the lost laptop sat, someone left a business card. It's blank except for one word: Static."]
+        ["lena", "Okay, that's so much cooler. I'm saying that from now on."],
+        ["", "On the table where the missing laptop sat, someone has left a business card. The front is blank."],
+        ["", "On the back, in neat handwriting:"],
+        ["static", "nice baseline. let's see how deep it goes."]
       ] },
     { title: "Inside job", beat: "The road of trials", map: "Home office", laptop: true, critical: 0,
       foes: ["insider", "theft", "cve", "drift", "shadow"],
       intro: [
-        ["wes", "I'm Wes, field tech. I get laptops back when people leave, and lately some of them come back wrong."],
+        ["wes", "Wes. Field tech."],
+        ["juno", "That's it? That's the whole introduction?"],
+        ["wes", "When people leave, I get their laptops back. Lately some of them come back wrong."],
         ["mira", "Wrong how?"],
-        ["wes", "Admin accounts on them that nobody remembers making."]
+        ["wes", "Admin accounts on machines that shouldn't have any. Nobody remembers making them."],
+        ["", "Mira goes quiet, in a way you haven't seen before."]
       ],
       brief: "Someone with real access is working against us from a home office. Find them, and lock down everything they touched.",
       after: [
-        ["theo", "The insider was a contractor whose login should have expired in March."],
-        ["mira", "I made that account, years ago, before we had SSO. I never moved my own old admin accounts over either. They're still out there."],
-        ["mira", "I'll clean them up tomorrow. Tonight I just want to sleep."]
+        ["theo", "The insider was a contractor. Their access should have ended in March. It didn't."],
+        ["wes", "Who set that account up?"],
+        ["mira", "I did. Years ago, before we had single sign-on. Before any of this."],
+        ["mira", "And I never moved my own old admin accounts over, either. They're still out there. Old keys under old doormats."],
+        ["mira", "I'll clean them up tomorrow. Tonight I just need to sleep."],
+        ["", "On the way home, your phone buzzes. Unknown number."],
+        ["static", "she won't find all of them."]
       ] },
     { title: "2:14 AM", beat: "The ordeal", map: "Data center", laptop: false, critical: 0,
       foes: ["rogueai", "phish", "insider", "cve"],
       intro: [
-        ["", "Mira's last week. Her desk is half empty."],
-        ["mira", "If something happens while I'm gone, don't call me. Open the runbook. You already know more than it does."],
+        ["", "Mira's last week. Her desk is mostly boxes now."],
+        ["mira", "If something happens while I'm gone, don't call me."],
+        ["juno", "Wow. Okay."],
+        ["mira", "Open the runbook. Then close it, because you already know more than it does."],
         ["priya", "Is it weird that this sounds like a goodbye speech?"],
-        ["juno", "Very weird. Don't do that."]
+        ["juno", "Extremely weird. Stop it. Both of you."],
+        ["", "Thursday night, 2:14 AM. Your phone lights up the ceiling."],
+        ["static", "knock knock."]
       ],
-      brief: "2:14 AM. Every alarm in the data center goes off at once. Static is in, using one of Mira's old admin accounts.",
+      brief: "2:14 AM. Every alarm in the data center goes off at once. Static is inside, signed in as one of Mira's old admin accounts.",
       after: [
-        ["sam", "It was Mira's old account. Static handed it to an AI agent with full admin rights."],
-        ["juno", "We held the line. But they got a foothold in the backups."],
-        ["", "Your phone buzzes. A text from an unknown number: \"Friday. Everything you own, encrypted. Static.\""]
+        ["sam", "It was one of Mira's old accounts. They handed it to an AI agent with full admin rights and let it run."],
+        ["juno", "We held. We actually held."],
+        ["priya", "Not everywhere. They got into the backups."],
+        ["", "Nobody says anything for a while. The server fans keep humming."],
+        ["static", "friday. everything you own, encrypted. bring your best."]
       ] },
     { title: "Zero touch", beat: "The return", map: "Open office", laptop: true, critical: -1,
       foes: ["ransom", "spray", "rogueai", "theft", "phish"],
       intro: [
-        ["mira", "I heard. I'm not calling to fix it. I'm calling to tell you you're ready."],
-        ["mira", "Everything that matters lives in the repo now. If Static encrypts it, you rebuild it. That's what all of this was for."],
-        ["theo", "Every old account is gone. Every sign-in goes through SSO now, with a hardware key."],
-        ["juno", "Then let's finish it where we started."]
+        ["", "Mira's name lights up your phone. She said not to call. She's calling you."],
+        ["mira", "I heard. I'm not calling to fix it."],
+        ["mira", "I'm calling to tell you something I should have said on your first day. You're ready. You've been ready for a while."],
+        ["mira", "Everything that matters lives in the repo now. If they encrypt it, you rebuild it. That's what page one was for. That's what all of it was for."],
+        ["theo", "Every old account is gone. Every sign-in goes through one door now, with a hardware key."],
+        ["wes", "Laptops are clean. All of them."],
+        ["lena", "Patched this morning. Twice, because I was nervous."],
+        ["sam", "The repo's ready. Whatever they break, we put back."],
+        ["priya", "Then there's nothing left to do but finish it."],
+        ["juno", "Right back where we started, rookie. Let's go."]
       ],
       brief: "Static's ransomware is loose in the office. GitOps can rebuild anything it touches, so keep it close and keep everyone else back.",
       after: [
-        ["", "Static's last attack encrypts eleven laptops. Your team rebuilds all eleven from code before lunch, and nobody touches a single one."],
-        ["mira", "I said six weeks. You did it in six Fridays."],
-        ["mira", "The badge says IT lead now. The coffee machine is still broken, though. Some things you can't automate."],
-        ["", "Monday, 8:58 AM. A new hire's laptop signs itself into MDM. You walk over to say hello."],
+        ["", "Static's last move encrypts eleven laptops."],
+        ["", "Your team rebuilds all eleven from code before lunch. Nobody touches a single one."],
+        ["static", "huh."],
+        ["static", "well played."],
+        ["", "The number goes dark, and it stays dark."],
+        ["", "Monday. Mira's desk is empty except for a badge with your name on it and a sticky note."],
+        ["mira", "IT lead. Congratulations. The coffee machine is still broken. Some things you can't automate."],
+        ["juno", "She's not wrong about the coffee machine."],
+        ["", "8:58 AM. Across town, a new hire opens a box. Their laptop turns on, signs itself in, and gets to work."],
+        ["", "Nobody touched it."],
         ["", "The end. Thanks for playing. Your team stays the way you built it, and you can start a new story from the office any time."]
       ] }
   ];
@@ -2214,7 +2299,7 @@
           " · Rank " + BOND_RANKS[camp.scene.rank].name
         : "Week " + (camp.scene.ch + 1) + " · " + CHAPTERS[camp.scene.ch].beat;
       box.appendChild(el("p", "zt-scene-kicker", title));
-      var who = el("p", "zt-scene-who is-" + (line[0] === "mira" ? "mentor" : line[0] ? "team" : "narr"),
+      var who = el("p", "zt-scene-who is-" + (line[0] === "mira" ? "mentor" : line[0] === "static" ? "villain" : line[0] ? "team" : "narr"),
         line[0] ? SPEAKERS[line[0]] : "");
       box.appendChild(who);
       box.appendChild(el("p", "zt-scene-text", line[1]));

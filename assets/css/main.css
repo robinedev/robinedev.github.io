@@ -2024,6 +2024,9 @@ article.longform .standfirst { font-family: var(--display); }
 .zt-scene-who.is-team { color: var(--zt-blue); }
 .zt-scene-text { margin-top: 6px !important; font-size: 1rem; line-height: 1.6; color: var(--ink); max-width: 56ch; animation: zt-in 0.25s ease-out; }
 .zt-scene-who.is-narr + .zt-scene-text { font-style: italic; color: var(--ink-soft); }
+.zt-scene-who.is-villain { color: var(--zt-red); }
+/* Static only ever talks through screens, so its lines look typed */
+.zt-scene-who.is-villain + .zt-scene-text { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--zt-red); letter-spacing: 0.02em; }
 .zt-scene-foot { display: flex; align-items: center; gap: 8px; margin-top: 22px; }
 .zt-scene-step { margin-right: auto; font-size: 0.72rem; color: var(--ink-faint); }
 

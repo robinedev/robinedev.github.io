@@ -11,10 +11,10 @@ description: >-
   <p class="kicker">Projects</p>
   <h1>Case <em>studies</em></h1>
   <p class="standfirst">
-    Seven IT infrastructure engagements from 2022 to 2026, covering
-    service desk transformation, endpoint consolidation, identity
-    automation, M&amp;A integration, and compliance. Each one sets out
-    the challenge, the approach, and the result.
+    When IT work goes well, nobody notices, because nothing breaks and
+    nobody has to file a ticket. These are seven of those quiet wins
+    from 2022 to 2026, each with what was going wrong, what I did about
+    it, and how it turned out.
   </p>
 </div>
 
@@ -25,84 +25,84 @@ description: >-
     <p class="proj-where">2026</p>
     <h2 class="proj-title">Service desk transformation: replacing an outsourced MSP</h2>
     <p class="proj-problem"><span class="proj-label">Challenge</span>
-      Support was delivered by an outsourced MSP. Response times were slow, and the provider had little context on the business or its tools.</p>
+      Support ran through an outsourced MSP that didn't know our business or our tools, so a simple question could sit for a long while before anyone even picked it up.</p>
     <p class="proj-did"><span class="proj-label">Approach</span>
-      Exited the MSP contract and stood up an in-house service desk. Deployed an AI assistant to resolve recurring requests and route the rest to the team, with clear guardrails on what it can answer without a person.</p>
+      I ended the MSP contract and built an in-house service desk, with an AI assistant that answers the questions we hear every week and routes everything else to a person on the team. The hard part wasn't turning the assistant on, it was deciding where its answers should stop and a human should take over, because a confident wrong answer costs more trust than a slow right one.</p>
     <p class="proj-stack">Rippling Help Desk AI &middot; Rovo &middot; Jira</p>
     <p class="proj-out"><span class="proj-label">Result</span>
-      Faster first responses and lower ticket volume as employees resolve common requests themselves. Team capacity was freed up for project work.</p>
+      First replies come back faster, fewer tickets get opened because people can sort out the common requests themselves, and my team has room for project work again.</p>
   </li>
 
   <li class="proj-card">
     <p class="proj-where">2025&ndash;26</p>
     <h2 class="proj-title">Endpoint consolidation onto a single management platform</h2>
     <p class="proj-problem"><span class="proj-label">Challenge</span>
-      Devices were spread across NinjaOne with no consistent security baseline, so the security posture varied from one machine to the next.</p>
+      Our devices were spread across NinjaOne with no shared security baseline, so how protected a laptop was depended on which one you happened to pick up.</p>
     <p class="proj-did"><span class="proj-label">Approach</span>
-      Migrated the full fleet to one management platform in phased waves to avoid disrupting employees. Deployed CrowdStrike EDR to every device and enforced SSO on tier-one applications.</p>
+      I migrated the whole fleet to one management platform in phased waves, so nobody lost a working day to the move. Along the way I rolled CrowdStrike EDR out to every device and made SSO mandatory on our tier-one apps. Moving in waves took longer than a single cutover would have, and I'd make that trade again, since a slow migration people barely notice beats a fast one they remember.</p>
     <p class="proj-stack">Rippling MDM &middot; CrowdStrike &middot; macOS &middot; Windows</p>
     <p class="proj-out"><span class="proj-label">Result</span>
-      <strong>100+ macOS and Windows endpoints</strong> under one platform, with a single security baseline and full visibility.</p>
+      <strong>100+ macOS and Windows endpoints</strong> now sit on one platform, held to the same baseline, and I can see every one of them.</p>
   </li>
 
   <li class="proj-card">
     <p class="proj-where">2026</p>
     <h2 class="proj-title">Automated identity lifecycle from a single HR source of truth</h2>
     <p class="proj-problem"><span class="proj-label">Challenge</span>
-      New hires arrived through four separate HR, payroll and recruiting systems, so account provisioning could not be automated safely.</p>
+      New hires reached us through four separate HR, payroll, and recruiting systems, and when four tools each hold part of the truth, automating account setup only means automating the mistakes.</p>
     <p class="proj-did"><span class="proj-label">Approach</span>
-      Made the HRIS the single source of truth and connected identity provisioning to it. Accounts are created, updated and removed automatically as employee records change.</p>
+      I made the HRIS the single source of truth first, and only then connected identity provisioning to it. Now an account gets created, updated, or removed on its own whenever someone's employee record changes. Fixing the data before the automation was the whole trick here.</p>
     <p class="proj-stack">Rippling &middot; Greenhouse &middot; Deel &middot; Sequoia One</p>
     <p class="proj-out"><span class="proj-label">Result</span>
-      Onboarding and offboarding run end to end without manual tickets, which reduces delays and the risk of lingering access.</p>
+      Onboarding and offboarding run from start to finish without a manual ticket, so new people wait less and old access doesn't linger.</p>
   </li>
 
   <li class="proj-card">
     <p class="proj-where">2025</p>
     <h2 class="proj-title">M&amp;A integration: day-one device enrollment</h2>
     <p class="proj-problem"><span class="proj-label">Challenge</span>
-      An acquired company brought a fleet of unmanaged laptops and its own established ways of working.</p>
+      We acquired a company whose laptops had never been managed, and whose team had settled into its own ways of working long before we showed up.</p>
     <p class="proj-did"><span class="proj-label">Approach</span>
-      Led the IT workstream of the integration, including change management and risk planning. Enrolled every device ahead of day one and used Parallels to keep business-critical Windows software running on the new Macs.</p>
+      I led the IT side of the integration, including the change management and risk planning, and got every device enrolled before day one. Some of their Windows software was critical to the business, so rather than forcing a replacement, I used Parallels to keep it running on their new Macs. Meeting people where they already worked did more for adoption than any rollout email could have.</p>
     <p class="proj-stack">Intune &middot; Jamf Pro &middot; Parallels</p>
     <p class="proj-out"><span class="proj-label">Result</span>
-      <strong>300+ devices</strong> enrolled and compliant on day one.</p>
+      <strong>300+ devices</strong> were enrolled and compliant on day one.</p>
   </li>
 
   <li class="proj-card">
     <p class="proj-where">2024&ndash;25</p>
     <h2 class="proj-title">Single sign-on rollout across the SaaS stack</h2>
     <p class="proj-problem"><span class="proj-label">Challenge</span>
-      Each application kept its own credentials, which made offboarding slow and error prone.</p>
+      Every app kept its own logins, so each offboarding turned into a long list of separate doors to lock, and it only takes one forgotten door to leave someone with access they shouldn't have.</p>
     <p class="proj-did"><span class="proj-label">Approach</span>
-      Integrated SaaS applications with Okta using SSO and SAML, automated account provisioning with SCIM, and consolidated access policies into one standard set of rules.</p>
+      I integrated our SaaS apps with Okta over SSO and SAML, used SCIM to handle account provisioning underneath, and folded a pile of one-off access policies into a single standard set of rules.</p>
     <p class="proj-stack">Okta &middot; SAML &middot; SCIM &middot; Google Workspace &middot; Jamf Pro &middot; Intune &middot; Slack</p>
     <p class="proj-out"><span class="proj-label">Result</span>
-      Access is granted and revoked centrally, from one place, for every connected application.</p>
+      Access is granted and revoked from one place for every connected app, which means a departure is one change instead of a scavenger hunt.</p>
   </li>
 
   <li class="proj-card">
     <p class="proj-where">2022&ndash;24</p>
     <h2 class="proj-title">IT asset management consolidation in Oomnitza</h2>
     <p class="proj-problem"><span class="proj-label">Challenge</span>
-      Asset inventory lived in a spreadsheet that fell out of date almost as soon as it was updated.</p>
+      Our asset inventory lived in a spreadsheet that went stale almost as soon as someone finished updating it.</p>
     <p class="proj-did"><span class="proj-label">Approach</span>
-      Built Oomnitza integrations that pull asset data directly from the systems of record. Ran a SaaS application audit alongside it and assigned a named owner to every application.</p>
+      I built Oomnitza integrations that pull asset data straight from the systems of record, so nobody has to type it in by hand. Alongside that I ran a SaaS application audit and gave every app a named owner, because an app that belongs to everyone tends to get looked after by no one.</p>
     <p class="proj-stack">Oomnitza &middot; Jamf Pro &middot; Workspace ONE &middot; Bash &middot; PowerShell</p>
     <p class="proj-out"><span class="proj-label">Result</span>
-      A self-updating asset inventory, and clear ownership for every SaaS application.</p>
+      The inventory now keeps itself up to date, and every SaaS app has a real person responsible for it.</p>
   </li>
 
   <li class="proj-card">
     <p class="proj-where">2022&ndash;26</p>
     <h2 class="proj-title">Compliance programs: SOC 2, ISO 27001, and HITRUST</h2>
     <p class="proj-problem"><span class="proj-label">Challenge</span>
-      Audit evidence was collected manually once a year, from systems that had changed many times since the previous audit.</p>
+      Audit evidence used to get gathered by hand once a year, from systems that had changed many times since the last audit.</p>
     <p class="proj-did"><span class="proj-label">Approach</span>
-      Designed systems so evidence is collected continuously as part of daily operations. Delivered HITRUST and third-party vendor risk management, SOC 2 Type 1 for a TechOps organization, and ISO 27001 and SOC 2 programs.</p>
+      I set up systems so evidence collects continuously as part of everyday operations, rather than in a scramble before the auditors arrive. That work has covered HITRUST and third-party vendor risk management, SOC 2 Type 1 for a TechOps organization, and ISO 27001 and SOC 2 programs. If your evidence only exists in audit season, so does your compliance.</p>
     <p class="proj-stack">Vanta &middot; HITRUST &middot; SOC 2 &middot; ISO 27001</p>
     <p class="proj-out"><span class="proj-label">Result</span>
-      <strong>2,000+ assets</strong> brought into line for ISO 27001, and <strong>400 previously unmonitored devices</strong> brought into SOC 2 scope.</p>
+      I brought <strong>2,000+ assets</strong> into line for ISO 27001 and pulled <strong>400 previously unmonitored devices</strong> into SOC 2 scope.</p>
   </li>
 </ul>
 
@@ -110,7 +110,9 @@ description: >-
 
 <div class="prose">
   <p>
-    Curious what I'm like to work with, beyond the systems I look after?
-    That story lives in my <a href="{{ '/doc/readme/' | relative_url }}">README</a>.
+    What's the messiest migration you've ever inherited? I'd love to
+    hear about it, so <a href="{{ '/doc/contact/' | relative_url }}">come say hi</a>
+    or book a tea chat. If you're curious what I'm like to work with,
+    that story lives in my <a href="{{ '/doc/readme/' | relative_url }}">README</a>.
   </p>
 </div>

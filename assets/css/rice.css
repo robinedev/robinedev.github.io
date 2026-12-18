@@ -21,6 +21,12 @@
   --ridge: #d9cdb9;
   --banner: #3a2f24;
   --banner-ink: #f2eade;
+  /* three deeper accents that sit beside the terracotta:
+     maroon for warmth, moss for the pines, navy for the night sky */
+  --maroon: #7e3b34;
+  --moss: #5c6a42;
+  --navy: #46526a;
+  --sky: #2e3443;
 }
 
 [data-theme="night"] {
@@ -29,6 +35,10 @@
   --ridge: #3b3229;
   --banner: #241e17;
   --banner-ink: #f2eade;
+  --maroon: #cf8a78;
+  --moss: #a6b086;
+  --navy: #9aa5ba;
+  --sky: #1c202a;
 }
 
 /* the grain stays, and gains faint scanlines */
@@ -119,7 +129,7 @@ body::after {
   white-space: nowrap;
 }
 
-.bar-where span { color: var(--accent); }
+.bar-where span { color: var(--navy); }
 
 .bar-right {
   display: flex;
@@ -176,7 +186,15 @@ body::after {
   color: var(--ink-soft);
 }
 
-.win-title > span::before { content: "\25A0  "; color: var(--accent); }
+.win-title > span::before { content: "\25A0  "; color: var(--tone, var(--accent)); }
+
+/* each rail tile carries one of the deeper accents on its top edge */
+.win-fetch { --tone: var(--maroon); }
+.rail-links { --tone: var(--navy); }
+.rail-now { --tone: var(--moss); }
+.win-fetch,
+.rail-links,
+.rail-now { border-top-color: var(--tone); }
 
 /* minimise, maximise, close: drawn, not functional */
 .win-title > i,
@@ -186,10 +204,10 @@ body::after {
   width: 44px;
   height: 10px;
   background:
-    linear-gradient(var(--ink-faint), var(--ink-faint)) 0 8px / 9px 2px no-repeat,
-    linear-gradient(var(--ink-faint), var(--ink-faint)) 17px 0 / 10px 10px no-repeat,
+    linear-gradient(var(--moss), var(--moss)) 0 8px / 9px 2px no-repeat,
+    linear-gradient(var(--navy), var(--navy)) 17px 0 / 10px 10px no-repeat,
     linear-gradient(var(--sunk), var(--sunk)) 19px 2px / 6px 6px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) 34px 0 / 10px 10px no-repeat;
+    linear-gradient(var(--maroon), var(--maroon)) 34px 0 / 10px 10px no-repeat;
 }
 
 .win-body { padding: 16px 16px 18px; }
@@ -259,7 +277,7 @@ body::after {
 }
 
 .fetch-list div { display: flex; gap: 10px; }
-.fetch-list dt { flex: 0 0 38px; color: var(--accent); }
+.fetch-list dt { flex: 0 0 38px; color: var(--maroon); }
 .fetch-list dd { margin: 0; color: var(--ink-soft); }
 
 .rail-bio { font-size: 0.84rem; }
@@ -273,12 +291,12 @@ body::after {
 
 .swatches i { flex: 1; }
 .swatches i:nth-child(1) { background: var(--ink); }
-.swatches i:nth-child(2) { background: var(--accent); }
-.swatches i:nth-child(3) { background: var(--accent-soft); }
-.swatches i:nth-child(4) { background: var(--leaf); }
-.swatches i:nth-child(5) { background: var(--pine); }
-.swatches i:nth-child(6) { background: var(--ink-faint); }
-.swatches i:nth-child(7) { background: var(--rule); }
+.swatches i:nth-child(2) { background: var(--maroon); }
+.swatches i:nth-child(3) { background: var(--accent); }
+.swatches i:nth-child(4) { background: var(--accent-soft); }
+.swatches i:nth-child(5) { background: var(--leaf); }
+.swatches i:nth-child(6) { background: var(--moss); }
+.swatches i:nth-child(7) { background: var(--navy); }
 .swatches i:nth-child(8) { background: var(--paper); }
 
 /* ===== rail lists ===== */
@@ -287,7 +305,7 @@ body::after {
 .rail .now-list span {
   font-family: var(--mono);
   font-size: 0.66rem;
-  color: var(--accent);
+  color: var(--moss);
   letter-spacing: 0.02em;
 }
 
@@ -304,14 +322,14 @@ body::after {
 .rail-links a { border-bottom: 0; color: var(--ink); }
 .rail-links a::before { content: "\276F  "; color: var(--leaf); }
 .rail-links a:hover { color: var(--accent); }
-.rail-links .ll-text { color: var(--ink-faint); }
+.rail-links .ll-text { color: var(--navy); }
 
 /* ===== home banner, after the profile README one ===== */
 .banner {
   position: relative;
   height: 168px;
   overflow: hidden;
-  background: var(--banner);
+  background: linear-gradient(to bottom, var(--sky) 0%, var(--sky) 35%, var(--banner) 100%);
   border-bottom: var(--bd) solid var(--rule);
   text-align: center;
   color: var(--banner-ink);
@@ -366,6 +384,7 @@ body::after {
 
 .banner-art .ridge { fill: #4a4034; opacity: 0.55; }
 .banner-art .pine-a { fill: var(--pine); }
+.banner-art .pine-a:nth-of-type(3n) { fill: #4a5838; }
 .banner-art .pine-b { fill: var(--pine-2); }
 .banner-art .pine-trunk { fill: #5d4a36; }
 .banner-art .ground { fill: #2b241c; }
@@ -417,6 +436,12 @@ body::after {
 
 .home-block > .kicker:first-child::after { content: ""; }
 
+/* home tiles take turns with the deeper accents */
+.home-block { --tone: var(--navy); border-top-color: var(--tone); }
+.home-block:nth-of-type(3n+2) { --tone: var(--moss); }
+.home-block:nth-of-type(3n) { --tone: var(--maroon); }
+.home-block > .kicker:first-child::before { color: var(--tone); }
+
 .rule-mark { margin: 26px 0; }
 .rule-mark::before,
 .rule-mark::after {
@@ -441,7 +466,8 @@ body::after {
 .flow,
 .deliverable,
 .pitch-cta,
-.prose pre {
+.prose pre,
+.longform .prose pre {
   border-width: var(--bd);
   border-radius: 0;
   box-shadow: var(--px) var(--px) 0 var(--sunk);
@@ -462,7 +488,12 @@ body::after {
   text-transform: none;
 }
 
-.proj-where::before { content: "\25A0  "; color: var(--accent); }
+.proj-where::before { content: "\25A0  "; color: var(--tone, var(--accent)); }
+
+/* project tiles rotate maroon, moss, navy along their top edge */
+.proj-card { --tone: var(--maroon); border-top-color: var(--tone); }
+.proj-card:nth-child(3n+2) { --tone: var(--moss); }
+.proj-card:nth-child(3n) { --tone: var(--navy); }
 
 .proj-stack::before { content: "$ stack: "; color: var(--accent); }
 
@@ -475,7 +506,7 @@ body::after {
   font-style: normal;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--tone, var(--accent));
 }
 
 .journey::before { width: 2px; background: repeating-linear-gradient(var(--rule) 0 4px, transparent 4px 8px); }
@@ -488,7 +519,7 @@ body::after {
 .prose .task-list-item::marker { content: none; }
 
 .prose h2::before { content: "## "; color: var(--accent); font-family: var(--mono); font-size: 0.8em; }
-.prose h3::before { content: "### "; color: var(--ink-faint); font-family: var(--mono); font-size: 0.8em; }
+.prose h3::before { content: "### "; color: var(--navy); font-family: var(--mono); font-size: 0.8em; }
 
 .tag-chip,
 .tag-search,
@@ -500,6 +531,153 @@ body::after {
 .prose .work-list li::marker { content: none; }
 
 .longform .page-head::after { background: var(--card); }
+
+/* ===== more of the deeper tones, mixed into the paper =====
+   Every toned tile gets a tinted title bar, a faint wash in its
+   body and a pixel shadow in its own colour, so the maroon, moss
+   and navy sit inside the warm palette instead of on top of it. */
+.win-fetch > .win-title,
+.rail-links > .win-title,
+.rail-now > .win-title,
+.home-block > .kicker:first-child,
+.proj-where {
+  background: color-mix(in srgb, var(--tone) 30%, var(--sunk));
+  border-bottom-color: color-mix(in srgb, var(--tone) 45%, var(--rule));
+  color: var(--ink);
+}
+
+.win-fetch,
+.rail-links,
+.rail-now,
+.home-block,
+.proj-card {
+  background: color-mix(in srgb, var(--tone) 5%, var(--card));
+  border-color: color-mix(in srgb, var(--tone) 35%, var(--rule));
+  border-top-color: var(--tone);
+  box-shadow: var(--px) var(--px) 0 color-mix(in srgb, var(--tone) 30%, var(--sunk));
+}
+
+.rail-links a::before { color: var(--moss); }
+.rail-now li:nth-child(3n+2) span { color: var(--navy); }
+.rail-now li:nth-child(3n) span { color: var(--maroon); }
+
+/* status bar workspace numbers take turns too */
+.bar { border-bottom-color: color-mix(in srgb, var(--navy) 35%, var(--rule)); }
+.bar-ws a:nth-child(3n+2) .ws-n { color: var(--maroon); border-color: color-mix(in srgb, var(--maroon) 45%, var(--rule)); }
+.bar-ws a:nth-child(3n+3) .ws-n { color: var(--moss); border-color: color-mix(in srgb, var(--moss) 45%, var(--rule)); }
+.bar-ws a:nth-child(3n+4) .ws-n { color: var(--navy); border-color: color-mix(in srgb, var(--navy) 45%, var(--rule)); }
+.bar-tea { color: var(--moss); }
+
+/* countdown digits run maroon, terracotta, moss, navy */
+.launch-clock li:nth-child(1) .n { color: var(--maroon); }
+.launch-clock li:nth-child(3) .n { color: var(--moss); }
+.launch-clock li:nth-child(4) .n { color: var(--navy); }
+
+.rule-mark span { color: var(--moss); }
+.rule-mark::before,
+.rule-mark::after { border-top-color: color-mix(in srgb, var(--navy) 30%, var(--rule-soft)); }
+
+.prose h2::before { color: var(--maroon); }
+.proj-stack::before { color: var(--moss); }
+
+/* inner cards follow the same rule on every page */
+.launch,
+.post-teaser,
+.flow,
+.note,
+.entry-lead,
+.deliverable,
+.figure { --tone: var(--navy); }
+.flow,
+.deliverable { --tone: var(--moss); }
+.note,
+.entry-lead { --tone: var(--maroon); }
+
+.launch,
+.post-teaser,
+.flow,
+.note,
+.entry-lead,
+.deliverable,
+.figure {
+  border-color: color-mix(in srgb, var(--tone) 35%, var(--rule));
+  border-top-color: var(--tone);
+  box-shadow: var(--px) var(--px) 0 color-mix(in srgb, var(--tone) 30%, var(--sunk));
+}
+
+.launch-when { color: var(--ink-soft); }
+.work-list li:nth-child(3n+1) a::before,
+.work-list li:nth-child(3n+1) .where { color: var(--maroon); }
+.work-list li:nth-child(3n+2) a::before,
+.work-list li:nth-child(3n+2) .where { color: var(--moss); }
+.work-list li:nth-child(3n) a::before,
+.work-list li:nth-child(3n) .where { color: var(--navy); }
+
+/* ===== the same tones across every page, not just the tiles ===== */
+
+/* the page itself: a navy dusk at the top fading into the paper,
+   with a little maroon warmth at the foot */
+body {
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--navy) 9%, var(--paper)) 0,
+      var(--paper) 520px,
+      var(--paper) calc(100% - 420px),
+      color-mix(in srgb, var(--maroon) 7%, var(--paper)) 100%
+    );
+}
+
+/* links keep the terracotta, and warm to maroon on hover */
+.column a:hover,
+.rail a:hover { color: var(--maroon); background-image: linear-gradient(var(--maroon), var(--maroon)); }
+
+/* long-form writing */
+.prose blockquote { border-left-color: var(--maroon); }
+.longform .prose blockquote::before {
+  background: linear-gradient(to bottom, transparent, var(--maroon) 18%, var(--navy) 82%, transparent);
+}
+.longform .prose > p:first-of-type::first-letter { color: var(--maroon); }
+.longform .prose > h2::before { background: var(--navy); }
+.prose code { background: color-mix(in srgb, var(--moss) 14%, var(--sunk)); }
+.prose pre,
+.longform .prose pre {
+  background: color-mix(in srgb, var(--navy) 9%, var(--sunk));
+  border-color: color-mix(in srgb, var(--navy) 35%, var(--rule));
+  border-left: var(--bd) solid var(--navy);
+  box-shadow: var(--px) var(--px) 0 color-mix(in srgb, var(--navy) 30%, var(--sunk));
+}
+.prose li > input[type="checkbox"] { accent-color: var(--moss); }
+.prose strong { color: color-mix(in srgb, var(--maroon) 35%, var(--ink)); }
+.rule { background: color-mix(in srgb, var(--navy) 30%, var(--rule-soft)); }
+.longform .meta { color: var(--navy); }
+
+/* post tags take turns */
+.tags a:nth-child(3n+1),
+.tags span:nth-child(3n+1) { color: var(--maroon); }
+.tags a:nth-child(3n+2),
+.tags span:nth-child(3n+2) { color: var(--moss); }
+.tags a:nth-child(3n),
+.tags span:nth-child(3n) { color: var(--navy); }
+
+/* small section labels */
+.block-title { color: var(--navy); }
+.block-title::before { content: "# "; color: var(--maroon); }
+
+/* pitch page: each deliverable card gets its own tone */
+.deliverable:nth-child(3n+1) { --tone: var(--maroon); }
+.deliverable:nth-child(3n+2) { --tone: var(--moss); }
+.deliverable:nth-child(3n) { --tone: var(--navy); }
+.deliverable { background: color-mix(in srgb, var(--tone) 5%, var(--card)); }
+.deliverable h4 { color: color-mix(in srgb, var(--tone) 55%, var(--ink)); }
+.pitch-cta { border-color: var(--maroon); box-shadow: var(--px) var(--px) 0 var(--navy); }
+
+/* comments */
+.comments-open { color: var(--navy); background-image: linear-gradient(var(--navy), var(--navy)); }
+.comments-open:hover { color: var(--maroon); background-image: linear-gradient(var(--maroon), var(--maroon)); }
+
+/* the main window keeps its terracotta bar, with a navy pixel shadow */
+.win-main { box-shadow: var(--px) var(--px) 0 color-mix(in srgb, var(--navy) 40%, var(--sunk)); }
 
 /* ===== small screens ===== */
 @media (max-width: 860px) {

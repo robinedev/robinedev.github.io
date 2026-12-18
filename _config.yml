@@ -23,7 +23,6 @@ elsewhere:
     text: robinedev
     url: https://github.com/robinedev
   - label: linkedin
-    text: aubep
     url: https://www.linkedin.com/in/aubep/
   - label: tea chat
     text: book a time
@@ -36,7 +35,7 @@ elsewhere:
 # the sidebar block. edit freely, delete to hide it.
 now:
   - label: "Studying For:"
-    text: Okta Certified Professional
+    text: Google Cybersecurity Professional Certificate
   - label: reading
     text: "Building Microservices: Designing Fine-Grained Systems"
   - label: steeping

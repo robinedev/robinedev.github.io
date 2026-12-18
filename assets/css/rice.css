@@ -466,6 +466,18 @@ body::after {
 
 .proj-stack::before { content: "$ stack: "; color: var(--accent); }
 
+/* case study section labels: challenge, approach, result */
+.proj-label {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
 .journey::before { width: 2px; background: repeating-linear-gradient(var(--rule) 0 4px, transparent 4px 8px); }
 .journey-item::before { transform: none; border-width: 2px; }
 

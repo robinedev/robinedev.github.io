@@ -36,6 +36,7 @@
 
     <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml" />
     <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}" />
+    <link rel="stylesheet" href="{{ '/assets/css/rice.css' | relative_url }}" />
   <link rel="alternate" type="application/atom+xml"
         title="{{ site.title | xml_escape }}"
         href="{{ '/feed.xml' | absolute_url }}">
@@ -56,44 +57,67 @@
   <body>
     <a class="skip" href="#content">Skip to content</a>
 
+    {%- assign path = page.url | remove_first: '/' | remove: 'index.html' -%}
+    {%- if path != '' -%}{%- assign path = path | prepend: '/' | split: '/' | join: '/' -%}{%- endif -%}
+
+    <!-- the status bar: workspaces on the left, where you are in the
+         middle, the steep switch on the right. -->
+    <header class="bar">
+      <nav class="bar-ws" aria-label="Pages">
+        <span class="bar-logo" aria-hidden="true">&#10087;&#65038;</span>
+        {% for item in site.data.nav %}
+          <a href="{{ item.url | relative_url }}"
+             {% if page.url == item.url %}aria-current="page"{% endif %}><span class="ws-n" aria-hidden="true">{{ forloop.index }}</span>{{ item.title | downcase }}</a>
+        {% endfor %}
+      </nav>
+      <p class="bar-where" aria-hidden="true">{{ site.handle }}@robinedev<span>:</span>~{{ path }}</p>
+      <div class="bar-right">
+        {% for row in site.now %}{% if row.label == 'steeping' %}<span class="bar-tea" title="steeping">&#9832;&#65038; {{ row.text }}</span>{% endif %}{% endfor %}
+        <button type="button" class="steep" id="steep">day steep</button>
+      </div>
+    </header>
+
     <div class="shell">
       <aside class="rail">
-        <div class="portrait">
-          <img
-            src="{{ '/assets/images/avatar.png' | relative_url }}"
-            alt="{{ site.author }}"
-            width="132"
-            height="132"
-          />
-        </div>
-
-        <div class="rail-ident">
-          <p class="rail-name"><a href="{{ '/' | relative_url }}">{{ site.author }}</a></p>
-          <p class="rail-role">{{ site.role }}</p>
-          {% if site.pronouns %}
-            <p class="rail-pronouns">{{ site.pronouns }}</p>
-          {% endif %}
-        </div>
-
-        {% if site.bio %}
-          <p class="rail-bio">{{ site.bio }}</p>
-        {% endif %}
-
-        <nav class="rail-nav" aria-label="Pages">
-          {% for item in site.data.nav %}
-            <a href="{{ item.url | relative_url }}"
-               {% if page.url == item.url %}aria-current="page"{% endif %}>{{ item.title }}</a>
-          {% endfor %}
-        </nav>
+        <section class="win win-fetch" aria-label="About {{ site.author }}">
+          <p class="win-title"><span>fetch</span><i aria-hidden="true"></i></p>
+          <div class="win-body fetch">
+            <div class="portrait">
+              <img
+                src="{{ '/assets/images/avatar.png' | relative_url }}"
+                alt="{{ site.author }}"
+                width="132"
+                height="132"
+              />
+            </div>
+            <div class="rail-ident">
+              <p class="rail-name"><a href="{{ '/' | relative_url }}">{{ site.author }}</a></p>
+              <p class="rail-role">{{ site.role }}</p>
+              {% if site.pronouns %}
+                <p class="rail-pronouns">{{ site.pronouns }}</p>
+              {% endif %}
+            </div>
+            <dl class="fetch-list">
+              <div><dt>user</dt><dd>{{ site.handle }}@robinedev</dd></div>
+              <div><dt>role</dt><dd>{{ site.role }}</dd></div>
+              <div><dt>does</dt><dd>endpoints, identity, compliance</dd></div>
+              <div><dt>tz</dt><dd>{{ site.timezone | split: '/' | last | replace: '_', ' ' | downcase }}</dd></div>
+            </dl>
+            {% if site.bio %}
+              <p class="rail-bio">{{ site.bio }}</p>
+            {% endif %}
+            <p class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></p>
+          </div>
+        </section>
 
         {% if site.elsewhere %}
-          <div class="rail-links">
-            <p class="block-title">elsewhere</p>
-            <ul class="now-list">
+          <section class="win rail-links" aria-label="elsewhere">
+            <p class="win-title"><span>elsewhere</span><i aria-hidden="true"></i></p>
+            <ul class="now-list win-body">
               {% for row in site.elsewhere %}
                 <li>
                   <a href="{% if row.url contains '://' %}{{ row.url }}{% else %}{{ row.url | relative_url }}{% endif %}"
-                     aria-label="{{ row.label }}: {{ row.text }}">
+                     aria-label="{{ row.label }}{% if row.text %}: {{ row.text }}{% endif %}">
                     {%- if row.icon == 'rss' -%}
                     <svg class="rss-mark" viewBox="0 0 16 16" width="11" height="11"
                          aria-hidden="true" focusable="false">
@@ -105,31 +129,38 @@
                     </svg>
                     {%- endif -%}
                     {{ row.label }}</a>
+                  {% if row.text %}<span class="ll-text">{{ row.text }}</span>{% endif %}
                 </li>
               {% endfor %}
             </ul>
-          </div>
+          </section>
         {% endif %}
 
         {% if site.now %}
-          <div class="rail-now">
-            <p class="block-title">currently</p>
-            <ul class="now-list">
+          <section class="win rail-now" aria-label="currently">
+            <p class="win-title"><span>currently</span><i aria-hidden="true"></i></p>
+            <ul class="now-list win-body">
               {% for row in site.now %}
                 <li><span>{{ row.label }}</span>{{ row.text }}</li>
               {% endfor %}
             </ul>
-          </div>
+          </section>
         {% endif %}
-
-        <div class="rail-foot">
-          <button type="button" class="steep" id="steep">day steep</button>
-        </div>
       </aside>
 
-      <main class="column" id="content">
-        {{ content }}
-      </main>
+      <div class="win win-main">
+        <p class="win-title"><span>~{{ path }}</span><i aria-hidden="true"></i></p>
+        {% if page.url == '/' %}
+          <div class="banner">
+            <p class="banner-name">{{ site.author }}</p>
+            <p class="banner-role">{{ site.role | upcase }}</p>
+            {% include banner-pines.html %}
+          </div>
+        {% endif %}
+        <main class="column win-body" id="content">
+          {{ content }}
+        </main>
+      </div>
     </div>
 
     <script src="{{ '/assets/js/main.js' | relative_url }}" defer></script>

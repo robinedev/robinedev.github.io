@@ -52,10 +52,22 @@ I do startup IT the rest of the week, so I'm writing for the people who do my jo
 ### Selected work
 
 Industry news, newsletters, and a comic, mostly for Fleet, the open
-source device management tool I contribute to. It's all on the
+source device management tool I contribute to. The newest pieces are
+below. Everything else is on the
 [featured page]({{ '/doc/featured/' | relative_url }}), along with
 everything I've contributed on
 [GitHub](https://github.com/fleetdm/fleet/pulls?q=is%3Apr+author%3Arobinedev).
+
+{%- comment -%} pulled from _data/featured.yml, so this list stays as
+current as the featured page without editing this file. {%- endcomment %}
+<ul class="work-list">
+  {% for item in site.data.featured limit: 5 %}
+    <li>
+      <a href="{{ item.url }}">{{ item.title }}</a>
+      <span>{% if item.where %}<em class="where">{{ item.where }}</em>{% endif %}{{ item.note }}</span>
+    </li>
+  {% endfor %}
+</ul>
 
 <div class="pitch-cta">
   <p class="pitch-cta-lead">Give me fifteen minutes.</p>

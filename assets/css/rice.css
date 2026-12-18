@@ -466,7 +466,8 @@ body::after {
 .flow,
 .deliverable,
 .pitch-cta,
-.prose pre {
+.prose pre,
+.longform .prose pre {
   border-width: var(--bd);
   border-radius: 0;
   box-shadow: var(--px) var(--px) 0 var(--sunk);
@@ -611,6 +612,69 @@ body::after {
 .work-list li:nth-child(3n+2) .where { color: var(--moss); }
 .work-list li:nth-child(3n) a::before,
 .work-list li:nth-child(3n) .where { color: var(--navy); }
+
+/* ===== the same tones across every page, not just the tiles ===== */
+
+/* the page itself: a navy dusk at the top fading into the paper,
+   with a little maroon warmth at the foot */
+body {
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--navy) 9%, var(--paper)) 0,
+      var(--paper) 520px,
+      var(--paper) calc(100% - 420px),
+      color-mix(in srgb, var(--maroon) 7%, var(--paper)) 100%
+    );
+}
+
+/* links keep the terracotta, and warm to maroon on hover */
+.column a:hover,
+.rail a:hover { color: var(--maroon); background-image: linear-gradient(var(--maroon), var(--maroon)); }
+
+/* long-form writing */
+.prose blockquote { border-left-color: var(--maroon); }
+.longform .prose blockquote::before {
+  background: linear-gradient(to bottom, transparent, var(--maroon) 18%, var(--navy) 82%, transparent);
+}
+.longform .prose > p:first-of-type::first-letter { color: var(--maroon); }
+.longform .prose > h2::before { background: var(--navy); }
+.prose code { background: color-mix(in srgb, var(--moss) 14%, var(--sunk)); }
+.prose pre,
+.longform .prose pre {
+  background: color-mix(in srgb, var(--navy) 9%, var(--sunk));
+  border-color: color-mix(in srgb, var(--navy) 35%, var(--rule));
+  border-left: var(--bd) solid var(--navy);
+  box-shadow: var(--px) var(--px) 0 color-mix(in srgb, var(--navy) 30%, var(--sunk));
+}
+.prose li > input[type="checkbox"] { accent-color: var(--moss); }
+.prose strong { color: color-mix(in srgb, var(--maroon) 35%, var(--ink)); }
+.rule { background: color-mix(in srgb, var(--navy) 30%, var(--rule-soft)); }
+.longform .meta { color: var(--navy); }
+
+/* post tags take turns */
+.tags a:nth-child(3n+1),
+.tags span:nth-child(3n+1) { color: var(--maroon); }
+.tags a:nth-child(3n+2),
+.tags span:nth-child(3n+2) { color: var(--moss); }
+.tags a:nth-child(3n),
+.tags span:nth-child(3n) { color: var(--navy); }
+
+/* small section labels */
+.block-title { color: var(--navy); }
+.block-title::before { content: "# "; color: var(--maroon); }
+
+/* pitch page: each deliverable card gets its own tone */
+.deliverable:nth-child(3n+1) { --tone: var(--maroon); }
+.deliverable:nth-child(3n+2) { --tone: var(--moss); }
+.deliverable:nth-child(3n) { --tone: var(--navy); }
+.deliverable { background: color-mix(in srgb, var(--tone) 5%, var(--card)); }
+.deliverable h4 { color: color-mix(in srgb, var(--tone) 55%, var(--ink)); }
+.pitch-cta { border-color: var(--maroon); box-shadow: var(--px) var(--px) 0 var(--navy); }
+
+/* comments */
+.comments-open { color: var(--navy); background-image: linear-gradient(var(--navy), var(--navy)); }
+.comments-open:hover { color: var(--maroon); background-image: linear-gradient(var(--maroon), var(--maroon)); }
 
 /* the main window keeps its terracotta bar, with a navy pixel shadow */
 .win-main { box-shadow: var(--px) var(--px) 0 color-mix(in srgb, var(--navy) 40%, var(--sunk)); }

@@ -117,7 +117,7 @@
               {% for row in site.elsewhere %}
                 <li>
                   <a href="{% if row.url contains '://' %}{{ row.url }}{% else %}{{ row.url | relative_url }}{% endif %}"
-                     aria-label="{{ row.label }}: {{ row.text }}">
+                     aria-label="{{ row.label }}{% if row.text %}: {{ row.text }}{% endif %}">
                     {%- if row.icon == 'rss' -%}
                     <svg class="rss-mark" viewBox="0 0 16 16" width="11" height="11"
                          aria-hidden="true" focusable="false">
@@ -129,7 +129,7 @@
                     </svg>
                     {%- endif -%}
                     {{ row.label }}</a>
-                  <span class="ll-text">{{ row.text }}</span>
+                  {% if row.text %}<span class="ll-text">{{ row.text }}</span>{% endif %}
                 </li>
               {% endfor %}
             </ul>

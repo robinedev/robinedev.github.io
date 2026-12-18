@@ -439,6 +439,8 @@ body::after {
 .launch,
 .figure,
 .flow,
+.deliverable,
+.pitch-cta,
 .prose pre {
   border-width: var(--bd);
   border-radius: 0;
@@ -477,7 +479,13 @@ body::after {
 .prose h3::before { content: "### "; color: var(--ink-faint); font-family: var(--mono); font-size: 0.8em; }
 
 .tag-chip,
-.tag-search { border-radius: 0 !important; }
+.tag-search,
+.deliverable-tag,
+.video-embed { border-radius: 0 !important; }
+
+.pitch-cta { border-color: var(--accent); box-shadow: var(--px) var(--px) 0 var(--accent); }
+.work-list a::before { content: "\276F\00a0"; color: var(--leaf); font-family: var(--mono); }
+.prose .work-list li::marker { content: none; }
 
 .longform .page-head::after { background: var(--card); }
 

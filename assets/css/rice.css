@@ -123,15 +123,8 @@ body::after {
   color: var(--accent);
 }
 
-.bar-where {
-  margin: 0 auto;
-  color: var(--ink-faint);
-  white-space: nowrap;
-}
-
-.bar-where span { color: var(--navy); }
-
 .bar-right {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -682,8 +675,6 @@ body {
 /* ===== small screens ===== */
 @media (max-width: 860px) {
   .bar { flex-wrap: wrap; gap: 8px 12px; position: static; }
-  .bar-where { display: none; }
-  .bar-right { margin-left: auto; }
   .shell { padding: 18px 14px 60px; gap: 18px; }
 
   .rail {

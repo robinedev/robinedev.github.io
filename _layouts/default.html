@@ -60,8 +60,8 @@
     {%- assign path = page.url | remove_first: '/' | remove: 'index.html' -%}
     {%- if path != '' -%}{%- assign path = path | prepend: '/' | split: '/' | join: '/' -%}{%- endif -%}
 
-    <!-- the status bar: workspaces on the left, where you are in the
-         middle, the steep switch on the right. -->
+    <!-- the status bar: workspaces on the left, the steep switch on
+         the right. -->
     <header class="bar">
       <nav class="bar-ws" aria-label="Pages">
         <span class="bar-logo" aria-hidden="true">&#10087;&#65038;</span>
@@ -70,7 +70,6 @@
              {% if page.url == item.url %}aria-current="page"{% endif %}><span class="ws-n" aria-hidden="true">{{ forloop.index }}</span>{{ item.title | downcase }}</a>
         {% endfor %}
       </nav>
-      <p class="bar-where" aria-hidden="true">{{ site.handle }}@robinedev<span>:</span>~{{ path }}</p>
       <div class="bar-right">
         {% for row in site.now %}{% if row.label == 'steeping' %}<span class="bar-tea" title="steeping">&#9832;&#65038; {{ row.text }}</span>{% endif %}{% endfor %}
         <button type="button" class="steep" id="steep">day steep</button>

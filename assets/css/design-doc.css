@@ -519,7 +519,7 @@ article.longform .standfirst,
   .bar-ws a .ws-n { display: none; }
   .bar-tea { display: none; }
   .bar-right { margin: 0; }
-  .bar .steep { flex: none; padding: 0; font-size: 0; width: 44px; height: 44px; }
+  .bar .steep { flex: none; display: flex; align-items: center; justify-content: center; padding: 0; font-size: 0; width: 44px; height: 44px; }
   .bar .steep::before { font-size: 1.1rem; content: "\2600"; }
   [data-theme="night"] .bar .steep::before { content: "\263D"; }
 

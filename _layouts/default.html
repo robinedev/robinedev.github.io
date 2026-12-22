@@ -37,6 +37,7 @@
     <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml" />
     <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}" />
     <link rel="stylesheet" href="{{ '/assets/css/rice.css' | relative_url }}" />
+    <link rel="stylesheet" href="{{ '/assets/css/design-doc.css' | relative_url }}" />
   <link rel="alternate" type="application/atom+xml"
         title="{{ site.title | xml_escape }}"
         href="{{ '/feed.xml' | absolute_url }}">
@@ -60,8 +61,8 @@
     {%- assign path = page.url | remove_first: '/' | remove: 'index.html' -%}
     {%- if path != '' -%}{%- assign path = path | prepend: '/' | split: '/' | join: '/' -%}{%- endif -%}
 
-    <!-- the status bar: workspaces on the left, where you are in the
-         middle, the steep switch on the right. -->
+    <!-- the status bar: workspaces on the left, the steep switch on
+         the right. -->
     <header class="bar">
       <nav class="bar-ws" aria-label="Pages">
         <span class="bar-logo" aria-hidden="true">&#10087;&#65038;</span>
@@ -70,7 +71,6 @@
              {% if page.url == item.url %}aria-current="page"{% endif %}><span class="ws-n" aria-hidden="true">{{ forloop.index }}</span>{{ item.title | downcase }}</a>
         {% endfor %}
       </nav>
-      <p class="bar-where" aria-hidden="true">{{ site.handle }}@robinedev<span>:</span>~{{ path }}</p>
       <div class="bar-right">
         {% for row in site.now %}{% if row.label == 'steeping' %}<span class="bar-tea" title="steeping">&#9832;&#65038; {{ row.text }}</span>{% endif %}{% endfor %}
         <button type="button" class="steep" id="steep">day steep</button>
@@ -98,7 +98,6 @@
               {% endif %}
             </div>
             <dl class="fetch-list">
-              <div><dt>user</dt><dd>{{ site.handle }}@robinedev</dd></div>
               <div><dt>role</dt><dd>{{ site.role }}</dd></div>
               <div><dt>does</dt><dd>endpoints, identity, compliance</dd></div>
               <div><dt>tz</dt><dd>{{ site.timezone | split: '/' | last | replace: '_', ' ' | downcase }}</dd></div>
@@ -150,13 +149,6 @@
 
       <div class="win win-main">
         <p class="win-title"><span>~{{ path }}</span><i aria-hidden="true"></i></p>
-        {% if page.url == '/' %}
-          <div class="banner">
-            <p class="banner-name">{{ site.author }}</p>
-            <p class="banner-role">{{ site.role | upcase }}</p>
-            {% include banner-pines.html %}
-          </div>
-        {% endif %}
         <main class="column win-body" id="content">
           {{ content }}
         </main>

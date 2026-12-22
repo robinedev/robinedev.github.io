@@ -150,16 +150,6 @@
 
       <div class="win win-main">
         <p class="win-title"><span>~{{ path }}</span><i aria-hidden="true"></i></p>
-        {% if page.url == '/' %}
-          <div class="banner">
-            <span class="banner-spark s1" aria-hidden="true">&#10022;</span>
-            <span class="banner-spark s2" aria-hidden="true">&#10023;</span>
-            <span class="banner-spark s3" aria-hidden="true">&#10023;</span>
-            <p class="banner-name">{{ site.author }}</p>
-            <p class="banner-role">{{ site.role | upcase }}</p>
-            {% include banner-pines.html %}
-          </div>
-        {% endif %}
         <main class="column win-body" id="content">
           {{ content }}
         </main>

@@ -59,11 +59,6 @@
   --mustard: #c9952c;
   --butter: #f6e6ad;
   --walnut: #6b4128;
-  --sky: #1f3a4a;
-  --banner: #3a2418;
-  --banner-ink: #f6e6ad;
-  --pine: #2f4a33;
-  --pine-2: #4d6b45;
 
   --head: var(--ink);       /* headings */
   --scrawl: var(--accent);  /* hand-written words */
@@ -92,11 +87,6 @@
   --mustard: #f0c564;
   --butter: #f6e6ad;
   --walnut: #b98a62;
-  --sky: #0f1f26;
-  --banner: #1a120c;
-  --banner-ink: #f6e6ad;
-  --pine: #1f3424;
-  --pine-2: #35523a;
 
   --head: var(--butter);
   --scrawl: var(--butter);
@@ -137,7 +127,6 @@ body::after {
 h1, h2, h3, h4,
 .section-head,
 .rail-name,
-.banner-name,
 .proj-title {
   font-family: var(--display);
   color: var(--head);
@@ -363,62 +352,6 @@ h1, h2, h3, h4,
 .rail-links a::before { color: var(--accent); }
 .rail-links .ll-text { color: var(--teal); font-family: var(--hand); font-weight: 700; font-size: 1rem; }
 
-/* ===== banner: golden hour over the pines ===== */
-.banner {
-  height: 210px;
-  background:
-    radial-gradient(circle at 78% 64%, #ffd98a 0 26px, rgba(255, 200, 110, 0.45) 27px 46px, transparent 90px),
-    linear-gradient(to bottom, #3c5a6b 0%, #b86b4b 52%, #e3a66a 70%, #3a2418 100%);
-  border-bottom: 0;
-}
-
-[data-theme="night"] .banner {
-  background:
-    radial-gradient(circle at 80% 30%, #f6e6ad 0 16px, rgba(246, 230, 173, 0.18) 17px 34px, transparent 70px),
-    radial-gradient(ellipse at 30% 20%, rgba(127, 185, 187, 0.35), transparent 55%),
-    radial-gradient(ellipse at 60% 35%, rgba(120, 190, 140, 0.25), transparent 50%),
-    linear-gradient(to bottom, #0f1f26 0%, #1b2e33 55%, #1a120c 100%);
-}
-
-.banner::before { border: 1px dashed rgba(246, 230, 173, 0.45); }
-
-.banner-name {
-  margin-top: 34px;
-  font-size: 3rem;
-  font-weight: 400;
-  color: var(--butter);
-  text-shadow: 3px 3px 0 rgba(58, 36, 24, 0.55);
-}
-
-.banner-role {
-  font-family: var(--display);
-  font-style: italic;
-  font-size: 0.95rem;
-  letter-spacing: 0.04em;
-  color: var(--butter);
-  opacity: 0.9;
-}
-
-.banner-role::after { display: none; }
-
-.banner-spark {
-  position: absolute;
-  z-index: 2;
-  font-family: var(--hand);
-  font-weight: 700;
-  color: var(--butter);
-  line-height: 1;
-}
-.banner-spark.s1 { right: 64px; top: 22px; font-size: 1.6rem; transform: rotate(12deg); }
-.banner-spark.s2 { right: 112px; top: 58px; font-size: 1rem; }
-.banner-spark.s3 { left: 30%; top: 108px; font-size: 1.1rem; opacity: 0.8; }
-
-.banner-art .ridge { fill: #5b3a28; opacity: 0.55; }
-.banner-art .pine-a:nth-of-type(3n) { fill: #263d2b; }
-.banner-art .pine-trunk { fill: #4a2f1e; }
-.banner-art .ground { fill: #2a1a10; }
-[data-theme="night"] .banner-art .ground { fill: #120c08; }
-
 /* ===== home tiles ===== */
 .home-block { background: var(--card); }
 .home-block { --tone: var(--teal); }
@@ -543,9 +476,9 @@ article.longform .standfirst,
 .longform .meta { color: var(--teal); font-family: var(--mono); }
 
 /* ===== phones: a layout of its own =====
-   The content comes first. A slim profile card sits above it on
-   inner pages, the status bar turns into a dock at the bottom of
-   the screen, and the links and "currently" follow the content. */
+   A slim profile card sits above the content, the status bar turns
+   into a dock at the bottom of the screen, and the links and
+   "currently" follow the content. */
 @media (max-width: 760px) {
   body { padding-bottom: 76px; font-size: 16px; }
 
@@ -608,7 +541,7 @@ article.longform .standfirst,
   .rail-links { order: 3; }
   .rail-now { order: 4; }
 
-  /* inner pages: the profile shrinks to a slim card */
+  /* the profile shrinks to a slim card */
   .win-fetch .fetch {
     display: grid;
     grid-template-columns: 64px 1fr;
@@ -622,18 +555,6 @@ article.longform .standfirst,
   .win-fetch .rail-bio,
   .win-fetch .swatches { display: none; }
   .win-fetch > .win-title { display: none; }
-
-  /* home: the banner already says who this is, so the full profile
-     moves below the content */
-  .shell:has(.banner) .win-fetch { order: 3; }
-  .shell:has(.banner) .win-fetch > .win-title { display: flex; }
-  .shell:has(.banner) .win-fetch .fetch { display: block; padding: 16px; }
-  .shell:has(.banner) .win-fetch .portrait { width: 92px; float: left; margin: 0 14px 6px 0; }
-  .shell:has(.banner) .win-fetch .portrait img { width: 80px; height: 80px; }
-  .shell:has(.banner) .win-fetch .rail-bio { display: block; clear: both; padding-top: 6px; }
-  .shell:has(.banner) .win-fetch .swatches { display: flex; }
-  .shell:has(.banner) .rail-links { order: 4; }
-  .shell:has(.banner) .rail-now { order: 5; }
 
   /* elsewhere: a row of chips */
   .rail-links .now-list { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -649,10 +570,6 @@ article.longform .standfirst,
 
   .win-main { box-shadow: 4px 4px 0 color-mix(in srgb, var(--walnut) 40%, var(--sunk)); }
   .column { padding: 22px 16px 30px; }
-
-  .banner { height: 190px; }
-  .banner-name { font-size: 2.3rem; margin-top: 56px; }
-  .banner-spark.s3 { display: none; }
 
   .page-head h1 { font-size: 2.1rem; }
   .section-head { font-size: 1.45rem; }

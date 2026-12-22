@@ -152,7 +152,7 @@
 
   // ---- collapsible groups: journey timeline, system walk -----------
   // Both ship fully expanded so a reader without JavaScript sees every
-  // panel. JS turns them into an accordion and opens the first one.
+  // panel. JS turns them into an accordion with every panel closed.
   function accordion(rootId, headClass) {
     var root = document.getElementById(rootId);
     if (!root) { return; }
@@ -181,7 +181,6 @@
     }
 
     closeAll();
-    open(heads[0]);
 
     heads.forEach(function (btn) {
       btn.addEventListener("click", function () {

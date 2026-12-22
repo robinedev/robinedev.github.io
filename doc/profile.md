@@ -46,7 +46,7 @@ a ticket.
 
 ## Where I've worked
 
-Startup IT at FuturHealth now, TravelPerk and HashiCorp before that.
+Startup IT at FuturHealth now, Perk and HashiCorp before that.
 
 I [write and build things for **Fleet**]({{ '/doc/creator-marketing/' | relative_url }})
 too, and I got certified at the MacAdmins conference this year!

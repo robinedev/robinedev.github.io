@@ -37,6 +37,7 @@
     <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml" />
     <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}" />
     <link rel="stylesheet" href="{{ '/assets/css/rice.css' | relative_url }}" />
+    <link rel="stylesheet" href="{{ '/assets/css/design-doc.css' | relative_url }}" />
   <link rel="alternate" type="application/atom+xml"
         title="{{ site.title | xml_escape }}"
         href="{{ '/feed.xml' | absolute_url }}">
@@ -151,6 +152,9 @@
         <p class="win-title"><span>~{{ path }}</span><i aria-hidden="true"></i></p>
         {% if page.url == '/' %}
           <div class="banner">
+            <span class="banner-spark s1" aria-hidden="true">&#10022;</span>
+            <span class="banner-spark s2" aria-hidden="true">&#10023;</span>
+            <span class="banner-spark s3" aria-hidden="true">&#10023;</span>
             <p class="banner-name">{{ site.author }}</p>
             <p class="banner-role">{{ site.role | upcase }}</p>
             {% include banner-pines.html %}

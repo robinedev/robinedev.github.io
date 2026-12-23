@@ -3,65 +3,58 @@ layout: page
 title: About
 permalink: /doc/about/
 description: >-
-  What I do, the things I've built, and what I get up to when I'm
-  nowhere near a terminal.
+  Senior IT engineer who builds and leads IT for startups: endpoints,
+  identity, compliance, and support that people rarely need.
 ---
 
 # About me
 
-My job is mostly laptops, logins, and the security paperwork that
-comes with both.
+Hi, I'm Aube! I'm a senior IT engineer who builds and leads IT for
+startups. My work is laptops, logins, and audits (yes, I like audits),
+and a good day is one when nobody has to file a ticket.
 
-I started out doing help desk for law firms at an MSP. These days I
-build the infrastructure instead. I learned scripting to stop
-answering the same ticket forty times, and it went from there.
+I got my start in IT doing help desk for law firms. From there I learned
+to develop automation, and that moved me into the world of IT
+engineering and operations.
 
-My favorite part is when something works well enough that nobody files
-a ticket.
+Away from work, I forage and blend my own tea, keep a garden with one
+very determined mint plant, and play pickleball with strong opinions
+about footwork. I love getting to know people and learning from them,
+so [come say hi]({{ '/doc/contact/' | relative_url }}).
 
-## My day to day
+## Problems worth handing over
 
-- [x] **Endpoints.** Jamf, Fleet, Rippling MDM, Workspace ONE, and
-  Intune, for device configuration and software management.
-- [x] **Identity.** Hooking everything up to an identity provider,
-  usually Google Workspace, Okta, or Rippling. Then wiring that to the
-  HRIS and the rest of the SaaS pile. Thirty-odd apps behind Okta with
-  SCIM at one company, so onboarding pulled accounts, groups, and a
-  laptop off one record.
-- [x] **Audits and compliance.** SOC 2, HITRUST, and ISO 27001. This
-  is where I start. I like audits, and Vanta keeps things tidy in
-  between.
-- [x] **IT asset management.** Hardware and software in ServiceNow,
-  Oomnitza, and Rippling. Wired into Jamf, Workspace ONE, and Jira so
-  the inventory updates itself. I write the lifecycle manuals that go
-  with it.
-- [x] **Scripting.** Bash and Python, pointed at anything that would
-  otherwise get done by hand twice.
-- [x] **AI tooling.** Managing OpenAI and Claude Enterprise, and using
-  Rovo and Rippling's help desk AI for triage.
+- **Slow support.** An in-house help desk and an AI assistant replaced
+  an outsourced provider, and ticket volume went down.
+- **Manual onboarding.** One HR record creates the accounts, the
+  groups, and the laptop.
+- **Audit season.** Evidence gets collected as part of daily work,
+  instead of once a year.
+- **Scattered devices.** Macs and Windows machines share one security
+  baseline, and the inventory updates itself.
+- **Acquisitions.** Every laptop from an acquired company was enrolled
+  ahead of day one.
 
-## Writing for Fleet
+See the [case studies]({{ '/doc/projects/' | relative_url }}) or the
+[work history]({{ '/#journey' | relative_url }}).
 
-I [write and build things for **Fleet**]({{ '/doc/creator-marketing/' | relative_url }}),
-and I got certified at the MacAdmins conference this year!
+## Everyday tools
 
-Where I've worked, and when, is all on the
-[home page]({{ '/#journey' | relative_url }}).
+- **Endpoints:** Jamf Pro, Fleet, Intune, Workspace ONE, Rippling MDM
+- **Identity:** Okta, Google Workspace, Rippling
+- **Compliance:** SOC 2, HITRUST, ISO 27001, Vanta
+- **Assets:** ServiceNow, Oomnitza, Jira
+- **Scripting and AI:** Bash, Python, OpenAI and Claude Enterprise, Rovo
 
-## Outside work
+There's also [freelance content marketing for IT vendors]({{ '/doc/creator-marketing/' | relative_url }}),
+and Fleet was a client.
 
-**Tea, and the foraging behind it.** My family grew herbs when I was
-little, and drying my own foraged flowers and herbs to blend came
-straight out of that. Pawpaw, ramps, wild onions, and mushrooms of
-course! I try something new in the pot most days.
+## Certifications
 
-**Gardening.** It's all asleep for winter while I plan the next round.
-This year I grew rosemary, pizza thyme, cilantro, and mint, which is
-still going strong and shows no sign of stopping.
-
-**Pickleball.** I'm new to it, but I've played tennis since high
-school, so I turned up with strong opinions about footwork and
-absolutely no idea what the kitchen was.
+- Rippling Certified: Identity & Access Management
+- Fleet Certified GitOps Administrator, Level 1
+- Jamf Certified Admin
+- Jamf Certified Tech
 
 > Looking for the working-with-me version instead? That'd be the
 > [README]({{ '/doc/readme/' | relative_url }}).

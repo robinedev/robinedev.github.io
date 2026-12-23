@@ -7,18 +7,14 @@ description: Ways to reach me, plus a link to book a tea chat.
 
 # Say hi
 
-I love setting up **tea chats**! Which is just a coffee chat, except
-I'll be the one holding a cup of tea.
+Thanks for stopping by! I love getting to know people, so tell me a
+little about you, what you're working on, and what you've learned
+along the way.
 
-[Pick a time that works for you](https://calendar.app.google/N1T7zn7EtQMpVNeX8)
+If a stubborn problem has been lingering, bring it along and we'll
+untangle it together. Endpoints, identity, audits, and half-formed
+ideas are all welcome.
 
-Working on something interesting? I'd love to help. Bring me a
-project, a problem, or a half-formed idea, whether that's endpoints,
-identity, audits, or whatever's got you stuck this week.
-
-I'm on [LinkedIn](https://www.linkedin.com/in/aubep/) and
-[GitHub](https://github.com/robinedev). Email is coming once I've
-sorted one out.
-
-Anything you can tell me about what you're trying to do helps, and
-error text is gold if something's broken.
+[Book a tea chat](https://calendar.app.google/N1T7zn7EtQMpVNeX8), or
+connect with me on [LinkedIn](https://www.linkedin.com/in/aubep/). I
+look forward to meeting you!

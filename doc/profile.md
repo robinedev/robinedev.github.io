@@ -9,14 +9,12 @@ description: >-
 
 # About me
 
-I'm an IT engineer. Mostly that means laptops, logins, and the
-security paperwork that comes with both.
+My job is mostly laptops, logins, and the security paperwork that
+comes with both.
 
 I started out doing help desk for law firms at an MSP. These days I
 build the infrastructure instead. I learned scripting to stop
-answering the same ticket forty times, and it went from there. Fleet
-management, then identity, then the compliance work that takes up most
-of my week.
+answering the same ticket forty times, and it went from there.
 
 My favorite part is when something works well enough that nobody files
 a ticket.
@@ -24,9 +22,7 @@ a ticket.
 ## My day to day
 
 - [x] **Endpoints.** Jamf, Fleet, Rippling MDM, Workspace ONE, and
-  Intune, for device configuration and software management. The last
-  big job moved about a hundred machines onto one platform, with
-  EDR.
+  Intune, for device configuration and software management.
 - [x] **Identity.** Hooking everything up to an identity provider,
   usually Google Workspace, Okta, or Rippling. Then wiring that to the
   HRIS and the rest of the SaaS pile. Thirty-odd apps behind Okta with
@@ -44,12 +40,13 @@ a ticket.
 - [x] **AI tooling.** Managing OpenAI and Claude Enterprise, and using
   Rovo and Rippling's help desk AI for triage.
 
-## Where I've worked
+## Writing for Fleet
 
-Startup IT at FuturHealth now, Perk and HashiCorp before that.
+I [write and build things for **Fleet**]({{ '/doc/creator-marketing/' | relative_url }}),
+and I got certified at the MacAdmins conference this year!
 
-I [write and build things for **Fleet**]({{ '/doc/creator-marketing/' | relative_url }})
-too, and I got certified at the MacAdmins conference this year!
+Where I've worked, and when, is all on the
+[home page]({{ '/#journey' | relative_url }}).
 
 ## Outside work
 
@@ -60,8 +57,7 @@ course! I try something new in the pot most days.
 
 **Gardening.** It's all asleep for winter while I plan the next round.
 This year I grew rosemary, pizza thyme, cilantro, and mint, which is
-still going strong and shows no sign of stopping. Indoors there's two
-dwarf jade bonsai and rather a lot of succulents.
+still going strong and shows no sign of stopping.
 
 **Pickleball.** I'm new to it, but I've played tennis since high
 school, so I turned up with strong opinions about footwork and

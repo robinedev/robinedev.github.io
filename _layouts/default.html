@@ -98,8 +98,6 @@
               {% endif %}
             </div>
             <dl class="fetch-list">
-              <div><dt>role</dt><dd>{{ site.role }}</dd></div>
-              <div><dt>does</dt><dd>endpoints, identity, compliance</dd></div>
               <div><dt>tz</dt><dd>{{ site.timezone | split: '/' | last | replace: '_', ' ' | downcase }}</dd></div>
             </dl>
             {% if site.bio %}

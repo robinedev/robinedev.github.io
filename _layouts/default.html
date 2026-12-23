@@ -96,7 +96,8 @@
             <div>
               <p class="rail-name">{{ site.author }}</p>
               <p class="rail-role">{{ site.role }}</p>
-              <p class="rail-role">{{ site.timezone | split: '/' | last | replace: '_', ' ' }}</p>
+              <!-- main.js makes this Standard or Daylight, whichever it is now -->
+              <p class="rail-role" id="tz" data-zone="{{ site.timezone }}">{{ site.timezone_name }}</p>
               {% if site.pronouns %}<p class="rail-role">{{ site.pronouns }}</p>{% endif %}
             </div>
           </div>

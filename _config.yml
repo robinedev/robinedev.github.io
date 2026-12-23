@@ -55,6 +55,7 @@ kramdown:
   syntax_highlighter: rouge
 permalink: /doc/blog/:title/
 timezone: America/New_York
+timezone_name: Eastern Time   # shown on the profile tile, without the city
 
 # ===== front matter defaults =====
 defaults:

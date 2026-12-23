@@ -282,7 +282,23 @@
     tick();
   }
 
+  /* "Eastern Time" in the markup becomes "Eastern Standard Time" or
+     "Eastern Daylight Time", depending on the date */
+  function zone() {
+    var el = document.getElementById("tz");
+    if (!el) { return; }
+    try {
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: el.getAttribute("data-zone"),
+        timeZoneName: "long"
+      }).formatToParts(new Date()).forEach(function (part) {
+        if (part.type === "timeZoneName") { el.textContent = part.value; }
+      });
+    } catch (e) { /* the plain name in the markup still stands */ }
+  }
+
   function start() {
+    zone();
     tags();
     flow();
     launch();

@@ -754,6 +754,22 @@ article.longform .prose > p:last-child::after {
     font: 400 0.875rem / 1.9rem var(--mono);
     text-align: right;
   }
+  /* these move as they scroll in, so each carries its own number and
+     the number has to be placed from the text, not from the tile */
+  .proj-card,
+  .entry,
+  .work-list > li,
+  .prose > h2,
+  .prose > h3,
+  .prose > ul:not([class]) > li,
+  .prose > ol:not([class]) > li { position: relative; }
+  .proj-title::before,
+  .entry h2::before,
+  .work-list > li::before,
+  .prose > h2::before,
+  .prose > h3::before { left: -64px; }
+  .prose > ul:not([class]) > li::before,
+  .prose > ol:not([class]) > li::before { left: -86px; }
   .shell > .win-main h1::before { line-height: 3rem; }
   .shell > .win-main { padding-left: 76px; }
   .shell > .win-main::before {
@@ -1047,6 +1063,83 @@ article.longform .prose > p:last-child::after {
   .section-head::after,
   .page-head h1::after,
   .prose > h1::after { display: inline-block; }
+
+  /* every page: the main tile slides in, the swatches ripple, and a
+     caret blinks after the path in the status line */
+  .shell > .win-main,
+  .tiles > .win:first-child { animation: rise 0.5s ease-out backwards; }
+  .swatches i { animation: hop 4s ease-in-out infinite; }
+  .swatches i:nth-child(2) { animation-delay: 0.12s; }
+  .swatches i:nth-child(3) { animation-delay: 0.24s; }
+  .swatches i:nth-child(4) { animation-delay: 0.36s; }
+  .swatches i:nth-child(5) { animation-delay: 0.48s; }
+  .swatches i:nth-child(6) { animation-delay: 0.6s; }
+  .swatches i:nth-child(7) { animation-delay: 0.72s; }
+  .st-path::after {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 1em;
+    margin-left: 5px;
+    vertical-align: -0.15em;
+    background: currentColor;
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  /* dividers twinkle, taped notes sway, and arrows point the way */
+  .prose hr::before,
+  .rule::before { animation: glimmer 3.4s ease-in-out infinite alternate; }
+  .prose blockquote { transform-origin: 54px 0; animation: flutter 3.6s ease-in-out infinite alternate; }
+  .longform .prose blockquote { animation: none; }
+  .flow-track li + li::before { animation: point 2.4s ease-in-out infinite; }
+  .flow-track li:nth-child(3)::before { animation-delay: 0.3s; }
+  .flow-track li:nth-child(4)::before { animation-delay: 0.6s; }
+
+  /* things that open, and things under the pointer */
+  .journey-body,
+  .flow-panel { animation: rise 0.3s ease-out; }
+  .bar-ws a,
+  .steep,
+  .links a,
+  .fetch-id img,
+  .work-list a { transition: translate 0.2s ease-out, rotate 0.2s ease-out; }
+  .links a,
+  .work-list a { display: inline-block; }
+  .bar-ws a:hover,
+  .steep:hover { translate: 0 -2px; }
+  .links a:hover,
+  .work-list a:hover { translate: 5px 0; }
+  .fetch-id:hover img { rotate: -4deg; }
+
+  /* sections and cards settle into place as they scroll into view, and
+     the case study arrows draw themselves */
+  @supports (animation-timeline: view()) {
+    .tiles > .win:not(:first-child),
+    .journey-item,
+    .proj-card,
+    .entry,
+    .deliverable,
+    .flow,
+    .pitch-cta,
+    .prose > h2,
+    .prose > h3,
+    .prose > ul > li,
+    .prose > ol > li {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0px entry 150px;
+    }
+    /* sideways, so a heading never slides over the text under it */
+    .prose > h2,
+    .prose > h3 { animation-name: slide; }
+    .proj-problem::before,
+    .proj-did::before {
+      transform-origin: 50% 0;
+      animation: draw linear backwards;
+      animation-timeline: view();
+      animation-range: cover 10% cover 45%;
+    }
+  }
 }
 
 @keyframes type { 0% { clip-path: inset(0 100% 0 0); } 9%, 100% { clip-path: inset(0); } }
@@ -1062,6 +1155,13 @@ article.longform .prose > p:last-child::after {
 @keyframes unlock { 0%, 70%, 92%, 100% { transform: none; } 76%, 86% { transform: translateY(-6px); } }
 @keyframes sway { from { transform: rotate(calc(var(--sway) * -1)); } to { transform: rotate(var(--sway)); } }
 @keyframes nudge { to { translate: 0 -5px; } }
+@keyframes rise { from { opacity: 0.2; translate: 0 22px; } }
+@keyframes slide { from { opacity: 0.2; translate: -16px 0; } }
+@keyframes draw { from { transform: scaleY(0); } }
+@keyframes hop { 0%, 14%, 100% { translate: 0; } 7% { translate: 0 -5px; } }
+@keyframes point { 0%, 40%, 100% { translate: 0; } 20% { translate: 5px 0; } }
+@keyframes flutter { from { rotate: -0.7deg; } to { rotate: 0.9deg; } }
+@keyframes glimmer { from { color: color-mix(in srgb, var(--mustard) 35%, var(--card)); } }
 @keyframes twinkle { from { opacity: 0.35; scale: 0.88; } to { opacity: 1; scale: 1.08; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1069,6 +1169,7 @@ article.longform .prose > p:last-child::after {
 }
 
 @media print {
+  *, *::before, *::after { animation: none !important; }
   .bar, .rail, .win-title, .status, .comments { display: none; }
   .shell { display: block; padding: 0; }
   .win { border: 0; padding: 0; background: none; }

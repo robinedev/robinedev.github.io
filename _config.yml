@@ -14,25 +14,28 @@ bio: >-
   I build IT infrastructures for startups! Anything from device
   endpoints, identity, and paperwork for audit trails.
 
-# shown under your name in the sidebar. delete the line to hide it.
+# shown under your name in the profile tile. delete the line to hide it.
 pronouns:
 
-# sidebar link list. add a row, it appears. delete the block to hide it.
+# the "elsewhere" tile. add a row, it appears. delete the block to hide it.
 elsewhere:
   - label: github
+    name: GitHub
     text: robinedev
     url: https://github.com/robinedev
   - label: linkedin
+    name: LinkedIn
     url: https://www.linkedin.com/in/aubep/
   - label: tea chat
+    name: Tea chat
     text: book a time
     url: https://calendar.app.google/N1T7zn7EtQMpVNeX8
   - label: rss
+    name: RSS
     text: subscribe
     url: /feed.xml
-    icon: rss
 
-# the sidebar block. edit freely, delete to hide it.
+# the "currently" tile. edit freely, delete to hide it.
 now:
   - label: "Studying For:"
     text: Google Cybersecurity Professional Certificate

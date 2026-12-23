@@ -51,11 +51,11 @@
     root.setAttribute("data-theme", theme);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", theme === "night" ? "#2b241c" : "#f2ebdf");
+      meta.setAttribute("content", theme === "night" ? "#1a1510" : "#e2d5ba");
     }
     var btn = document.getElementById("steep");
     if (btn) {
-      btn.textContent = theme === "night" ? "◓ night steep" : "◒ day steep";
+      btn.textContent = theme === "night" ? "night steep" : "day steep";
       btn.setAttribute("aria-label",
         "Switch to " + (theme === "night" ? "day" : "night") + " steep");
     }

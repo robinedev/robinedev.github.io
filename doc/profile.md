@@ -22,7 +22,7 @@ very determined mint plant, and play pickleball with strong opinions
 about footwork. I love getting to know people and learning from them,
 so [come say hi]({{ '/doc/contact/' | relative_url }}).
 
-## Problems worth handing over
+## What I can help with
 
 - **Slow support.** An in-house help desk and an AI assistant replaced
   an outsourced provider, and ticket volume went down.
@@ -38,16 +38,16 @@ so [come say hi]({{ '/doc/contact/' | relative_url }}).
 See the [case studies]({{ '/doc/projects/' | relative_url }}) or the
 [work history]({{ '/#journey' | relative_url }}).
 
-## Everyday tools
+I also do freelance marketing content for IT vendors!
+[See it here]({{ '/doc/creator-marketing/' | relative_url }}).
+
+## My toolkit
 
 - **Endpoints:** Jamf Pro, Fleet, Intune, Workspace ONE, Rippling MDM
 - **Identity:** Okta, Google Workspace, Rippling
 - **Compliance:** SOC 2, HITRUST, ISO 27001, Vanta
 - **Assets:** ServiceNow, Oomnitza, Jira
 - **Scripting and AI:** Bash, Python, OpenAI and Claude Enterprise, Rovo
-
-There's also [freelance content marketing for IT vendors]({{ '/doc/creator-marketing/' | relative_url }}),
-and Fleet was a client.
 
 ## Certifications
 

@@ -2,14 +2,14 @@
 layout: page
 title: Creator and community marketing
 permalink: /doc/creator-marketing/
-description: "What I've been writing and making for dev tools, for whoever I sent this link to."
+description: "What I've been writing and making for IT vendors and dev tools."
 ---
 
 # Creator and community marketing, for dev tools
 
-If you're reading this, I sent you the link! It isn't in the nav, because I'd rather hand it to people than leave it on my front page.
+I make content for IT vendors and dev tools, on top of my day job in startup IT.
 
-I do startup IT the rest of the week, so I'm writing for the people who do my job. I've also been the admin on the paying account for tools like yours. That shows you a side of a product a demo doesn't.
+That means I'm writing for the people who do my job. I've also been the admin on the paying account for tools like yours. That shows you a side of a product a demo doesn't.
 
 ### What I'll make for you
 

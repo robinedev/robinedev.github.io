@@ -25,7 +25,7 @@
     {% assign desc = page.description | default: site.description %}
     <meta name="description" content="{{ desc | strip_newlines | strip }}" />
     <meta name="author" content="{{ site.author }}" />
-    <meta name="theme-color" content="#f2ebdf" />
+    <meta name="theme-color" content="#e2d5ba" />
     <link rel="canonical" href="{{ page.url | absolute_url }}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="{{ site.title }}" />
@@ -36,8 +36,6 @@
 
     <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml" />
     <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}" />
-    <link rel="stylesheet" href="{{ '/assets/css/rice.css' | relative_url }}" />
-    <link rel="stylesheet" href="{{ '/assets/css/design-doc.css' | relative_url }}" />
   <link rel="alternate" type="application/atom+xml"
         title="{{ site.title | xml_escape }}"
         href="{{ '/feed.xml' | absolute_url }}">
@@ -58,100 +56,84 @@
   <body>
     <a class="skip" href="#content">Skip to content</a>
 
-    {%- assign path = page.url | remove_first: '/' | remove: 'index.html' -%}
-    {%- if path != '' -%}{%- assign path = path | prepend: '/' | split: '/' | join: '/' -%}{%- endif -%}
+    {%- assign path = page.url | remove_first: '/doc' | remove: 'index.html' | remove: '.html' -%}
+    {%- if path != '/' -%}{%- assign path = path | split: '/' | join: '/' -%}{%- endif -%}
 
-    <!-- the status bar: workspaces on the left, the steep switch on
-         the right. -->
+    <!-- the bar: pages as workspaces on the left, the tea and the
+         steep switch on the right -->
     <header class="bar">
+      <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ site.author }}, home">
+        <svg viewBox="10 8 46 46" width="24" height="24" aria-hidden="true" focusable="false"
+             fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 24h27v13a13.5 13.5 0 0 1-27 0z" />
+          <path d="M43 27h4a5 5 0 0 1 0 10h-4" />
+          <path d="M24 17c0-3 3-3 3-6M32 17c0-3 3-3 3-6" />
+        </svg></a>
       <nav class="bar-ws" aria-label="Pages">
-        <span class="bar-logo" aria-hidden="true">&#10087;&#65038;</span>
         {% for item in site.data.nav %}
           <a href="{{ item.url | relative_url }}"
-             {% if page.url == item.url %}aria-current="page"{% endif %}><span class="ws-n" aria-hidden="true">{{ forloop.index }}</span>{{ item.title | downcase }}</a>
+             {% if page.url == item.url %}aria-current="page"{% endif %}>{{ item.title | downcase }}</a>
         {% endfor %}
       </nav>
-      <div class="bar-right">
-        {% for row in site.now %}{% if row.label == 'steeping' %}<span class="bar-tea" title="steeping">&#9832;&#65038; {{ row.text }}</span>{% endif %}{% endfor %}
-        <button type="button" class="steep" id="steep">day steep</button>
-      </div>
+      {% for row in site.now %}{% if row.label == 'steeping' %}<span class="bar-tea">tea: {{ row.text }}</span>{% endif %}{% endfor %}
+      <button type="button" class="steep" id="steep">day steep</button>
     </header>
 
-    <div class="shell">
-      <aside class="rail">
-        <section class="win win-fetch" aria-label="About {{ site.author }}">
-          <p class="win-title"><span>fetch</span><i aria-hidden="true"></i></p>
-          <div class="win-body fetch">
-            <div class="portrait">
-              <img
-                src="{{ '/assets/images/avatar.png' | relative_url }}"
-                alt="{{ site.author }}"
-                width="132"
-                height="132"
-              />
-            </div>
-            <div class="rail-ident">
-              <p class="rail-name"><a href="{{ '/' | relative_url }}">{{ site.author }}</a></p>
+    <div class="shell{% if page.tiles %} shell-tiles{% endif %}">
+      <!-- a page with "tiles: true" in its front matter brings its own
+           tiles, everything else gets one -->
+      <main class="{% if page.tiles %}tiles{% else %}win win-main{% endif %}" id="content">
+        {% unless page.tiles %}<p class="win-title">{{ path | split: '/' | last | default: page.title | downcase }}.md</p>{% endunless %}
+        {{ content }}
+      </main>
+
+      <aside class="rail" aria-label="About {{ site.author }}">
+        <section class="win win-fetch" aria-label="Profile">
+          <p class="win-title">fetch</p>
+          <div class="fetch-id">
+            <img src="{{ '/assets/images/avatar.png' | relative_url }}" alt="" width="72" height="72" />
+            <div>
+              <p class="rail-name">{{ site.author }}</p>
               <p class="rail-role">{{ site.role }}</p>
-              {% if site.pronouns %}
-                <p class="rail-pronouns">{{ site.pronouns }}</p>
-              {% endif %}
+              <p class="rail-role">{{ site.timezone | split: '/' | last | replace: '_', ' ' }}</p>
+              {% if site.pronouns %}<p class="rail-role">{{ site.pronouns }}</p>{% endif %}
             </div>
-            <dl class="fetch-list">
-              <div><dt>tz</dt><dd>{{ site.timezone | split: '/' | last | replace: '_', ' ' | downcase }}</dd></div>
-            </dl>
-            {% if site.bio %}
-              <p class="rail-bio">{{ site.bio }}</p>
-            {% endif %}
-            <p class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></p>
           </div>
+          {% if site.bio %}<p class="rail-bio">{{ site.bio }}</p>{% endif %}
+          <p class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></p>
         </section>
 
-        {% if site.elsewhere %}
-          <section class="win rail-links" aria-label="elsewhere">
-            <p class="win-title"><span>elsewhere</span><i aria-hidden="true"></i></p>
-            <ul class="now-list win-body">
-              {% for row in site.elsewhere %}
-                <li>
-                  <a href="{% if row.url contains '://' %}{{ row.url }}{% else %}{{ row.url | relative_url }}{% endif %}"
-                     aria-label="{{ row.label }}{% if row.text %}: {{ row.text }}{% endif %}">
-                    {%- if row.icon == 'rss' -%}
-                    <svg class="rss-mark" viewBox="0 0 16 16" width="11" height="11"
-                         aria-hidden="true" focusable="false">
-                      <circle cx="3.6" cy="12.4" r="2" fill="currentColor" />
-                      <path d="M2 8.4a5.6 5.6 0 0 1 5.6 5.6" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                      <path d="M2 3.9a10.1 10.1 0 0 1 10.1 10.1" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                    </svg>
-                    {%- endif -%}
-                    {{ row.label }}</a>
-                  {% if row.text %}<span class="ll-text">{{ row.text }}</span>{% endif %}
-                </li>
+        {% comment %} the home page draws this list instead {% endcomment %}
+        {% if site.now and page.tiles != true %}
+          <section class="win win-now" aria-label="Currently">
+            <p class="win-title">currently</p>
+            <dl class="now-list">
+              {% for row in site.now %}
+                <div><dt>{{ row.label | remove: ':' | downcase }}</dt><dd>{{ row.text }}</dd></div>
               {% endfor %}
-            </ul>
+            </dl>
           </section>
         {% endif %}
 
-        {% if site.now %}
-          <section class="win rail-now" aria-label="currently">
-            <p class="win-title"><span>currently</span><i aria-hidden="true"></i></p>
-            <ul class="now-list win-body">
-              {% for row in site.now %}
-                <li><span>{{ row.label }}</span>{{ row.text }}</li>
+        {% if site.elsewhere %}
+          <section class="win win-links" aria-label="Elsewhere">
+            <p class="win-title">elsewhere</p>
+            <ul class="links">
+              {% for row in site.elsewhere %}
+                <li><a href="{% if row.url contains '://' %}{{ row.url }}{% else %}{{ row.url | relative_url }}{% endif %}"
+                       aria-label="{{ row.label }}{% if row.text %}: {{ row.text }}{% endif %}">{{ row.name | default: row.label }}</a></li>
               {% endfor %}
             </ul>
           </section>
         {% endif %}
       </aside>
-
-      <div class="win win-main">
-        <p class="win-title"><span>~{{ path }}</span><i aria-hidden="true"></i></p>
-        <main class="column win-body" id="content">
-          {{ content }}
-        </main>
-      </div>
     </div>
+
+    <!-- the status line: where you are, and the file behind the page -->
+    <footer class="status">
+      <span class="st st-path">~{{ path }}</span>
+      <a class="st st-src" href="https://github.com/robinedev/robinedev.github.io/blob/main/{{ page.path }}">{{ page.path }}</a>
+    </footer>
 
     <script src="{{ '/assets/js/main.js' | relative_url }}" defer></script>
   </body>

@@ -10,7 +10,7 @@ None, on purpose.
 
 - no gem theme, no Jekyll plugins
 - no CSS or JS frameworks, no bundler, no build step
-- no webfonts, system font stacks only
+- no font CDN, the four webfonts are served from `assets/fonts`
 - no analytics, no trackers, no third party images
 
 The one external component is [utterances](https://utteranc.es), which
@@ -24,9 +24,9 @@ include it to remove it entirely.
 ```text
 .
 ├── _config.yml          site settings, bio, "currently" block
-├── _data/nav.yml        sidebar nav
-├── _includes/           inline SVG figures, comments block
-├── _layouts/            default (sidebar shell), page, post
+├── _data/nav.yml        site nav
+├── _includes/           drawings, diagrams, comments block
+├── _layouts/            default (bar and tiles), page, post
 ├── _posts/              YYYY-MM-DD-slug.md
 ├── assets/
 │   ├── css/main.css     the whole theme, color tokens at the top
@@ -44,7 +44,7 @@ include it to remove it entirely.
 (`layout: post`, `title`, `description`, `date`, `tags`). The field
 notes page and the home page pick it up on their own.
 
-**Change the sidebar bio or the "currently" block.** Both live in
+**Change the profile bio or the "currently" block.** Both live in
 `_config.yml`.
 
 **Add or rename a nav link.** Edit `_data/nav.yml`.

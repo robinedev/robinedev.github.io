@@ -2,24 +2,27 @@
 layout: default
 title: Home
 permalink: /
+tiles: true
 description: >-
   Aube Paul, IT engineer. Endpoints, identity, and security operations
   for startups. Previously HashiCorp and Perk.
 ---
 
-<div class="page-head">
-  <h1>Hello, world.</h1>
-  <p class="standfirst">
-    I look after IT at a healthcare startup, and this is my corner of
-    the internet.
-  </p>
-</div>
+<section class="win win-main">
+  <p class="win-title">home.md</p>
+  <div class="page-head">
+    <h1>Hello, world.</h1>
+    <p class="standfirst">
+      I look after IT at a healthcare startup, and this is my corner of
+      the internet.
+    </p>
+  </div>
+  {% if site.now %}{% include essentials.html %}{% endif %}
+</section>
 
-<div class="rule-mark"><span>&#10087;&#65038;</span></div>
-
-<section class="home-block">
-  <p class="kicker">From the blog</p>
-  <h2 class="section-head">Writing it <em>down</em></h2>
+<section class="win win-blog">
+  <p class="win-title">blog/</p>
+  <h2 class="section-head">Writing it down</h2>
   {% if site.posts.size > 0 %}
     {% assign latest = site.posts.first %}
     <article class="post-teaser">
@@ -35,11 +38,9 @@ description: >-
   {% endif %}
 </section>
 
-<div class="rule-mark"><span>&#10087;&#65038;</span></div>
-
-<section class="home-block">
-  <p class="kicker">Experience</p>
-  <h2 class="section-head">Professional <em>journey</em></h2>
+<section class="win win-experience">
+  <p class="win-title">experience.md</p>
+  <h2 class="section-head">Professional journey</h2>
   <p class="section-sub">
     Seven years in IT, mostly building the
     function while the company outgrew it.
@@ -174,11 +175,9 @@ description: >-
   </p>
 </section>
 
-<div class="rule-mark"><span>&#10087;&#65038;</span></div>
-
-<section class="home-block">
-  <p class="kicker">Projects</p>
-  <h2 class="section-head">Case <em>studies</em></h2>
+<section class="win win-projects">
+  <p class="win-title">projects/</p>
+  <h2 class="section-head">Case studies</h2>
   <p class="section-sub">
     What was broken, how I fixed it, and what changed afterward.
   </p>

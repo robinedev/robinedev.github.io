@@ -1,0 +1,92 @@
+{%- comment -%}
+  The "currently" list from _config.yml, laid out like a bag essentials
+  page: each thing drawn, labeled, and pointed at. A label with no
+  drawing here still shows, just without a picture.
+{%- endcomment -%}
+<div class="essentials">
+  <svg class="ess-laptop sticker" viewBox="0 0 220 150" aria-hidden="true" focusable="false">
+    <rect x="34" y="8" width="152" height="104" rx="8" fill="#3a2c22" />
+    <rect x="42" y="16" width="136" height="88" rx="3" fill="#211b16" />
+    <g stroke-width="5" stroke-linecap="round" fill="none">
+      <g class="code-line"><path d="M54 30h22" stroke="#dd8e7e" /><path d="M84 30h38" stroke="#e9bf62" /></g>
+      <g class="code-line"><path d="M64 44h30" stroke="#7fb9bb" /><path d="M102 44h50" stroke="#a3bb8c" /></g>
+      <g class="code-line"><path d="M64 58h16" stroke="#9bb4de" /><path d="M88 58h44" stroke="#f0e6d3" /></g>
+      <g class="code-line"><path d="M64 72h44" stroke="#e8a27a" /><path d="M116 72h20" stroke="#7fb9bb" /></g>
+      <path d="M54 88h12" stroke="#dd8e7e" />
+    </g>
+    <rect class="cursor" x="76" y="82" width="7" height="12" fill="#f0e6d3" />
+    <path d="M12 114h196l-10 18a8 8 0 0 1-7 4H29a8 8 0 0 1-7-4z" fill="#8a7763" />
+    <path d="M12 114h196v5H12z" fill="#a8937b" />
+    <path d="M90 114h40l-4 7H94z" fill="#6f5e4b" />
+  </svg>
+
+  <dl class="ess-list">
+    {%- for row in site.now -%}
+      {%- assign key = row.label | remove: ':' | downcase -%}
+      <div class="ess ess-{{ forloop.index }}">
+        {%- case key -%}
+        {%- when 'studying for' -%}
+          <svg class="ess-pic sticker" viewBox="0 0 120 110" aria-hidden="true" focusable="false">
+            <path d="M60 8l40 13v30c0 26-17 42-40 51-23-9-40-25-40-51V21z" fill="#2d4f7c" />
+            <path d="M60 8l40 13v30c0 26-17 42-40 51z" fill="#3c6396" />
+            <rect x="42" y="48" width="36" height="28" rx="4" fill="#e9bf62" />
+            <path class="shackle" d="M49 50V40a11 11 0 0 1 22 0v10" fill="none" stroke="#e9bf62" stroke-width="6" />
+            <circle cx="60" cy="59" r="4" fill="#3a2c22" /><path d="M58 60h4l1 9h-6z" fill="#3a2c22" />
+          </svg>
+        {%- when 'reading' -%}
+          <svg class="ess-pic sticker" viewBox="0 0 120 110" aria-hidden="true" focusable="false">
+            <g transform="rotate(-7 60 55)">
+              <path d="M30 12h62a4 4 0 0 1 4 4v78H34a10 10 0 0 1-10-10V18a6 6 0 0 1 6-6z" fill="#1f504c" />
+              <path d="M34 82h60v10H34a5 5 0 0 1 0-10z" fill="#f6ecd6" />
+              <path d="M36 87h56" stroke="#cdbb9b" stroke-width="2" />
+              <path d="M34 12h62v68H34a10 10 0 0 0-10 5V18a6 6 0 0 1 6-6z" fill="#2b6863" />
+              <path d="M36 12v68" stroke="#1f504c" stroke-width="3" />
+              <g fill="#f6e2a6">
+                <path d="M66 24l11 6v13l-11 6-11-6V30z" />
+                <path d="M53 48l11 6v13l-11 6-11-6V54z" opacity=".75" />
+                <path d="M79 48l11 6v13l-11 6-11-6V54z" opacity=".55" />
+              </g>
+              <path class="ribbon" d="M82 80v22l-5-5-5 5V80z" fill="#a4472c" />
+            </g>
+          </svg>
+        {%- when 'steeping' -%}
+          <svg class="ess-pic sticker" viewBox="0 0 120 110" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="#a8937b" stroke-width="4" stroke-linecap="round">
+              <path class="steam" d="M46 26c0-7 7-7 7-15" /><path class="steam" d="M64 26c0-7 7-7 7-15" />
+            </g>
+            <ellipse cx="56" cy="95" rx="48" ry="9" fill="#d8c5a4" />
+            <path d="M88 48h8a13 13 0 0 1 0 27H84" fill="none" stroke="#f6ecd6" stroke-width="8" />
+            <path d="M20 36h72v24a34 34 0 0 1-34 34h-4a34 34 0 0 1-34-34z" fill="#f6ecd6" />
+            <ellipse cx="56" cy="37" rx="36" ry="8" fill="#e8d9bb" />
+            <ellipse cx="56" cy="38" rx="31" ry="5.5" fill="#9c2f3c" />
+            <g transform="translate(56 66)" fill="#b8434d">
+              <circle cy="-9" r="7.5" /><circle cx="8.5" cy="-3" r="7.5" /><circle cx="5.5" cy="7" r="7.5" />
+              <circle cx="-5.5" cy="7" r="7.5" /><circle cx="-8.5" cy="-3" r="7.5" />
+              <circle r="4" fill="#e9bf62" />
+            </g>
+          </svg>
+        {%- when 'tending' -%}
+          <svg class="ess-pic sticker" viewBox="0 0 120 110" aria-hidden="true" focusable="false">
+            <g class="tree">
+              <path d="M42 80c0-14-8-18-2-32M42 62c6-4 10-6 14-12" fill="none" stroke="#6b4128" stroke-width="7" stroke-linecap="round" />
+              <g fill="#4f7147"><ellipse cx="38" cy="34" rx="25" ry="16" /><ellipse cx="58" cy="46" rx="14" ry="9" /></g>
+              <g fill="#6d9160"><ellipse cx="31" cy="28" rx="12" ry="7" /><ellipse cx="50" cy="33" rx="9" ry="5" /></g>
+            </g>
+            <path d="M18 78h46l-6 22H24z" fill="#a4472c" /><path d="M15 74h52v8H15z" fill="#c0643f" />
+            <g class="tree tree-small">
+              <path d="M92 84V62" stroke="#6b4128" stroke-width="6" stroke-linecap="round" />
+              <g fill="#4f7147"><ellipse cx="92" cy="56" rx="17" ry="12" /></g>
+              <ellipse cx="87" cy="52" rx="8" ry="5" fill="#6d9160" />
+            </g>
+            <path d="M77 84h30l-4 16H81z" fill="#2d4f7c" /><path d="M75 81h34v6H75z" fill="#3c6396" />
+          </svg>
+        {%- endcase -%}
+        <svg class="ess-arrow" viewBox="0 0 48 52" aria-hidden="true" focusable="false">
+          <path d="M38 48C45 30 34 22 26 28s0 16 7 9S30 14 10 9M20 3 9 9l8 10" />
+        </svg>
+        <dt>{{ key }}</dt>
+        <dd>{{ row.text }}</dd>
+      </div>
+    {%- endfor -%}
+  </dl>
+</div>

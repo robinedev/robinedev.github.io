@@ -33,8 +33,6 @@ description: >-
       <p>{{ latest.description | default: latest.excerpt | strip_html | truncate: 200 }}</p>
       <p class="more"><a href="{{ '/doc/blog/' | relative_url }}">All posts &rarr;</a></p>
     </article>
-  {% else %}
-    {% include launch.html %}
   {% endif %}
 </section>
 

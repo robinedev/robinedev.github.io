@@ -706,7 +706,6 @@ article.longform .prose > p:last-child::after {
 .block-title,
 .flow-label,
 .flow-num,
-.launch-clock .u,
 .prose th { font-family: var(--mono); font-size: 0.875rem; }
 
 .journey-when,
@@ -784,25 +783,9 @@ article.longform .prose > p:last-child::after {
 
 /* ===== quiet panels ===== */
 .note,
-.launch,
 .flow,
 .pitch-cta { padding: 24px 26px; border-radius: 4px; background: var(--sunk); }
-.launch,
 .flow { margin: 28px 0; }
-.tiles .launch { margin: 18px 0 0; }
-
-.launch-when { margin: 0; }
-.launch-clock {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 28px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.launch-clock .n { font-family: var(--display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.launch-clock .u { margin-left: 6px; color: var(--ink-faint); }
-.launch-live { margin: 10px 0 0; color: var(--accent); }
 
 /* ===== how a request moves ===== */
 .prose .flow p { margin: 0; }
@@ -1019,10 +1002,6 @@ article.longform .prose > p:last-child::after {
   .et-label { order: -1; }
 
   .prose .flow-track { grid-template-columns: 1fr 1fr; gap: 12px 20px; }
-
-  .launch { padding: 20px; }
-  .launch-clock { gap: 12px 20px; }
-  .launch-clock .u { display: block; margin: 0; }
 
   .proj-card { grid-template-columns: 1fr; padding: 28px 0 32px; }
   .proj-card > * { grid-column: 1; }

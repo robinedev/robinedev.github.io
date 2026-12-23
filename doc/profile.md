@@ -35,8 +35,7 @@ so [come say hi]({{ '/doc/contact/' | relative_url }}).
 - **Acquisitions.** Every laptop from an acquired company was enrolled
   ahead of day one.
 
-See the [case studies]({{ '/doc/projects/' | relative_url }}) or the
-[work history]({{ '/#journey' | relative_url }}).
+See the [work history]({{ '/#journey' | relative_url }}).
 
 I also do freelance marketing content for IT vendors!
 [See it here]({{ '/doc/creator-marketing/' | relative_url }}).

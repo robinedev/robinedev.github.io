@@ -24,8 +24,8 @@ so [come say hi]({{ '/doc/contact/' | relative_url }}).
 
 ## What I can help with
 
-- **Slow support.** An in-house help desk and an AI assistant replaced
-  an outsourced provider, and ticket volume went down.
+- **Slow support.** An in-house help desk and an AI assistant
+  brought ticket volume down.
 - **Manual onboarding.** One HR record creates the accounts, the
   groups, and the laptop.
 - **Audit season.** Evidence gets collected as part of daily work,

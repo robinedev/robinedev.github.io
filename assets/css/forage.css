@@ -217,8 +217,7 @@
 .fg-actions button:hover { border-color: var(--accent); color: var(--accent); }
 .fg-actions .fg-go { border: 2px solid var(--accent); color: var(--accent); font-weight: 600; }
 
-.fg-guide h3,
-.fg-how h3 { margin: 0 0 8px; font-size: 1.25rem; }
+.fg-guide h3 { margin: 0 0 8px; font-size: 1.25rem; }
 
 /* choosing who to be takes the whole width, with no board yet */
 .is-choosing .fg-table { grid-template-columns: minmax(0, 1fr); }
@@ -271,11 +270,6 @@
 .fg-guide .is-found b { color: var(--ink); }
 .fg-guide .is-fresh { border-color: var(--mustard); }
 .fg-care { margin: 12px 0 0; }
-
-.fg-how { margin-top: 26px; }
-.fg-how ol { margin: 0 0 12px; padding-left: 22px; }
-.fg-how li + li { margin-top: 6px; }
-.fg-how p { margin: 14px 0 0; color: var(--ink-soft); }
 
 @media (max-width: 860px) {
   .fg-table { grid-template-columns: minmax(0, 1fr); gap: 12px; }

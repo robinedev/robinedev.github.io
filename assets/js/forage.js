@@ -42,14 +42,19 @@
     hogweed: ["Giant hogweed", "green", "It poisons the ground around you, then knocks down trees in a cross. At half health it stops resting.", "Its sap burns skin that\u2019s in the sun."]
   };
 
-  // the first time the ground changes in some way, this explains it
-  var GROUND = {
-    vine: ["Vines!", "Ivy leaves them behind. They block you, and cutting through takes a turn."],
-    burs: ["Mind the burs", "They hurt whoever steps on them, weeds too."],
-    poison: ["The ground is poisoned", "Get off it before your next turn ends. It fades after a few turns."],
-    seed: ["That\u2019s a seed", "The number is how long until it\u2019s a new weed. Step on it first!"],
-    water: ["It\u2019s flooding", "You can\u2019t cross water, but you can throw over it. It drains in a while."],
-    felled: ["There goes a tree", "The hogweed knocks down whatever you hide behind."]
+  /* What the first wood teaches. Each one shows once, when it comes up,
+     and never again. Later woods only introduce what's new in them. */
+  var LESSONS = {
+    walk: ["Pick up a plant", "Move with the arrow keys, or tap a square. You take a turn, then the weeds do."],
+    bag: ["That\u2019s in your bag", "Tap it there when you need it. This one: "],
+    weed: ["Walk into it to hit it", ""],
+    marks: ["Step off the hatched squares!", "They\u2019re hit next turn, whoever is standing there."],
+    lure: ["You\u2019re about to be hit", "Move so another weed ends up on the hatching. It drops a plant if that finishes it!"],
+    vine: ["Ivy leaves vines behind", "They block you, and cutting through takes a turn."],
+    earn: ["Cleared! That\u2019s experience", "Fill the bar to level up. You earn more the fewer turns you take."],
+    level: ["", "Which stats go up is luck, and depends on who you are. Skill lands criticals, speed hits slow weeds twice, and luck dodges."],
+    leave: ["Follow the sign to leave", "You can sneak past weeds, but clearing them makes you stronger."],
+    look: ["Your move", "Tap a weed further off to see where it can go. Tap yourself, or press space, to wait a turn."]
   };
 
   // each forager: a name, a coat, a tool, and what sets them apart
@@ -105,8 +110,7 @@
       best: count("best", 1e6),
       wild: count("wild", WILDEST),
       found: (Array.isArray(data.found) ? data.found : []).filter(function (p, i, all) { return PLANTS[p] && all.indexOf(p) === i; }),
-      told: (Array.isArray(data.told) ? data.told : []).filter(function (k) { return Object.keys(GROUND).indexOf(k) !== -1; }),
-      seen: Boolean(data.seen),
+      told: (Array.isArray(data.told) ? data.told : []).filter(function (k) { return Object.keys(LESSONS).indexOf(k) !== -1; }),
       sound: Boolean(data.sound)
     };
   }
@@ -525,7 +529,7 @@
     save();
     var last = game.wood === G.WOODS - 1;
     var fresh = game.weeds.map(function (w) { return w.kind; })[0];
-    if (!game.wood && !saved.seen) { say("Pick up a plant", "Arrow keys or taps move you one square, and plants go in your bag. Then follow the sign out of the woods."); return; }
+    if (teach("walk")) { return; }
     if (last) { say("Home is right there", "But giant hogweed blocks the door. Clear it to get in! " + WEEDS.hogweed[2]); return; }
     say("Into " + PLACES[game.wood], WEEDS[fresh][0] + " grows here. " + WEEDS[fresh][2]);
   }
@@ -684,7 +688,6 @@
     if (game.over) { finish(); return; }
     if (first("exit")) {
       note(7, 0.4);
-      if (game.wood) { saved.seen = true; }
       save();
       if (game.offer) { level(told); } else { camp(told); }
       return;
@@ -695,31 +698,37 @@
     guide(told, got, fresh, first);
   }
 
+  // the next lesson, if this is the first wood and you haven't had it
+  function teach(id, more) {
+    if (game.wood || saved.told.indexOf(id) !== -1) { return false; }
+    saved.told.push(id);
+    save();
+    say(LESSONS[id][0], LESSONS[id][1] + (more || ""));
+    return true;
+  }
+
   function guide(told, got, fresh, first) {
     var p = got && PLANTS[got.plant];
-    var news = told.filter(function (t) { return t.what === "ground" && saved.told.indexOf(t.kind) === -1; })[0];
     var here = game.floor[game.you];
     var ready = game.weeds.some(function (w) { return w.marks.indexOf(game.you) !== -1; });
+    var next = game.weeds.filter(function (w) { return G.apart(w.cell, game.you) === 1; })[0];
+    if (ready && (teach("marks") || (game.weeds.length > 1 && teach("lure")))) { return; }
+    if (got && teach("bag", p[0] + " " + does(got.plant, game.ranks[got.plant]) + ".")) { return; }
+    if (first("cleared") && teach("earn")) { return; }
+    if (next && teach("weed", odds(next))) { return; }
+    if (first("ground") && teach("vine")) { return; }
     if (fresh) { say("New: " + p[0], p[3]); return; }
     if (first("nobag")) { say("Your bag is full", "Use something first, then come back for the " + PLANTS[first("nobag").plant][0] + "."); return; }
     if (first("free")) { say("Go again!", "Clearing that didn\u2019t use your turn."); return; }
-    if (news) {
-      saved.told.push(news.kind);
-      save();
-      say(GROUND[news.kind][0], GROUND[news.kind][1]);
-      return;
-    }
     if (first("sprout")) { say("Something else came up", "More weeds grow the longer you stay."); return; }
-    if (ready) { say("You\u2019re about to be hit", saved.seen ? "The hatched squares are hit next turn." : "The hatched squares are hit next turn. Step off them, hit back first, or use a plant."); return; }
+    if (ready) { say("You\u2019re about to be hit", "The hatched squares are hit next turn."); return; }
     if (here && here.what === "poison") { say("You\u2019re standing in poison", "Move off it, or it hurts you this turn."); return; }
     if (first("left")) { say("It left something behind", "Overgrown weeds leave a plant, and so does any weed that another one gets."); return; }
     if (first("trampled")) { say("Trampled!", "That seed won\u2019t be coming up."); return; }
     if (got) { say("Picked " + p[0], "What it does: " + does(got.plant, game.ranks[got.plant]) + "."); return; }
     if (first("cleared")) { say(first("crit") ? "Critical hit!" : "Cleared!", earned(told) + WEEDS[first("cleared").kind][3]); return; }
-    if (!saved.seen && game.bag.length > 1) { say("Your bag is your toolkit", "Every plant does something different. Tap one to use it."); return; }
-    if (!saved.seen) { say("Your move", "Walk into a weed to hit it. Tap one further off to see where it can go."); return; }
-    var next = game.weeds.filter(function (w) { return G.apart(w.cell, game.you) === 1; })[0];
     if (next) { say(WEEDS[next.kind][0] + ", " + next.hp + " health", odds(next)); return; }
+    if (teach("look") || teach("leave")) { return; }
     say("Your move", "Space or a tap on yourself waits a turn.");
   }
 
@@ -763,7 +772,8 @@
 
   function grew(told) {
     note(8, 0.5);
-    say("Level " + (game.level + 1) + "!", earned(told));
+    if (teach("level")) { el.panel.firstChild.textContent = "Level " + (game.level + 1) + "!"; }
+    else { say("Level " + (game.level + 1) + "!", earned(told)); }
     sheet(told);
   }
 
@@ -792,7 +802,6 @@
     var best = points > saved.best;
     note(won ? 9 : 0, 0.8);
     saved.best = Math.max(saved.best, points);
-    saved.seen = true;
     if (won) { saved.wild = Math.min(WILDEST, saved.wild + 1); }
     el.actions.textContent = "";
     say(won ? "You made it home!" : WEEDS[game.by][0] + " got you in " + PLACES[game.wood],

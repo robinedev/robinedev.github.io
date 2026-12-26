@@ -5,7 +5,8 @@
    step at a time. After you act, the weeds act. A weed never hits you
    out of nowhere: it marks the squares it's about to hit, and hits them
    on its next turn, whoever is standing there by then. So you can step
-   away, or leave another weed standing in it. Every plant you pick is
+   away, or leave another weed standing in it. The weeds change the woods
+   too: vines, burs, poison, seeds and floods. Every plant you pick is
    something to use, and weeds you clear bring you closer to a level.
    Between woods you make camp, and one of your plants gets stronger.
    ============================================================= */
@@ -16,7 +17,15 @@ var Forage = (function () {
   var CELLS = SIZE * SIZE;
   var WOODS = 6;
   var STEPS = [[0, -1], [1, 0], [0, 1], [-1, 0]];   // up, right, down, left
-  var EXTRA = 14;      // turns before another weed comes up
+  var EXTRA = 12;      // turns before another weed comes up
+  var CROWD = 9;       // no more come up once there are this many
+  var MOST = { pokeweed: 3, hemlock: 2, nightshade: 2 };   // of one kind, so nobody's pinned down
+
+  /* What weeds leave on the ground, and how many turns it lasts. Vines
+     block you until you cut them, burs hurt whoever steps on them once,
+     poison hurts whoever stays, water drains away, and a seed turns into
+     a weed. */
+  var LASTS = { vine: 9, burs: 14, poison: 4, water: 9, seed: 5 };
 
   /* Plants, in the order the page draws them. "often" is how likely each
      is, and "power" is how strong it is at each of its three ranks. */
@@ -38,25 +47,29 @@ var Forage = (function () {
   var RANKS = 3;
 
   /* The weeds, and how each one fights:
-     ivy walks up and grabs, pokeweed stays put and shoots down a line,
-     sandbur rolls down a line, nightshade is slow and bursts all round,
-     and the hogweed guards the last wood. "worth" is experience. */
+     ivy walks up and grabs, and trails vines. Pokeweed stays put, shoots
+     down a line and seeds the end of it. Sandbur rolls down a line and
+     sheds burs. Hemlock stays put and floods the ground near you.
+     Nightshade is slow, bursts all round and leaves poison. The hogweed
+     guards the last wood. "worth" is experience. */
   var WEEDS = {
     ivy: { hp: 2, hit: 1, worth: 1 },
     pokeweed: { hp: 1, hit: 1, worth: 1 },
     sandbur: { hp: 1, hit: 1, worth: 1 },
+    hemlock: { hp: 2, hit: 1, worth: 2 },
     nightshade: { hp: 3, hit: 2, worth: 2 },
     hogweed: { hp: 14, hit: 2, worth: 5 }
   };
 
-  // who grows in each wood, and how many
+  // who grows in each wood, how many, and how many of them are overgrown:
+  // tougher, and they hit for 1 more, but they leave a plant when they go
   var GROWS = [
     { weeds: 3, from: ["ivy"] },
-    { weeds: 4, from: ["ivy", "pokeweed"] },
-    { weeds: 5, from: ["ivy", "pokeweed", "sandbur"] },
-    { weeds: 6, from: ["ivy", "pokeweed", "sandbur", "nightshade"] },
-    { weeds: 7, from: ["ivy", "pokeweed", "sandbur", "nightshade"] },
-    { weeds: 3, from: ["ivy", "pokeweed", "sandbur"] }
+    { weeds: 5, from: ["ivy", "pokeweed"] },
+    { weeds: 6, from: ["ivy", "pokeweed", "sandbur"], big: 1 },
+    { weeds: 7, from: ["ivy", "pokeweed", "sandbur", "hemlock"], big: 1 },
+    { weeds: 8, from: ["ivy", "pokeweed", "sandbur", "hemlock", "nightshade"], big: 2 },
+    { weeds: 4, from: ["ivy", "pokeweed", "sandbur", "hemlock"] }
   ];
 
   var CLASSES = [
@@ -71,7 +84,7 @@ var Forage = (function () {
   // what a level can bring. "many" ones can be taken again
   var PERKS = [
     { id: "health", many: true }, { id: "hit", many: true }, { id: "room", many: true }, { id: "tea" },
-    { id: "feet" }, { id: "aim" }, { id: "gloves" }, { id: "eye" }
+    { id: "feet" }, { id: "aim" }, { id: "gloves" }, { id: "boots" }, { id: "eye" }
   ];
   var LEVELS = [3, 7, 12, 18, 25, 33];
 
@@ -194,8 +207,13 @@ var Forage = (function () {
     for (i = 0; i < plan.weeds + game.wild; i++) {
       // a new sort of weed always turns up in the wood that brings it
       var kind = i === 0 ? plan.from[plan.from.length - 1] : pick(game, plan.from);
-      add(game, kind, pick(game, open(game, 4)));
+      var w = add(game, full(game, kind) ? "ivy" : kind, pick(game, open(game, 4)));
+      if (w && i >= plan.weeds - (plan.big || 0) && i < plan.weeds) {
+        w.big = true;
+        w.hp += 2;
+      }
     }
+    game.floor = game.ground.map(function () { return null; });
     game.plants = [];
     for (i = 0; i < 3 + (has(game, "eye") ? 1 : 0); i++) { game.plants.push({ id: game.ids++, plant: draw(game), cell: pick(game, open(game, 2)) }); }
     game.turn = 0;
@@ -287,6 +305,85 @@ var Forage = (function () {
     return w;
   }
 
+  // ---- how the woods change ---------------------------------------
+
+  function plantAt(game, cell) { return game.plants.filter(function (p) { return p.cell === cell; })[0] || null; }
+
+  // leave something on a square, if there's room for it
+  function cover(game, cell, what, by, told) {
+    var under = game.floor[cell];
+    if (!walkable(game, cell) || cell === game.exit || (what !== "poison" && (under || plantAt(game, cell)))) { return; }
+    game.floor[cell] = { what: what, left: LASTS[what], by: by };
+    told.push({ what: "ground", kind: what, cell: cell });
+  }
+
+  function wither(game, cell, told) {
+    var p = plantAt(game, cell);
+    if (!p) { return; }
+    game.plants.splice(game.plants.indexOf(p), 1);
+    told.push({ what: "withered", plant: p.plant, cell: cell });
+  }
+
+  // turn a square to water, but never cut you off from the way out
+  function flood(game, cell, told) {
+    if (!clear(game, cell) || cell === game.exit) { return; }
+    game.ground[cell] = "water";
+    var steps = reach(game, game.you, true);
+    if (steps[game.exit] === undefined || game.weeds.some(function (w) { return w.kind === "hogweed" && steps[w.cell] === undefined; })) {
+      game.ground[cell] = "";
+      return;
+    }
+    game.floor[cell] = { what: "water", left: LASTS.water, by: "hemlock" };
+    wither(game, cell, told);
+    told.push({ what: "ground", kind: "water", cell: cell });
+  }
+
+  // you land on a square: seeds and vines are trampled, burs hurt
+  function tread(game, told) {
+    var under = game.floor[game.you];
+    if (!under || under.what === "poison") { return; }
+    game.floor[game.you] = null;
+    if (under.what === "burs") { sting(game, under.by, told); }
+    if (under.what === "seed") { told.push({ what: "trampled" }); }
+  }
+
+  // the ground hurts you, unless you have the boots for it
+  function sting(game, by, told) { if (!has(game, "boots")) { harm(game, 1, by, told); } }
+
+  // a weed lands on a square. What another kind left there hurts it
+  function snag(game, w, told) {
+    var under = game.floor[w.cell];
+    if (!under || under.by === w.kind || (under.what !== "burs" && under.what !== "poison")) { return; }
+    if (under.what === "burs") { game.floor[w.cell] = null; }
+    hurt(game, w, 1, told, true);
+  }
+
+  // everything on the ground gets a turn older, and seeds come up
+  function age(game, told) {
+    var here = game.floor[game.you];
+    if (here && here.what === "poison" && here.left < LASTS.poison) { sting(game, here.by, told); }
+    game.floor.forEach(function (under, c) {
+      if (!under || --under.left > 0) { return; }
+      if (under.what === "seed" && !clear(game, c)) {
+        under.left = 1;
+        return;
+      }
+      game.floor[c] = null;
+      if (under.what === "water") { game.ground[c] = ""; }
+      if (under.what === "seed") { sprout(game, under.by, c, told); }
+    });
+  }
+
+  // a weed that comes up late is worth nothing, so there's no use waiting for more
+  function sprout(game, kind, cell, told) {
+    var w = game.weeds.length < CROWD && add(game, full(game, kind) ? "ivy" : kind, cell);
+    if (!w) { return; }
+    w.late = true;
+    told.push({ what: "sprout", id: w.id });
+  }
+
+  function full(game, kind) { return game.weeds.filter(function (w) { return w.kind === kind; }).length >= (MOST[kind] || CROWD); }
+
   function draw(game) {
     var all = [];
     PLANTS.forEach(function (p, i) { for (var n = 0; n < p.often; n++) { all.push(i); } });
@@ -301,20 +398,35 @@ var Forage = (function () {
     return game.hp - was;
   }
 
-  function hurt(game, weed, amount, told) {
+  // "lured" is when the woods or another weed did it, and that leaves you a plant
+  function hurt(game, weed, amount, told, lured) {
     weed.hp -= amount;
     told.push({ what: "hurt", id: weed.id, cell: weed.cell, amount: amount });
     if (weed.hp > 0) { return false; }
     game.weeds.splice(game.weeds.indexOf(weed), 1);
-    game.cleared++;
-    game.xp += WEEDS[weed.kind].worth;
+    if (!weed.late) {
+      game.cleared++;
+      game.xp += WEEDS[weed.kind].worth + (weed.big ? 1 : 0);
+    }
     told.push({ what: "cleared", id: weed.id, kind: weed.kind, cell: weed.cell });
+    if ((lured || weed.big) && !weed.late && !plantAt(game, weed.cell)) {
+      game.floor[weed.cell] = null;
+      game.plants.push({ id: game.ids++, plant: draw(game), cell: weed.cell });
+      told.push({ what: "left", cell: weed.cell });
+    }
     if (game.xp >= LEVELS[game.level] && !game.offer) { offer(game); }
     return true;
   }
 
+  function strength(weed) { return WEEDS[weed.kind].hit + (weed.big ? 1 : 0); }
+
   function wound(game, weed, told) {
-    var amount = WEEDS[weed.kind].hit;
+    harm(game, strength(weed), weed.kind, told);
+    if (game.spines) { hurt(game, weed, game.sharp, told); }
+  }
+
+  function harm(game, amount, by, told) {
+    if (game.over) { return; }
     if (has(game, "gloves") && !game.blocked) {
       game.blocked = true;
       told.push({ what: "blocked", cell: game.you });
@@ -325,10 +437,9 @@ var Forage = (function () {
       told.push({ what: "wound", cell: game.you, amount: amount - held });
       if (!game.hp) {
         game.over = "lost";
-        game.by = weed.kind;
+        game.by = by;
       }
     }
-    if (game.spines) { hurt(game, weed, game.sharp, told); }
   }
 
   function offer(game) {
@@ -362,8 +473,13 @@ var Forage = (function () {
       free = hurt(game, weed, game.hit + game.strong, told) && has(game, "feet");
       game.strong = 0;
       if (free) { told.push({ what: "free" }); }
+    } else if (game.floor[to] && game.floor[to].what === "vine") {
+      game.floor[to] = null;
+      told.push({ what: "cut", cell: to });
     } else {
       game.you = to;
+      tread(game, told);
+      if (game.over) { return told; }
       gather(game, told);
       if (to === game.exit && !game.weeds.some(function (w) { return w.kind === "hogweed"; })) {
         if (game.wood === WOODS - 1) { game.over = "won"; } else { told.push({ what: "exit" }); camp(game); }
@@ -420,7 +536,8 @@ var Forage = (function () {
       return game.weeds.filter(function (w) { return sees(game, game.you, w.cell, 5) !== -1; }).map(function (w) { return w.cell; });
     }
     if (id === "grape") {
-      return around(game.you, power(game, plant)).filter(function (c) { return clear(game, c) && apart(c, game.you) > 1 && c !== game.exit; });
+      var steps = reach(game, game.exit, true);
+      return around(game.you, power(game, plant)).filter(function (c) { return steps[c] !== undefined && clear(game, c) && apart(c, game.you) > 1 && c !== game.exit; });
     }
     return null;
   }
@@ -460,14 +577,16 @@ var Forage = (function () {
         var from = w.cell;
         for (var n = 0; n < much; n++) { drift(game, w, -1); }
         moved(w, from, told);
+        if (w.cell !== from) { snag(game, w, told); }
       });
     }
     if (id === "walnut") { hurt(game, weedAt(game, cell), much + (has(game, "aim") ? 2 : 0), told); }
     if (id === "grape") {
       game.you = cell;
+      tread(game, told);
       gather(game, told);
     }
-    if (id !== "blueberry") { weedsGo(game, told); }
+    if (id !== "blueberry" && !game.over) { weedsGo(game, told); }
     return told;
   }
 
@@ -488,19 +607,23 @@ var Forage = (function () {
     w.cell = best;
   }
 
+  var FLOODS = 4;      // how far away hemlock can flood
+  function rooted(w) { return w.kind === "pokeweed" || w.kind === "hemlock" || w.kind === "hogweed"; }
+
   function moved(w, from, told) { if (w.cell !== from) { told.push({ what: "moved", id: w.id, from: from, to: w.cell }); } }
 
   /* What a weed could do from here, for anyone who asks: the squares it
      can step to, and the ones it can hit next. */
   function range(game, w) {
-    var steps = w.kind === "pokeweed" || w.kind === "hogweed" ? [] : [0, 1, 2, 3].map(function (way) { return next(w.cell, way); }).filter(function (c) {
+    var steps = rooted(w) ? [] : [0, 1, 2, 3].map(function (way) { return next(w.cell, way); }).filter(function (c) {
       return clear(game, c) && c !== game.exit;
     });
     var hits = [];
-    [w.cell].concat(steps).forEach(function (from) {
+    if (w.kind === "hemlock") { game.ground.forEach(function (g, c) { if (apart(c, w.cell) <= FLOODS) { hits.push(c); } }); }
+    else { [w.cell].concat(steps).forEach(function (from) {
       if (w.kind === "nightshade" || w.kind === "hogweed") { if (from === w.cell) { hits = around(from, w.kind === "hogweed" ? SIZE : 1); } return; }
       for (var way = 0; way < 4; way++) { hits = hits.concat(line(game, from, way, w.kind === "ivy" ? 1 : w.kind === "pokeweed" ? 5 : 3)); }
-    });
+    }); }
     return { steps: steps, hits: hits.filter(function (c) { return c !== w.cell && !game.ground[c]; }) };
   }
 
@@ -513,8 +636,15 @@ var Forage = (function () {
       way = sees(game, w.cell, game.you, w.kind === "pokeweed" ? 5 : 3);
       return way === -1 ? [] : line(game, w.cell, way, w.kind === "pokeweed" ? 5 : 3);
     }
-    // the hogweed takes turns: everything around you, then a cross through you, then a breath
+    if (w.kind === "hemlock") {
+      // your square and the ones either side of it
+      way = Math.floor(roll(game) * 2);
+      return apart(w.cell, game.you) > FLOODS ? [] : [game.you, next(game.you, way), next(game.you, way + 2)].filter(function (c) { return walkable(game, c) && c !== w.cell; });
+    }
+    // the hogweed takes turns: everything around you, then a cross through
+    // you, then a breath. Once it's half cleared, it stops taking the breath
     w.beat = ((w.beat || 0) + 1) % 3;
+    if (!w.beat && w.hp * 2 <= WEEDS.hogweed.hp) { w.beat = 1; }
     if (!w.beat) { return []; }
     return w.beat === 1 ? around(game.you, 1).concat(game.you).filter(function (c) { return c !== w.cell; })
       : [0, 1, 2, 3].reduce(function (all, n) { return all.concat(line(game, game.you, n, 8)); }, [game.you]).filter(function (c) { return c !== w.cell; });
@@ -530,17 +660,63 @@ var Forage = (function () {
         if (!walkable(game, marks[i])) { return; }
         var met = weedAt(game, marks[i]);
         if (marks[i] === game.you) { wound(game, w, told); return; }
-        if (met) { hurt(game, met, 1, told); return; }
+        if (met) { hurt(game, met, 1, told, true); return; }
         told.push({ what: "moved", id: w.id, from: w.cell, to: marks[i] });
+        cover(game, w.cell, "burs", w.kind, told);
         w.cell = marks[i];
+        snag(game, w, told);
+        if (w.hp <= 0) { return; }
       }
       return;
     }
     marks.forEach(function (c) {
       var met = weedAt(game, c);
       if (c === game.you && !game.over) { wound(game, w, told); }
-      else if (met && met !== w) { hurt(game, met, WEEDS[w.kind].hit, told); }
+      else if (met && met !== w) { hurt(game, met, strength(w), told, true); }
     });
+    change(game, w, marks, told);
+  }
+
+  // what an attack does to the woods, once it has landed
+  function change(game, w, marks, told) {
+    if (game.over) { return; }
+    var end = marks[marks.length - 1];
+    if (w.kind === "pokeweed" && end !== game.you) { cover(game, end, "seed", w.kind, told); }
+    if (w.kind === "hemlock") {
+      marks.forEach(function (c) { flood(game, c, told); });
+      w.rest = 1;
+    }
+    if (w.kind === "nightshade" || (w.kind === "hogweed" && w.beat === 1)) {
+      marks.forEach(function (c) {
+        cover(game, c, "poison", w.kind, told);
+        wither(game, c, told);
+      });
+    }
+    if (w.kind === "hogweed" && w.beat === 2) {
+      // it knocks down the trees at the ends of the cross
+      marks.forEach(function (c) {
+        for (var way = 0; way < 4; way++) {
+          var to = next(c, way);
+          if (game.ground[to] === "tree" && (to % SIZE === marks[0] % SIZE || Math.floor(to / SIZE) === Math.floor(marks[0] / SIZE))) {
+            game.ground[to] = "";
+            told.push({ what: "ground", kind: "felled", cell: to });
+          }
+        }
+      });
+    }
+  }
+
+  // one step nearer. Ivy leaves a vine behind on every other step
+  function creep(game, w, told) {
+    var from = w.cell;
+    drift(game, w, 1);
+    if (w.cell === from) { return; }
+    moved(w, from, told);
+    if (w.kind === "ivy") {
+      w.odd = !w.odd;
+      if (w.odd) { cover(game, from, "vine", w.kind, told); }
+    }
+    snag(game, w, told);
   }
 
   function weedsGo(game, told) {
@@ -556,24 +732,29 @@ var Forage = (function () {
     game.turn++;
     game.weeds.slice().forEach(function (w) {
       if (game.over || game.weeds.indexOf(w) === -1) { return; }
-      if (w.marks.length) { strike(game, w, told); return; }
+      if (w.marks.length) {
+        var missed = w.marks.indexOf(game.you) === -1;
+        strike(game, w, told);
+        // ivy that grabs at nothing comes after you
+        if (w.kind === "ivy" && missed && w.hp > 0 && !game.over && !game.hidden) { creep(game, w, told); }
+        return;
+      }
       if (w.rest) { w.rest--; return; }
       if (game.hidden) { return; }
       w.marks = threat(game, w);
-      if (w.marks.length || w.kind === "pokeweed" || w.kind === "hogweed") { return; }
+      if (w.kind === "hogweed" && !w.marks.length) { cover(game, pick(game, open(game, 2)), "seed", "ivy", told); }
+      if (w.marks.length || rooted(w)) { return; }
       if (w.kind === "nightshade" && game.turn % 2) { return; }
-      var from = w.cell;
-      drift(game, w, 1);
-      moved(w, from, told);
-      if (w.kind !== "nightshade") { w.marks = threat(game, w); }
+      creep(game, w, told);
+      if (w.hp > 0 && w.kind !== "nightshade") { w.marks = threat(game, w); }
     });
     if (game.hidden) { game.hidden--; }
     if (game.spines) { game.spines--; }
+    if (!game.over) { age(game, told); }
     if (game.over) { return; }
     // staying too long lets more of them up
     if (game.turn % EXTRA === 0) {
-      var w = add(game, pick(game, GROWS[game.wood].from), pick(game, open(game, 4)));
-      if (w) { told.push({ what: "sprout", id: w.id }); }
+      sprout(game, pick(game, GROWS[game.wood].from), pick(game, open(game, 4)), told);
     }
   }
 
@@ -591,6 +772,6 @@ var Forage = (function () {
   return {
     SIZE: SIZE, CELLS: CELLS, WOODS: WOODS, RANKS: RANKS, PLANTS: PLANTS, WEEDS: WEEDS, CLASSES: CLASSES, LEVELS: LEVELS,
     next: next, apart: apart, weedAt: weedAt, reach: reach, start: start, go: go, wait: wait, aims: aims, use: use,
-    learn: learn, brew: brew, range: range, score: score
+    learn: learn, brew: brew, range: range, strength: strength, score: score
   };
 })();

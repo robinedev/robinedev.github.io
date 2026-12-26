@@ -22,8 +22,8 @@ description: That page isn't here.
 </div>
 
 <!-- Forage, a small turn-based RPG. It needs JavaScript, so it stays
-     hidden until forage.js has set up the board. Your game and scores
-     are kept in the visitor's own browser and are never sent anywhere. -->
+     hidden until forage.js has set up the board. Your game and best
+     score are kept in the visitor's own browser and are never sent anywhere. -->
 <section class="fg" id="forage" aria-labelledby="fg-title" hidden>
   <h2 class="section-head" id="fg-title">Forage</h2>
   <p class="section-sub">
@@ -53,7 +53,10 @@ description: That page isn't here.
       <li>You take a turn, then the weeds do. Walk into one to hit it, or
         tap it from further off to see where it can go.</li>
       <li>Weeds mark the squares they&rsquo;re about to hit. Step off in
-        time, or leave another weed standing there!</li>
+        time, or leave another weed standing there. It drops a plant if
+        that finishes it!</li>
+      <li>Weeds change the woods. Cut through vines, keep off burs and
+        poisoned ground, and step on seeds before they come up.</li>
       <li>Every plant you pick does something. Save the right one for the
         right moment.</li>
       <li>Follow the sign to leave each wood. You can sneak past weeds,
@@ -67,16 +70,8 @@ description: That page isn't here.
   <p class="fg-care">Many edible plants have poisonous lookalikes. Never
     eat a wild plant unless you&rsquo;re completely sure what it is.</p>
 
-  <div class="fg-scores" id="fg-scores">
-    <h3>Leaderboard</h3>
-    <p class="fg-empty">Nobody has signed yet. Be the first!</p>
-    <table>
-      <thead><tr><th scope="col">#</th><th scope="col">who</th><th scope="col">points</th><th scope="col">forager</th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <p>Your game, scores and initials are saved in this browser and go
-      nowhere else.</p>
-  </div>
+  <p class="fg-care">Your game and best score are saved in this browser and
+    go nowhere else.</p>
 </section>
 
 <script src="{{ '/assets/js/forage-rules.js' | relative_url }}" defer></script>

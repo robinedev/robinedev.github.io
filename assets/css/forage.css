@@ -47,6 +47,12 @@
 .fg-cell.is-odd { background: var(--sunk); }
 .fg-cell svg { display: block; width: 100%; height: 100%; padding: 4%; box-sizing: border-box; pointer-events: none; }
 .fg-cell.is-water { background: color-mix(in srgb, var(--teal) 28%, var(--card)); color: var(--teal); }
+/* what weeds leave behind */
+.fg-cell.is-vine { background: color-mix(in srgb, var(--moss) 24%, var(--card)); color: var(--moss); }
+.fg-cell.is-burs { color: var(--ochre); }
+.fg-cell.is-poison { background: color-mix(in srgb, var(--maroon) 16%, var(--card)); color: var(--maroon); }
+.fg-cell.is-seed { color: var(--moss); }
+.fg-cell b { position: absolute; right: 2px; bottom: 1px; z-index: 1; padding: 0 3px; border-radius: 4px; background: var(--card); color: var(--ink); font: 700 0.75rem / 1.2 var(--mono); }
 .fg-trunk { fill: var(--walnut); }
 .fg-leaves { fill: color-mix(in srgb, var(--moss) 55%, var(--sunk)); }
 .fg-board-sign,
@@ -84,6 +90,8 @@
 .fg-weed .fg-cut,
 .fg-weed .fg-ring { stroke: var(--plant); }
 .fg-weed.is-ready { outline: 2px solid var(--maroon); outline-offset: 1px; }
+/* overgrown ones */
+.fg-weed.is-big { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--mustard); }
 .fg-hp {
   position: absolute;
   right: -3px;
@@ -172,8 +180,7 @@
 .fg-panel .fg-lead { font-family: var(--display); font-size: 1.2rem; line-height: 1.3; color: var(--ink); }
 .fg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .fg-actions:empty { display: none; }
-.fg-actions button,
-.fg-sign button {
+.fg-actions button {
   padding: 7px 12px;
   border: 1px solid var(--ink-faint);
   border-radius: 4px;
@@ -183,37 +190,11 @@
   font-size: 0.9375rem;
   cursor: pointer;
 }
-.fg-actions button:hover,
-.fg-sign button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.fg-actions button:hover { border-color: var(--accent); color: var(--accent); }
 .fg-actions .fg-go { border: 2px solid var(--accent); color: var(--accent); font-weight: 600; }
-.fg-sign button:disabled { border-color: var(--rule); color: var(--ink-faint); font-weight: 400; cursor: default; }
 
-/* signing the leaderboard, and the leaderboard */
-.fg-sign { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
-.fg-sign label { flex-basis: 100%; color: var(--ink-soft); }
-.fg-sign input {
-  width: 5.2em;
-  padding: 4px 4px 4px 10px;
-  border: 1px solid var(--ink-faint);
-  border-radius: 4px;
-  background: var(--card);
-  color: var(--ink);
-  font: 700 1.4rem / 1.3 var(--mono);
-  letter-spacing: 0.2em;
-}
-.fg-sign input::placeholder { color: var(--ink-faint); opacity: 0.6; }
-.fg-scores { margin-top: 26px; }
-.fg-scores h3,
 .fg-guide h3,
 .fg-how h3 { margin: 0 0 8px; font-size: 1.25rem; }
-.fg-scores table + p { margin-top: 12px; }
-.fg-scores p { margin: 0; color: var(--ink-soft); }
-.fg-scores table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.9375rem; }
-.fg-scores th { color: var(--ink-faint); font-size: 0.875rem; font-weight: 400; text-align: left; }
-.fg-scores th,
-.fg-scores td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--rule); }
-.fg-scores td:nth-child(2) { font-weight: 700; letter-spacing: 0.12em; color: var(--ochre); }
-.fg-scores .is-now td { background: color-mix(in srgb, var(--mustard) 25%, var(--card)); }
 
 /* a choice to make, and the plants in your bag */
 .fg-actions .fg-card,
@@ -278,6 +259,7 @@
   .fg-thing.is-lunging { animation: fg-lunge 0.24s ease-out; }
   .fg-trail { animation: fg-trail 0.8s ease-out; }
   .fg-cell.is-marked::after { animation: fg-mark 0.18s ease-out var(--wait, 0ms) backwards; }
+  .fg-cell.is-turning svg { animation: fg-grow 0.3s ease-out var(--wait, 0ms) backwards; }
   .fg-thing.is-new { animation: fg-grow 0.25s ease-out; }
   .fg-thing.is-leaving { animation: fg-leave 0.25s ease-in forwards; }
   .fg-you.is-stuck { animation: fg-shake 0.2s linear; }

@@ -224,16 +224,23 @@
 .is-choosing .fg-board { display: none; }
 .is-choosing .fg-panel { min-height: 0; }
 .is-choosing .fg-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-.is-choosing .has-art { flex-direction: column; align-items: flex-start; padding: 14px; }
 .is-choosing .fg-card svg { width: 84px; height: 84px; }
+@media (min-width: 861px) {
+  /* side by side, the cards share their rows, so everyone's stats line up */
+  .is-choosing .fg-actions .has-art { display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 0; align-items: start; padding: 14px; }
+  .is-choosing .has-art > span { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+  .is-choosing .fg-card svg { justify-self: center; margin-bottom: 8px; }
+}
 
 /* a choice to make, and the plants in your bag */
 .fg-actions .fg-card,
 .fg-bag button { display: block; width: 100%; padding: 8px 12px; color: var(--ink-soft); font: 0.9375rem / 1.35 var(--body); text-align: left; }
 .fg-actions .has-art { display: flex; align-items: center; gap: 10px; }
 .fg-card svg { flex: none; width: 36px; height: 36px; color: var(--plant); }
-.fg-card .fg-sheet { margin-top: 8px; }
-.fg-card .fg-sheet b { display: inline; color: var(--ink); font: inherit; font-weight: 700; }
+.fg-about { display: grid; align-content: start; grid-template-columns: auto 1fr; gap: 3px 10px; align-items: baseline; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 0.875rem; }
+.fg-about .is-label { color: var(--ink-faint); font-family: var(--mono); }
+.fg-about i { color: var(--teal); font-style: normal; letter-spacing: 0.12em; }
+.fg-about .is-health { grid-column: 1 / -1; margin-bottom: 4px; color: var(--maroon); font-size: 1.2rem; line-height: 1.1; letter-spacing: 0.06em; }
 .fg-card em { color: var(--accent); font-style: normal; }
 .fg-rank { color: var(--mustard); font-style: normal; }
 .fg-card b { display: block; color: var(--accent); font: 400 1.1rem / 1.3 var(--display); }
@@ -258,8 +265,7 @@
 .fg-bag .is-on { border: 2px solid var(--mustard); padding: 4px 8px; }
 
 .fg-guide { margin-top: 26px; }
-.fg-guide > p,
-.fg-care { margin: 0 0 10px; color: var(--ink-soft); }
+.fg-guide > p { margin: 0 0 10px; color: var(--ink-soft); }
 .fg-guide ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .fg-guide li { display: flex; gap: 10px; margin: 0; padding: 8px 10px; border: 1px dashed var(--rule); border-radius: 4px; color: var(--ink-faint); line-height: 1.4; }
 .fg-guide li svg { flex: none; width: 32px; height: 32px; color: var(--plant); }
@@ -269,7 +275,6 @@
 .fg-guide .is-found { border-style: solid; }
 .fg-guide .is-found b { color: var(--ink); }
 .fg-guide .is-fresh { border-color: var(--mustard); }
-.fg-care { margin: 12px 0 0; }
 
 @media (max-width: 860px) {
   .fg-table { grid-template-columns: minmax(0, 1fr); gap: 12px; }

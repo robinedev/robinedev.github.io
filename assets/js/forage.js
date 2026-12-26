@@ -17,67 +17,75 @@
      it. # is its power, which goes up when you make it stronger. In the
      order of PLANTS in the rules. */
   var PLANTS = [
-    ["strawberry", "red", "heals #", "The \u201cseeds\u201d on the outside are the real fruits, each with a seed inside."],
-    ["raspberry", "red", "next hit does # more", "It comes away hollow, because its core stays on the plant. A blackberry keeps its core."],
-    ["rose hip", "red", "blocks the next # damage", "The fruit of a wild rose. It\u2019s very high in vitamin C, and you can pick it into winter."],
-    ["prickly pear", "red", "weeds that hit you take #, for 6 turns", "The pads and the fruit are both food, once every spine is off."],
-    ["clover", "green", "heals 1 a turn, for # turns", "Red clover blossoms are good in salads, and dried for tea."],
-    ["nettle", "green", "# damage to everything around you", "It stings until you blanch or dry it. After that, use it like spinach."],
-    ["wild leek", "green", "pushes weeds near you back # squares", "It smells of onion and garlic, and takes 5 to 7 years to flower, so pick only a few leaves."],
-    ["violet", "blue", "hides you for # turns", "The leaves and flowers are both edible. The flowers can be made into jelly."],
-    ["blueberry", "blue", "heals # without using your turn", "Blueberries are native to North America. The pale dust on them is their own wax."],
-    ["chicory", "blue", "gives you # extra turns", "Its root has been roasted and brewed in place of coffee for centuries."],
-    ["wild grape", "blue", "swing up to # squares away", "It climbs by its tendrils. The young leaves are good to eat as well as the fruit."],
-    ["black walnut", "gold", "throw it down a line for #", "The nut is sweet, but its husk stains your hands and clothes."],
-    ["dandelion", "gold", "heals #", "You can eat the flowers, the leaves and the root."]
+    ["strawberry", "red", "heals #", "The \u201cseeds\u201d on the outside are the real fruits, each with its own tiny seed tucked inside."],
+    ["raspberry", "red", "next hit does # more", "It comes away hollow like a little hat, because its core stays behind on the plant. A blackberry keeps its core."],
+    ["rose hip", "red", "blocks the next # damage", "This is what a wild rose turns into once the petals drop. It\u2019s full of vitamin C, and it hangs around into winter."],
+    ["prickly pear", "red", "weeds that hit you take #, for 6 turns", "You can eat the pads and the fruit, as long as every last spine comes off first."],
+    ["clover", "green", "heals 1 a turn, for # turns", "Red clover blossoms are lovely in a salad, and they dry well for tea."],
+    ["nettle", "green", "# damage to everything around you", "It stings right up until you blanch or dry it, and then it\u2019s as friendly as spinach."],
+    ["wild leek", "green", "pushes weeds near you back # squares", "It smells like onion and garlic had a baby, and it takes 5 to 7 years to flower, so take only a few leaves."],
+    ["violet", "blue", "hides you for # turns", "The leaves and the flowers are both edible, and the flowers make a jelly."],
+    ["blueberry", "blue", "heals # without using your turn", "Blueberries are native to North America, and that dusty coat is a wax they make themselves."],
+    ["chicory", "blue", "gives you # extra turns", "People have been roasting the root and brewing it in place of coffee for centuries."],
+    ["wild grape", "blue", "swing up to # squares away", "It climbs by curling its tendrils around everything, and the young leaves are as good to eat as the fruit."],
+    ["black walnut", "gold", "throw it down a line for #", "There\u2019s a sweet nut in there, guarded by a husk that stains your hands and whatever you\u2019re wearing."],
+    ["dandelion", "gold", "heals #", "You can eat the flowers, the leaves, and the root, which is a lot to ask of a lawn weed."]
   ];
 
   // the same for the weeds: a name, a tone, how it fights, and why to leave it be
   var WEEDS = {
-    ivy: ["Poison ivy", "green", "It chases you, and trails vines you have to cut through.", "Its oil gives most people an itchy rash."],
-    pokeweed: ["Pokeweed", "red", "It shoots down a straight line, and leaves a seed at the end of it. Step on the seed!", "The berries look like tiny grapes, and they\u2019re poisonous."],
-    sandbur: ["Sandbur", "gold", "It rolls 3 squares in a line, and sheds burs that hurt to step on.", "Its spiny burs stick to anything that walks by."],
-    hemlock: ["Water hemlock", "blue", "It stays put and floods the ground you\u2019re on. The water drains later.", "It looks like wild carrot, and it\u2019s one of the most poisonous plants in North America."],
-    nightshade: ["Nightshade", "blue", "It\u2019s slow, but it bursts all around, poisons the ground and withers plants.", "The shiny dark berries are poisonous."],
-    hogweed: ["Giant hogweed", "green", "It poisons the ground around you, then knocks down trees in a cross. At half health it stops resting.", "Its sap burns skin that\u2019s in the sun."]
+    ivy: ["Poison ivy", "green", "It follows you around like it\u2019s lonely, and trails vines you\u2019ll have to cut through.", "Its oil gives most people an itchy rash, so it\u2019s best admired from over there."],
+    pokeweed: ["Pokeweed", "red", "It spits berries in a straight line and leaves a seed where the last one lands. Stomp on that seed before it grows up!", "The berries look like tiny grapes, and they\u2019re poisonous."],
+    sandbur: ["Sandbur", "gold", "It tumbles 3 squares in a line and sheds burs along the way, which hurt to step on.", "Those spiny burs will hitch a ride on anything that walks by."],
+    hemlock: ["Water hemlock", "blue", "It never leaves its spot, but it floods whatever you\u2019re standing on. The water drains away after a while.", "It looks a lot like wild carrot, and it\u2019s one of the most poisonous plants in North America."],
+    nightshade: ["Nightshade", "blue", "It takes its sweet time, then bursts in every direction, which poisons the ground and withers any plants nearby.", "The berries are dark, shiny, and poisonous."],
+    hogweed: ["Giant hogweed", "green", "It poisons the ground around you, then swings in a big cross that knocks trees over. Once it\u2019s down to half health, it stops taking breaks.", "Its sap can burn your skin in the sun, so nobody invites it to picnics."]
   };
 
   /* What the first wood teaches. Each one shows once, when it comes up,
      and never again. Later woods only introduce what's new in them. */
   var LESSONS = {
-    walk: ["Pick up a plant", "Move with the arrow keys, or tap a square. You take a turn, then the weeds do."],
-    bag: ["That\u2019s in your bag", "Tap it there when you need it. This one: "],
-    weed: ["Walk into it to hit it", ""],
-    marks: ["Step off the hatched squares!", "They\u2019re hit next turn, whoever is standing there."],
-    lure: ["You\u2019re about to be hit", "Move so another weed ends up on the hatching. It drops a plant if that finishes it!"],
-    vine: ["Ivy leaves vines behind", "They block you, and cutting through takes a turn."],
-    earn: ["Cleared! That\u2019s experience", "Fill the bar to level up. You earn more the fewer turns you take."],
-    level: ["", "Which stats go up is luck, and depends on who you are. Skill lands criticals, speed hits slow weeds twice, and luck dodges."],
-    leave: ["Follow the sign to leave", "You can sneak past weeds, but clearing them makes you stronger."],
-    look: ["Your move", "Tap a weed further off to see where it can go. Tap yourself, or press space, to wait a turn."]
+    walk: ["Go on, grab a plant!", "Use the arrow keys or tap a square to wander over. You take a turn, and then the weeds take theirs."],
+    bag: ["Into the bag it goes", "Tap it whenever you\u2019re in a pinch. Here\u2019s what this one does: "],
+    weed: ["You\u2019ve got company", "Walk right into a weed to give it a whack. "],
+    marks: ["Scoot off the stripes!", "Striped squares get hit next turn, and the weeds don\u2019t check who\u2019s standing there."],
+    lure: ["Here\u2019s a sneaky one", "If you move so another weed ends up on the stripes, it takes the hit instead of you, and drops a plant if that finishes it."],
+    vine: ["Ivy leaves a mess", "Its vines block the path, and snipping through one takes up your turn."],
+    earn: ["One less weed!", "That filled up your experience bar a little, and you\u2019ll earn more when you\u2019re quick about it."],
+    level: ["", "What goes up is part luck and part who you are. Skill lands big critical hits, speed gets you a second swing at slow weeds, and luck helps you dodge."],
+    leave: ["See that sign?", "It\u2019s the way out whenever you\u2019re ready. You can tiptoe past the weeds, but clearing them makes you stronger for later."],
+    look: ["Take a look around", "Tap a far-off weed to see where it\u2019s able to go. If you\u2019d rather wait a turn, tap yourself or press space."]
   };
+
+  // for turns when nothing much happened
+  var QUIET = [
+    "Nobody\u2019s rushing you. You can even stay put for a turn by tapping yourself or pressing space.",
+    "It\u2019s suspiciously peaceful out here.",
+    "A bird is judging your route, but it won\u2019t say why.",
+    "Your bag smells like leaves, which means the trip is going well."
+  ];
 
   // each forager: a name, a coat, a tool, and what sets them apart
   var CLASSES = {
-    herbalist: ["herbalist", "green", "Healing plants give 1 more."],
-    woodcutter: ["woodcutter", "red", "Hits hard, but has less health."],
-    runner: ["trail runner", "blue", "Fast. Clearing a weed doesn\u2019t use a turn."],
-    gardener: ["gardener", "teal", "Carries one more plant."],
-    camper: ["camper", "gold", "Has the most health."],
-    thrower: ["nut thrower", "brown", "Lands critical hits, and throws walnuts harder."]
+    herbalist: ["herbalist", "green", "Steeps a mean cup of tea, so healing plants give 1 more."],
+    woodcutter: ["woodcutter", "red", "Swings the hardest, with the fewest hearts to spare."],
+    runner: ["trail runner", "blue", "So quick that clearing a weed doesn\u2019t use up a turn."],
+    gardener: ["gardener", "teal", "Has deep pockets, with room for one more plant."],
+    camper: ["camper", "gold", "Packed for everything, and has the most hearts."],
+    thrower: ["nut thrower", "brown", "Has great aim, and throws a walnut like they mean it."]
   };
   var TOOLS = { sickle: "sickle", hatchet: "hatchet", stick: "digging stick" };
   var STATS = { max: "health", hit: "strength", skill: "skill", speed: "speed", luck: "luck" };
 
   var PERKS = {
-    room: ["bigger bag", "carry one more plant"],
-    tea: ["strong tea", "healing plants give 1 more"],
-    feet: ["light feet", "clearing a weed doesn\u2019t use your turn"],
-    aim: ["good aim", "walnuts hit for 2 more"],
-    gloves: ["thick gloves", "blocks the first hit in every wood"],
-    boots: ["tall boots", "burs and poisoned ground don\u2019t hurt you"],
-    eye: ["keen eye", "one more plant in every wood"],
-    wind: ["second wind", "critical hits heal 1"]
+    room: ["bigger bag", "there\u2019s always room for one more plant"],
+    tea: ["strong tea", "steeped a little longer, so healing plants give 1 more"],
+    feet: ["light feet", "you\u2019re so quick that clearing a weed doesn\u2019t use your turn"],
+    aim: ["good aim", "your walnuts land for 2 more"],
+    gloves: ["thick gloves", "the first hit in every wood bounces right off"],
+    boots: ["tall boots", "stomp through burs and poisoned ground without a scratch"],
+    eye: ["keen eye", "you\u2019ll spot one more plant in every wood"],
+    wind: ["second wind", "every critical hit perks you up by 1"]
   };
 
   var PLACES = ["the meadow", "the creek", "the birch wood", "the bog", "the old forest", "the last wood"];
@@ -335,6 +343,12 @@
     return p === NETTLE && rank === G.RANKS - 1 ? text.replace("around you", "two squares out") : text;
   }
 
+  // the same, to follow "it" in a sentence
+  function when(text) {
+    return /^\d/.test(text) ? "does " + text : text.replace(/^next hit does/, "makes your next hit do").replace(/^weeds that hit you take (\d+)/, "makes weeds that hit you take $1")
+      .replace(/^swing up to/, "lets you swing up to").replace(/^throw it/, "can be thrown").replace(/for (\d+)$/, "for $1 damage");
+  }
+
   function stars(rank) { return rank ? ' <i class="fg-rank">' + "\u2726".repeat(rank) + "</i>" : ""; }
 
   /* Where things can go: your own steps, and the range of a weed you point
@@ -494,7 +508,7 @@
     drawStats();
     drawBag();
     el.actions.textContent = "";
-    say("Who are you today?", saved.wild ? "The woods are wilder than last time. Pick a forager to set off." : "Pick a forager, and get home through six woods.");
+    say("Who are you today?", saved.wild ? "The woods grew back wilder while you were gone. Pick a forager and off you go!" : "Pick a forager to walk you home. There are six woods in the way, and the weeds have opinions about it.");
     var left = G.CLASSES.map(function (c, i) { return i; });
     for (var n = 0; n < 3; n++) { card(left.splice(Math.floor(Math.random() * left.length), 1)[0]); }
   }
@@ -502,9 +516,11 @@
   function card(kind) {
     var c = G.CLASSES[kind];
     var bag = c.bag.map(function (id) { return PLANTS[G.PLANTS.map(function (p) { return p.id; }).indexOf(id)][0]; });
-    var good = G.TOOLS[c.tool].map(function (id) { return WEEDS[id][0].toLowerCase(); }).join(" and ");
-    offer(CLASSES[c.id][0], CLASSES[c.id][2] + " The " + TOOLS[c.tool] + " is good against " + good + ". Starts with " + (bag[0] === bag[1] ? "two " + bag[0] + "s" : bag.join(" and ")) + "." +
-      '<span class="fg-sheet">' + G.STATS.map(function (stat) { return "<span>" + STATS[stat] + " <b>" + (stat === "max" ? c.hp : c[stat]) + "</b></span>"; }).join("") + "</span>", function () {
+    var good = G.TOOLS[c.tool].map(function (id) { return WEEDS[id][0].toLowerCase(); }).join(", ");
+    function line(label, value) { return '<span class="is-label">' + label + "</span><span>" + value + "</span>"; }
+    offer(CLASSES[c.id][0], CLASSES[c.id][2] + '<span class="fg-about"><i class="is-health" role="img" aria-label="' + c.hp + ' health">' + "\u2665".repeat(c.hp) + "</i>" + G.STATS.slice(1).map(function (stat) {
+      return line(STATS[stat], '<i role="img" aria-label="' + c[stat] + '">' + "\u25cf".repeat(c[stat]) + "</i>");
+    }).join("") + line("carries", bag[0] === bag[1] ? "two " + bag[0] + "s" : bag.join(", ")) + line("tool", TOOLS[c.tool] + ", good against " + good) + "</span>", function () {
       game = G.start(Math.floor(Math.random() * 4294967296), kind, saved.wild);
       el.actions.textContent = "";
       enter();
@@ -530,8 +546,8 @@
     var last = game.wood === G.WOODS - 1;
     var fresh = game.weeds.map(function (w) { return w.kind; })[0];
     if (teach("walk")) { return; }
-    if (last) { say("Home is right there", "But giant hogweed blocks the door. Clear it to get in! " + WEEDS.hogweed[2]); return; }
-    say("Into " + PLACES[game.wood], WEEDS[fresh][0] + " grows here. " + WEEDS[fresh][2]);
+    if (last) { say("You can see the porch light", "There\u2019s a giant hogweed parked in front of it, though, and it isn\u2019t moving on its own. " + WEEDS.hogweed[2]); return; }
+    say("Into " + PLACES[game.wood], "Watch out for " + WEEDS[fresh][0].toLowerCase() + " here. " + WEEDS[fresh][2]);
   }
 
   // ---- your turn --------------------------------------------------
@@ -563,7 +579,7 @@
     if (G.aims(game, game.bag[slot])) {
       aiming = aiming === slot ? -1 : slot;
       draw();
-      if (aiming !== -1) { say("Where to?", "Tap one of the glowing squares, or the plant again to keep it."); }
+      if (aiming !== -1) { say("Where to?", "Pick any glowing square, or tap the plant again if you\u2019d rather hang on to it."); }
       return;
     }
     aiming = -1;
@@ -713,30 +729,30 @@
     var ready = game.weeds.some(function (w) { return w.marks.indexOf(game.you) !== -1; });
     var next = game.weeds.filter(function (w) { return G.apart(w.cell, game.you) === 1; })[0];
     if (ready && (teach("marks") || (game.weeds.length > 1 && teach("lure")))) { return; }
-    if (got && teach("bag", p[0] + " " + does(got.plant, game.ranks[got.plant]) + ".")) { return; }
+    if (got && teach("bag", "it " + when(does(got.plant, game.ranks[got.plant])) + ".")) { return; }
     if (first("cleared") && teach("earn")) { return; }
     if (next && teach("weed", odds(next))) { return; }
     if (first("ground") && teach("vine")) { return; }
-    if (fresh) { say("New: " + p[0], p[3]); return; }
-    if (first("nobag")) { say("Your bag is full", "Use something first, then come back for the " + PLANTS[first("nobag").plant][0] + "."); return; }
-    if (first("free")) { say("Go again!", "Clearing that didn\u2019t use your turn."); return; }
-    if (first("sprout")) { say("Something else came up", "More weeds grow the longer you stay."); return; }
-    if (ready) { say("You\u2019re about to be hit", "The hatched squares are hit next turn."); return; }
-    if (here && here.what === "poison") { say("You\u2019re standing in poison", "Move off it, or it hurts you this turn."); return; }
-    if (first("left")) { say("It left something behind", "Overgrown weeds leave a plant, and so does any weed that another one gets."); return; }
-    if (first("trampled")) { say("Trampled!", "That seed won\u2019t be coming up."); return; }
-    if (got) { say("Picked " + p[0], "What it does: " + does(got.plant, game.ranks[got.plant]) + "."); return; }
-    if (first("cleared")) { say(first("crit") ? "Critical hit!" : "Cleared!", earned(told) + WEEDS[first("cleared").kind][3]); return; }
+    if (fresh) { say("You found " + p[0] + "!", p[3]); return; }
+    if (first("nobag")) { say("Your bag is stuffed", "Use something up first, then come back for the " + PLANTS[first("nobag").plant][0] + "."); return; }
+    if (first("free")) { say("Go again!", "You cleared that so fast, it\u2019s still your turn."); return; }
+    if (first("sprout")) { say("Something\u2019s sprouting", "The longer you hang around, the more weeds come to see what you\u2019re up to."); return; }
+    if (ready) { say("Heads up!", "You\u2019re standing on the stripes, and they get hit next turn."); return; }
+    if (here && here.what === "poison") { say("That puddle is poison", "Hop out this turn, or it\u2019ll cost you some health."); return; }
+    if (first("left")) { say("Ooh, it dropped a plant", "Overgrown weeds always leave one behind, and so does any weed you trick into trouble."); return; }
+    if (first("trampled")) { say("Squish!", "That\u2019s one seed that won\u2019t be growing up to bother you."); return; }
+    if (got) { say("More " + p[0] + " for the bag", "In case you forgot, this one " + when(does(got.plant, game.ranks[got.plant])) + "."); return; }
+    if (first("cleared")) { say(first("crit") ? "What a whack!" : "One less weed", earned(told) + WEEDS[first("cleared").kind][3]); return; }
     if (next) { say(WEEDS[next.kind][0] + ", " + next.hp + " health", odds(next)); return; }
     if (teach("look") || teach("leave")) { return; }
-    say("Your move", "Space or a tap on yourself waits a turn.");
+    say("Your move", QUIET[game.turn % QUIET.length]);
   }
 
   // between woods, one plant gets stronger
   function camp(told) {
     var got = earned(told);
     draw();
-    say("You made camp", got + "One plant works better from now on, and you can take one along if your bag has room.");
+    say("Time to make camp", got + "Pick a plant to brew by the fire. It\u2019ll work better for the rest of the trip, and you can bring one along if your bag has room.");
     if (told && told.some(function (t) { return t.what === "level"; })) { sheet(told); }
     el.actions.textContent = "";
     game.camp.forEach(function (p) {
@@ -758,7 +774,7 @@
       all += t.amount;
       quick += t.quick;
     });
-    return all ? "+" + all + " experience" + (quick ? ", " + quick + " of it for being quick" : "") + ". " : "";
+    return all ? "+" + all + " experience" + (quick ? ", and " + quick + " of that was for being quick" : "") + ". " : "";
   }
 
   // every stat, with the ones that just went up standing out
@@ -780,7 +796,7 @@
   // every third level brings a skill to pick too
   function level(told) {
     note(8, 0.5);
-    say("Level " + (game.level + 1) + "!", "You can learn a skill. Pick one to keep for the rest of the way home.");
+    say("Level " + (game.level + 1) + "!", "All that whacking taught you something! Pick a skill to keep for the rest of the trip.");
     if (told) { sheet(told); }
     el.actions.textContent = "";
     game.offer.forEach(function (id) {
@@ -789,7 +805,7 @@
         el.actions.textContent = "";
         save();
         draw();
-        if (game.camp) { camp(); } else { say("You learned " + PERKS[id][0], "It lasts the rest of the way home."); }
+        if (game.camp) { camp(); } else { say("You\u2019ve got " + PERKS[id][0] + " now", "It\u2019s yours for the rest of the trip home."); }
       });
     });
   }
@@ -804,7 +820,7 @@
     saved.best = Math.max(saved.best, points);
     if (won) { saved.wild = Math.min(WILDEST, saved.wild + 1); }
     el.actions.textContent = "";
-    say(won ? "You made it home!" : WEEDS[game.by][0] + " got you in " + PLACES[game.wood],
+    say(won ? "You made it home! Boots off." : WEEDS[game.by][0] + " got you in " + PLACES[game.wood],
       points + " points." + (best ? " That\u2019s your best yet!" : " Your best is " + saved.best + ".") +
       (won ? " The woods grow back wilder next time." : game.wood > 3 ? " So close to home." : ""));
     button("play again", restart, true).focus({ preventScroll: true });
@@ -879,7 +895,7 @@
         !Array.isArray(game.floor) || !G.STATS.every(function (stat) { return game[stat] > 0; })) { throw new Error("not a game"); }
       drawGround();
       draw();
-      if (game.offer) { level(); } else if (game.camp) { camp(); } else { say("Welcome back", "You\u2019re in " + PLACES[game.wood] + ", right where you stopped."); }
+      if (game.offer) { level(); } else if (game.camp) { camp(); } else { say("There you are!", "You\u2019re still in " + PLACES[game.wood] + ", and the weeds waited for you."); }
       return true;
     } catch (e) { return false; }
   }

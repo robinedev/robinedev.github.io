@@ -1,0 +1,298 @@
+/* Forage, the game on the 404 page. Colors and type come from main.css,
+   and each plant borrows one of the tones. */
+.fg { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--rule); }
+
+.fg-tone-red { --plant: var(--maroon); }
+.fg-tone-green { --plant: var(--moss); }
+.fg-tone-blue { --plant: var(--navy); }
+.fg-tone-gold { --plant: var(--ochre); }
+
+.fg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 12px; }
+.fg-chip {
+  padding: 1px 9px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--teal) 30%, var(--card));
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+.fg-chip + .fg-chip { background: color-mix(in srgb, var(--mustard) 30%, var(--card)); }
+.fg-sound { margin-left: auto; padding: 1px 4px; border: 0; background: none; color: var(--ink-soft); font: 0.875rem / 1.6 var(--mono); cursor: pointer; }
+.fg-sound:hover { color: var(--accent); }
+
+.fg-table {
+  display: grid;
+  grid-template-columns: minmax(0, 370px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+/* ===== the board. Everything on it sits by column and row, so it
+   glides when its square changes ===== */
+.fg-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  container-type: inline-size;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.fg-board:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.fg-cell { position: relative; aspect-ratio: 1; background: var(--card); }
+.fg-cell.is-odd { background: var(--sunk); }
+.fg-cell svg { display: block; width: 100%; height: 100%; padding: 4%; box-sizing: border-box; pointer-events: none; }
+.fg-cell.is-water { background: color-mix(in srgb, var(--teal) 28%, var(--card)); color: var(--teal); }
+.fg-trunk { fill: var(--walnut); }
+.fg-leaves { fill: color-mix(in srgb, var(--moss) 55%, var(--sunk)); }
+.fg-board-sign,
+.fg-roof { fill: var(--accent); }
+.fg-wall { fill: var(--mustard); }
+.fg-door { fill: var(--walnut); }
+.fg-cell .fg-cut { stroke: var(--card); }
+
+/* squares about to be hit, and squares you can aim at */
+.fg-cell::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.fg-cell.is-marked::after {
+  border: 2px solid var(--maroon);
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--maroon) 45%, transparent) 0 3px, color-mix(in srgb, var(--maroon) 14%, transparent) 3px 9px);
+}
+/* where you can step, and where a weed you point at can go and hit */
+.fg-cell::before { content: ""; position: absolute; pointer-events: none; }
+.fg-cell.is-step::before { inset: 39%; border-radius: 50%; background: color-mix(in srgb, var(--teal) 55%, transparent); }
+.fg-cell.is-reach { box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--maroon) 20%, transparent); }
+.fg-cell.is-walk { box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--navy) 38%, transparent); }
+.fg-cell.is-aim::after { border: 3px solid var(--mustard); background: color-mix(in srgb, var(--mustard) 30%, transparent); }
+
+.fg-thing {
+  position: absolute;
+  top: calc(100cqw / 8 * var(--y) + 3px);
+  left: calc(100cqw / 8 * var(--x) + 3px);
+  width: calc(100cqw / 8 - 6px);
+  height: calc(100cqw / 8 - 6px);
+  color: var(--plant);
+  pointer-events: none;
+}
+.fg-thing svg { display: block; width: 100%; height: 100%; }
+.fg-plant svg { padding: 7%; box-sizing: border-box; }
+.fg-weed { z-index: 1; border-radius: 6px; background: var(--plant); color: var(--card); }
+.fg-weed svg { padding: 9%; box-sizing: border-box; }
+.fg-weed .fg-cut,
+.fg-weed .fg-ring { stroke: var(--plant); }
+.fg-weed.is-ready { outline: 2px solid var(--maroon); outline-offset: 1px; }
+.fg-hp {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 1.25em;
+  border: 1px solid var(--plant);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+  font: 700 0.75rem / 1.2 var(--mono);
+  text-align: center;
+}
+
+.fg-you { z-index: 2; --plant: var(--teal); }
+.fg-coat { fill: var(--plant); }
+.fg-straw { fill: var(--mustard); }
+.fg-band { stroke: var(--plant); }
+.fg-reed { fill: var(--walnut); stroke: var(--card); stroke-width: 0.8; }
+.fg-weave { stroke: var(--walnut); }
+.fg-you.is-hidden { opacity: 0.5; }
+.fg-you.is-out { opacity: 0.3; }
+
+.fg-plant .fg-green,
+.fg-bag .fg-green,
+.fg-card .fg-green,
+.fg-guide .fg-green { color: var(--moss); }
+.fg-plant .fg-eye,
+.fg-bag .fg-eye,
+.fg-card .fg-eye,
+.fg-guide .fg-eye { fill: var(--mustard); }
+.fg-plant .fg-cut,
+.fg-bag .fg-cut,
+.fg-card .fg-cut,
+.fg-guide .fg-cut { stroke: var(--card); }
+.fg-plant .fg-ring,
+.fg-bag .fg-ring,
+.fg-card .fg-ring,
+.fg-guide .fg-ring { stroke: var(--card); stroke-width: 1; }
+.fg-plant .fg-pale,
+.fg-bag .fg-pale,
+.fg-card .fg-pale,
+.fg-guide .fg-pale { fill: var(--rule); }
+
+/* the arrow a weed leaves behind when it steps */
+.fg-trail {
+  position: absolute;
+  top: calc(100cqw / 8 * (var(--y) + 0.3));
+  left: calc(100cqw / 8 * (var(--x) + 0.3));
+  width: calc(100cqw / 8 * 0.4);
+  height: calc(100cqw / 8 * 0.4);
+  background: var(--navy);
+  clip-path: polygon(50% 0, 100% 60%, 65% 60%, 65% 100%, 35% 100%, 35% 60%, 0 60%);
+  opacity: 0;
+  pointer-events: none;
+}
+.fg-trail.is-right { rotate: 90deg; }
+.fg-trail.is-down { rotate: 180deg; }
+.fg-trail.is-left { rotate: 270deg; }
+
+.fg-pop {
+  position: absolute;
+  top: calc(100cqw / 8 * var(--y));
+  left: clamp(2.6em, calc(100cqw / 8 * (var(--x) + 0.5)), 100cqw - 2.6em);
+  z-index: 3;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--maroon);
+  font: 700 1rem / 1.2 var(--mono);
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+/* health, and anything you've got going */
+.fg-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin: -2px 0 10px; color: var(--ink-soft); font-family: var(--mono); font-size: 0.9375rem; }
+.fg-stats[hidden] { display: none; }
+.fg-hearts { color: var(--rule); font-size: 1.2rem; line-height: 1.2; letter-spacing: 0.06em; }
+.fg-hearts b { font-weight: 400; color: var(--maroon); }
+.fg-now { color: var(--teal); font-weight: 600; }
+
+/* ===== beside the board ===== */
+.fg-panel { min-height: 9.4em; padding: 14px 16px; border-radius: 4px; background: var(--sunk); font-size: 1rem; line-height: 1.45; }
+.fg-panel p { margin: 0; color: var(--ink-soft); }
+.fg-panel p + p { margin-top: 8px; }
+.fg-panel .fg-lead { font-family: var(--display); font-size: 1.2rem; line-height: 1.3; color: var(--ink); }
+.fg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.fg-actions:empty { display: none; }
+.fg-actions button,
+.fg-sign button {
+  padding: 7px 12px;
+  border: 1px solid var(--ink-faint);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.fg-actions button:hover,
+.fg-sign button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.fg-actions .fg-go { border: 2px solid var(--accent); color: var(--accent); font-weight: 600; }
+.fg-sign button:disabled { border-color: var(--rule); color: var(--ink-faint); font-weight: 400; cursor: default; }
+
+/* signing the leaderboard, and the leaderboard */
+.fg-sign { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.fg-sign label { flex-basis: 100%; color: var(--ink-soft); }
+.fg-sign input {
+  width: 5.2em;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--ink-faint);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+  font: 700 1.4rem / 1.3 var(--mono);
+  letter-spacing: 0.2em;
+}
+.fg-sign input::placeholder { color: var(--ink-faint); opacity: 0.6; }
+.fg-scores { margin-top: 26px; }
+.fg-scores h3,
+.fg-guide h3,
+.fg-how h3 { margin: 0 0 8px; font-size: 1.25rem; }
+.fg-scores table + p { margin-top: 12px; }
+.fg-scores p { margin: 0; color: var(--ink-soft); }
+.fg-scores table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.9375rem; }
+.fg-scores th { color: var(--ink-faint); font-size: 0.875rem; font-weight: 400; text-align: left; }
+.fg-scores th,
+.fg-scores td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--rule); }
+.fg-scores td:nth-child(2) { font-weight: 700; letter-spacing: 0.12em; color: var(--ochre); }
+.fg-scores .is-now td { background: color-mix(in srgb, var(--mustard) 25%, var(--card)); }
+
+/* a choice to make, and the plants in your bag */
+.fg-actions .fg-card,
+.fg-bag button { display: block; width: 100%; padding: 8px 12px; color: var(--ink-soft); font: 0.9375rem / 1.35 var(--body); text-align: left; }
+.fg-actions .has-art { display: flex; align-items: center; gap: 10px; }
+.fg-card svg { flex: none; width: 32px; height: 32px; color: var(--plant); }
+.fg-card em { color: var(--accent); font-style: normal; }
+.fg-rank { color: var(--mustard); font-style: normal; }
+.fg-card b { display: block; color: var(--accent); font: 400 1.1rem / 1.3 var(--display); }
+.fg-bag { margin-top: 12px; }
+.fg-bag:empty { display: none; }
+.fg-bag p { margin: 0 0 6px; color: var(--ink-soft); font: 0.875rem / 1.4 var(--mono); }
+.fg-bag button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--card);
+  cursor: pointer;
+}
+.fg-bag button b { display: block; color: var(--ink); font-weight: 600; }
+.fg-bag button svg { flex: none; width: 28px; height: 28px; color: var(--plant); }
+.fg-bag button:hover:not(:disabled) { border-color: var(--accent); }
+.fg-bag button:disabled { opacity: 0.55; cursor: default; }
+.fg-bag .is-on { border: 2px solid var(--mustard); padding: 4px 8px; }
+
+.fg-guide { margin-top: 26px; }
+.fg-guide > p,
+.fg-care { margin: 0 0 10px; color: var(--ink-soft); }
+.fg-guide ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fg-guide li { display: flex; gap: 10px; margin: 0; padding: 8px 10px; border: 1px dashed var(--rule); border-radius: 4px; color: var(--ink-faint); line-height: 1.4; }
+.fg-guide li svg { flex: none; width: 32px; height: 32px; color: var(--plant); }
+.fg-guide li:not(.is-found) svg { opacity: 0.22; filter: grayscale(1); }
+.fg-guide li:not(.is-found) b { font-weight: 400; }
+.fg-guide li p { margin: 0; color: var(--ink-soft); font-size: 0.9375rem; }
+.fg-guide .is-found { border-style: solid; }
+.fg-guide .is-found b { color: var(--ink); }
+.fg-guide .is-fresh { border-color: var(--mustard); }
+.fg-care { margin: 12px 0 0; }
+
+.fg-feedback { margin: 22px 0 0; color: var(--ink-soft); }
+
+.fg-how { margin-top: 26px; }
+.fg-how ol { margin: 0 0 12px; padding-left: 22px; }
+.fg-how li + li { margin-top: 6px; }
+.fg-how p { margin: 14px 0 0; color: var(--ink-soft); }
+
+@media (max-width: 860px) {
+  .fg-table { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .fg-board { width: 100%; max-width: 420px; margin-inline: auto; }
+  /* what to do next goes above the board, where you can see both */
+  .fg-side { display: contents; }
+  .fg-panel { order: -1; min-height: 6.6em; padding: 10px 14px; }
+  .fg-actions,
+  .fg-bag { order: 1; margin: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fg-thing { transition: top 0.24s ease-in-out, left 0.24s ease-in-out, opacity 0.2s; }
+  .fg-weed.is-walking svg { animation: fg-hop 0.24s ease-out; animation-delay: inherit; }
+  .fg-thing.is-lunging { animation: fg-lunge 0.24s ease-out; }
+  .fg-trail { animation: fg-trail 0.8s ease-out; }
+  .fg-cell.is-marked::after { animation: fg-mark 0.18s ease-out var(--wait, 0ms) backwards; }
+  .fg-thing.is-new { animation: fg-grow 0.25s ease-out; }
+  .fg-thing.is-leaving { animation: fg-leave 0.25s ease-in forwards; }
+  .fg-you.is-stuck { animation: fg-shake 0.2s linear; }
+  .fg-cell.is-struck:not(.is-marked)::after { animation: fg-strike 0.35s ease-out; }
+  .fg-board.is-hurt { animation: fg-shake 0.2s linear; }
+  .fg-pop { animation: fg-pop 0.75s ease-out both; }
+}
+@keyframes fg-grow { from { opacity: 0; scale: 0.3; } }
+@keyframes fg-leave { 40% { scale: 1.2; } to { opacity: 0; scale: 0.2; } }
+@keyframes fg-shake { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+@keyframes fg-hop { 50% { translate: 0 -22%; } }
+@keyframes fg-lunge { 45% { translate: calc(var(--dx) * 45%) calc(var(--dy) * 45%); } }
+@keyframes fg-trail { from { opacity: 0.75; } to { opacity: 0; } }
+@keyframes fg-mark { from { opacity: 0; } }
+@keyframes fg-strike { from { background: var(--maroon); } to { background: transparent; } }
+@keyframes fg-pop { from { opacity: 0; margin-top: 10px; } 30% { opacity: 1; margin-top: -6px; } 70% { opacity: 1; } to { opacity: 0; margin-top: -26px; } }

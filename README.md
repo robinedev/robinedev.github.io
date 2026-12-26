@@ -31,6 +31,8 @@ include it to remove it entirely.
 ├── assets/
 │   ├── css/main.css     the whole theme, color tokens at the top
 │   ├── js/main.js       day/night steep toggle, comment loader
+│   ├── js/forage.js the small RPG on the 404 page, with its
+│   │                    rules in forage-rules.js
 │   ├── images/avatar.png
 │   └── favicon.svg
 ├── doc/                 content pages

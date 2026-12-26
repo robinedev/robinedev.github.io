@@ -1,0 +1,804 @@
+/* =============================================================
+   Forage, the page. Draws the woods, takes your keys and taps, and
+   keeps your game, scores and field guide in localStorage. The rules
+   live in forage-rules.js. Nothing here touches the network.
+   ============================================================= */
+(function () {
+  "use strict";
+
+  var root = document.getElementById("forage");
+  if (!root || typeof Forage === "undefined") { return; }
+
+  var G = Forage;
+  var KEY = "forage-woods";
+  var ROWS = 10;       // how many scores the leaderboard keeps
+  var WILDEST = 5;     // how much harder the woods can get
+
+  /* What each plant is called, what it does here, and something true about
+     it. # is its power, which goes up when you make it stronger. In the
+     order of PLANTS in the rules. */
+  var PLANTS = [
+    ["strawberry", "red", "heals #", "The \u201cseeds\u201d on the outside are the real fruits, each with a seed inside."],
+    ["raspberry", "red", "next hit does # more", "It comes away hollow, because its core stays on the plant. A blackberry keeps its core."],
+    ["rose hip", "red", "blocks the next # damage", "The fruit of a wild rose. It\u2019s very high in vitamin C, and you can pick it into winter."],
+    ["prickly pear", "red", "weeds that hit you take #, for 6 turns", "The pads and the fruit are both food, once every spine is off."],
+    ["clover", "green", "heals 1 a turn, for # turns", "Red clover blossoms are good in salads, and dried for tea."],
+    ["nettle", "green", "# damage to everything around you", "It stings until you blanch or dry it. After that, use it like spinach."],
+    ["wild leek", "green", "pushes weeds near you back # squares", "It smells of onion and garlic, and takes 5 to 7 years to flower, so pick only a few leaves."],
+    ["violet", "blue", "hides you for # turns", "The leaves and flowers are both edible. The flowers can be made into jelly."],
+    ["blueberry", "blue", "heals # without using your turn", "Blueberries are native to North America. The pale dust on them is their own wax."],
+    ["chicory", "blue", "gives you # extra turns", "Its root has been roasted and brewed in place of coffee for centuries."],
+    ["wild grape", "blue", "swing up to # squares away", "It climbs by its tendrils. The young leaves are good to eat as well as the fruit."],
+    ["black walnut", "gold", "throw it down a line for #", "The nut is sweet, but its husk stains your hands and clothes."],
+    ["dandelion", "gold", "heals #", "You can eat the flowers, the leaves and the root."]
+  ];
+
+  // the same for the weeds: a name, a tone, how it fights, and why to leave it be
+  var WEEDS = {
+    ivy: ["Poison ivy", "green", "It walks up and grabs the square you\u2019re on.", "Its oil gives most people an itchy rash."],
+    pokeweed: ["Pokeweed", "red", "It stays put and shoots down a straight line. Trees stop it.", "The berries look like tiny grapes, and they\u2019re poisonous."],
+    sandbur: ["Sandbur", "gold", "It rolls 3 squares in a line until it hits someone.", "Its spiny burs stick to anything that walks by."],
+    nightshade: ["Nightshade", "blue", "It\u2019s slow, but it bursts over every square around it.", "The shiny dark berries are poisonous."],
+    hogweed: ["Giant hogweed", "green", "It hits all around you, then in a cross, then rests.", "Its sap burns skin that\u2019s in the sun."]
+  };
+
+  var CLASSES = {
+    herbalist: ["herbalist", "Healing plants give you 1 more."],
+    woodcutter: ["woodcutter", "Hits for 2, but has less health."],
+    runner: ["trail runner", "Clearing a weed doesn\u2019t use your turn."],
+    gardener: ["gardener", "Carries one more plant."],
+    camper: ["camper", "Has the most health."],
+    thrower: ["nut thrower", "Throws walnuts twice as hard."]
+  };
+
+  var PERKS = {
+    health: ["sturdier", "2 more health"],
+    hit: ["sharper knife", "hit for 1 more"],
+    room: ["bigger bag", "carry one more plant"],
+    tea: ["strong tea", "healing plants give 1 more"],
+    feet: ["light feet", "clearing a weed doesn\u2019t use your turn"],
+    aim: ["good aim", "walnuts hit for 2 more"],
+    gloves: ["thick gloves", "blocks the first hit in every wood"],
+    eye: ["keen eye", "one more plant in every wood"]
+  };
+
+  var PLACES = ["the meadow", "the creek", "the birch wood", "the bog", "the old forest", "the last wood"];
+
+  var el = {};
+  ["wood", "score", "sound", "stats", "board", "panel", "actions", "bag", "scores", "guide"].forEach(function (id) {
+    el[id] = document.getElementById("fg-" + id);
+  });
+
+  var saved = load();
+  var game = null;     // null while you choose who to be
+  var cells;           // the squares, for the ground and the marks on it
+  var nodes = {};      // the element for each plant and weed, by id
+  var you;
+  var NETTLE = 5;
+  var aiming = -1;     // the bag slot you're about to use, or -1
+  var peek = 0;        // the weed whose range is showing, by id
+  var turns = 0;       // counts your moves, so an old one can't finish late
+  var row = null;      // this game's line on the leaderboard
+
+  // ---- what we remember -------------------------------------------
+
+  function load() {
+    var data = {};
+    try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    function count(name, most) { return Math.min(most, Math.max(0, Math.floor(Number(data[name]) || 0))); }
+    return {
+      game: data.game && typeof data.game === "object" ? data.game : null,
+      best: count("best", 1e6),
+      wild: count("wild", WILDEST),
+      initials: clean(data.initials),
+      found: (Array.isArray(data.found) ? data.found : []).filter(function (p, i, all) { return PLANTS[p] && all.indexOf(p) === i; }),
+      scores: (Array.isArray(data.scores) ? data.scores : []).map(function (line) {
+        line = line || {};
+        return { who: clean(line.who), score: Number(line.score) || 0, kind: G.CLASSES[line.kind] ? line.kind : 0 };
+      }).filter(function (line) { return line.who.length === 3 && line.score > 0; }).slice(0, ROWS),
+      seen: Boolean(data.seen),
+      sound: Boolean(data.sound)
+    };
+  }
+
+  // initials are three letters, A to Z, and nothing else gets through
+  function clean(text) { return String(text || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3); }
+
+  function save() {
+    saved.game = game && !game.over ? game : null;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+  }
+
+  // ---- drawing ----------------------------------------------------
+
+  var STROKE = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+
+  function svg(body) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + body + "</svg>"; }
+
+  /* The plants, each in a 24 by 24 box. All of them are edible and foraged
+     in North America. Stems and leaves have a class of their own, so they
+     stay green. */
+  var STEM = '<path class="fg-green" d="M12 23.5V';
+  function around(count, shape) {
+    var out = "";
+    for (var i = 0; i < count; i++) { out += '<g transform="rotate(' + 360 / count * i + ' 12 9.5)">' + shape + "</g>"; }
+    return out;
+  }
+  var LEAF = "l3-.8 1-1.6 2.6 0 .6-1.7 2.4-.3-3.2-2.6-2.4.7-1.4-1.1-2 1.4-1.4-.2z";
+  var CUT = 'fill="none" stroke-width="1.2" stroke-linecap="round"';
+  var BERRY = '<circle class="fg-ring" fill="currentColor" r="2.7" ';
+  function berries(spots) {
+    return spots.map(function (at) { return BERRY + 'cx="' + at[0] + '" cy="' + at[1] + '"/>'; }).join("");
+  }
+  // in the order of PLANTS in the rules
+  var ART = [
+    // strawberry
+    '<path fill="currentColor" d="M12 23.5C6.5 20.5 3.5 15.5 4.2 11c.5-3 4.3-4.5 7.8-3 3.5-1.5 7.3 0 7.8 3 .7 4.5-2.3 9.5-7.8 12.5z"/>' +
+      '<path class="fg-cut" d="M8.5 12.5v1M12 11.5v1M15.5 12.5v1M10.2 16v1M13.8 16v1M12 19.5v.8" ' + CUT + '/>' +
+      '<path class="fg-green" fill="currentColor" d="M12 9.5L9.5 7l-4.3.8 2.3-3.6L11 4.5V1h2v3.5l3.5-.3 2.3 3.6-4.3-.8z"/>',
+    // raspberry
+    berries([[7.5, 10], [12, 9.5], [16.5, 10], [5.8, 13.8], [10, 13.6], [14, 13.6], [18.2, 13.8], [8, 17.4], [12, 17.4], [16, 17.4], [10.2, 21], [13.8, 21]]) +
+      '<path class="fg-green" fill="currentColor" d="M12 9.5L9.5 7l-4.3.8 2.3-3.6L11 4.5V1h2v3.5l3.5-.3 2.3 3.6-4.3-.8z"/>',
+    // rose hip
+    '<path class="fg-green" d="M12 11C12 6 13.5 3 17 .8" ' + STROKE + ' stroke-width="1.6"/>' +
+      '<path class="fg-green" fill="currentColor" d="M13 6C9 7 5 5 4 .8 8.5 0 12 2 13 6z"/>' +
+      '<path fill="currentColor" d="M12 8c4 0 6.5 2.6 6.5 6 0 3-2 5.3-4.5 6l1.5 3.3-2.3-1L12 24l-1.2-1.7-2.3 1L10 20c-2.5-.7-4.5-3-4.5-6 0-3.4 2.5-6 6.5-6z"/>' +
+      '<path class="fg-cut" d="M8.5 14c0-1.7 1-3 2.5-3.3" ' + CUT + '/>',
+    // prickly pear
+    '<path fill="currentColor" d="M12 7.5c4.5 0 7.5 3.5 7.5 8S16.5 23.5 12 23.5 4.5 20 4.5 15.5s3-8 7.5-8zM10.3 6.800C9.3 3.5 10 .8 12 .8s2.7 2.7 1.7 6zM6.800 8.800C4 7.5 3 5 4.5 3.7s3.800 0 4.600 3.3zM17.2 8.800c2.800-1.3 3.800-3.800 2.3-5.100s-3.800 0-4.600 3.3z"/>' +
+    '<path class="fg-cut" d="M9 12l1 1M15 12l-1 1M12 15.5v1.3M7.800 17l1 .8M16.2 17l-1 .8M10.3 20.3l.7-.8M13.7 20.3l-.7-.8" ' + CUT + '/>',
+    // clover, three leaves with a pale chevron on each
+    '<path d="M12 12c.5 4 .2 7.5-2.5 11" ' + STROKE + ' stroke-width="1.8"/>' +
+      [0, 118, -118].map(function (turn) {
+        return '<g transform="rotate(' + turn + ' 12 12)"><path fill="currentColor" d="M12 12C5.5 9 5 3.5 7.6 1.6c1.800-1.200 3.900-.3 4.400 1.700.5-2 2.6-2.900 4.400-1.700C19 3.5 18.5 9 12 12z"/>' +
+          '<path class="fg-cut" d="M8.6 6.800L12 4.900l3.400 1.900" ' + CUT + '/></g>';
+      }).join(""),
+    // nettle
+    STEM + '6" ' + STROKE + ' stroke-width="1.6"/>' +
+      '<path fill="currentColor" d="M12 0l1.4 2.2 1.5.6-.3 1.6 1 1.3-1.3 1L12 9 9.7 6.7l-1.3-1 1-1.3-.3-1.6 1.5-.6z"/>' +
+      ['translate(12 14.5)', 'translate(12 14.5) scale(-1 1)', 'translate(12 22) scale(.86)', 'translate(12 22) scale(-.86 .86)'].map(function (move) {
+        return '<path fill="currentColor" transform="' + move + '" d="M0 0' + LEAF + '"/>';
+      }).join(""),
+    // wild leek
+    '<path fill="currentColor" d="M11.3 19C5 15 2.5 8 5.5 1c5 4 7.3 11 5.8 18zM12.7 19c6.3-4 8.8-11 5.8-18-5 4-7.3 11-5.8 18z"/>' +
+      '<path class="fg-cut" d="M6.5 4.5c1.5 4 3 8 4.2 11M17.5 4.5c-1.5 4-3 8-4.2 11" ' + CUT + '/>' +
+      '<path class="fg-pale" d="M12 16.5c2.3 1.5 3 3 2.6 4.5-.4 1.3-1.3 2-2.6 2s-2.2-.7-2.6-2c-.4-1.5.3-3 2.6-4.5z"/>',
+    // violet
+    STEM + '12" ' + STROKE + ' stroke-width="1.6"/>' +
+      '<path class="fg-green" fill="currentColor" d="M12 23c-1-4-6-5-8-2.5C6 23.5 9 24 12 23z"/>' +
+      around(5, '<path fill="currentColor" d="M12 9.5C8.2 6.5 8.4 1 12 .6c3.6.4 3.8 5.9 0 8.9z"/>') +
+      '<circle class="fg-eye" cx="12" cy="9.5" r="2"/>',
+    // blueberry
+    '<path class="fg-green" fill="currentColor" d="M12 8C7 8.5 3.5 6 3 1.2 8 .8 11.5 3.2 12 8zM12.5 7.5c.5-3.7 3.2-5.7 7.5-5.5-.3 4-3 6-7.5 5.5z"/>' +
+      '<circle cx="7" cy="12.5" r="5" fill="currentColor"/><circle cx="17" cy="12.5" r="5" fill="currentColor"/>' +
+      '<circle class="fg-ring" cx="12" cy="18" r="5.5" fill="currentColor"/>' +
+      '<path class="fg-cut" d="M12 15.5l.7 1.7 1.8.2-1.3 1.2.4 1.8-1.6-.9-1.6.9.4-1.8-1.3-1.2 1.8-.2z" ' + CUT + '/>',
+    // chicory
+    STEM + '12" ' + STROKE + ' stroke-width="1.6"/>' +
+      '<path class="fg-green" fill="currentColor" d="M12 22.5c1-4 5-5.5 8-3.5-2 3.5-5 4.5-8 3.5z"/>' +
+      around(9, '<path fill="currentColor" d="M12 9.5L9.9 1.5l1-.9 1.1.9 1.1-.9 1 .9z"/>') +
+      '<circle class="fg-eye" cx="12" cy="9.5" r="1.8"/>',
+    // grape
+    '<path d="M12 7V1" ' + STROKE + ' stroke-width="1.8"/><path fill="currentColor" d="M12.5 5c.5-3.5 4-5 8.5-3.5-1 3.5-4.5 5-8.5 3.5z"/>' +
+    berries([[5, 9], [9.7, 9], [14.3, 9], [19, 9], [7.3, 13.2], [12, 13.2], [16.7, 13.2], [9.7, 17.4], [14.3, 17.4], [12, 21.3]]),
+    // walnut
+    '<path fill="currentColor" d="M12 5c6 0 9.5 3.800 9.5 9S17.5 23 12 23s-9.5-3.800-9.5-9S6 5 12 5zM12.5 4C13 1.5 15.5.3 19 1c-1 3-3.5 4-6.5 3z"/>' +
+    '<path class="fg-cut" d="M12 5.5c-1.3 3 1.3 5.5 0 8.5s1.3 5.5 0 8.5M8.5 8c-3 1.5-1 4-3 6M8.5 20c-1.5-1 .5-2.5-1-4M15.5 8c3 1.5 1 4 3 6M15.5 20c1.5-1-.5-2.5 1-4" ' + CUT + '/>',
+    // dandelion
+    STEM + '12" ' + STROKE + ' stroke-width="1.5"/>' +
+    '<path class="fg-green" fill="currentColor" d="M12 23.5l-3-3.2-2 .4-.6-2-2.6-.3 1.2 3.6 3 1.5zM12 23.5l3-3.2 2 .4.6-2 2.6-.3-1.2 3.6-3 1.5z"/>' +
+    around(12, '<path fill="currentColor" d="M12 9.5L10.6 1.5l1.4-1.3 1.4 1.3z"/>') +
+    '<circle class="fg-cut" cx="12" cy="9.5" r="3.4" fill="none" stroke-width="1" stroke-dasharray="1.4 1.3"/>'
+  ];
+
+  // and what to leave alone
+  var POISON = {
+    pokeweed: '<path d="M5 2c6-.5 9 3 9 9v11" ' + STROKE + ' stroke-width="1.8"/>' +
+      '<path fill="currentColor" d="M14 14c1-4 4-5.500 8-5 0 4-3.500 6.500-8 5z"/>' +
+      [[13.5, 5.5], [9.5, 6.5], [13, 10], [8.5, 11], [12, 14.5], [8.5, 15.5], [10.5, 19.2]].map(function (at) {
+        return '<circle class="fg-ring" fill="currentColor" r="2.6" cx="' + at[0] + '" cy="' + at[1] + '"/>';
+      }).join(""),
+    ivy: '<path d="M12 13v10" ' + STROKE + ' stroke-width="1.8"/>' +
+      '<path fill="currentColor" d="M12 13.500C8 10 8 5 12 .5c4 4.500 4 9.500 0 13zM11 14.500c-1 4.500-5 6-10 4.500.5-2 1.200-2.700 2.200-3.300-.5-1-.4-1.700.1-2.700 3.500-1.500 6-1 7.700 1.500zM13 14.500c1 4.500 5 6 10 4.500-.5-2-1.200-2.700-2.200-3.300.5-1 .4-1.700-.1-2.700-3.500-1.500-6-1-7.700 1.500z"/>' +
+      '<path class="fg-cut" d="M12 4v7M4.500 17l4.500-1.300M19.500 17L15 15.700" ' + CUT + '/>',
+    nightshade: '<path fill="currentColor" d="M12 1l2.200 4.300 4.800-.8-2.200 4.300 3.200 3.400-4.700.6L12 17l-3.300-4.200-4.700-.6 3.200-3.400L5 4.500l4.800.8z"/>' +
+      '<circle class="fg-ring" cx="12" cy="13.500" r="7.500" fill="currentColor"/>' +
+      '<path class="fg-cut" d="M8 13c.3-2 1.500-3.200 3.300-3.500" ' + CUT + '/>',
+    sandbur: '<path d="M12 1v22M1 12h22M4.200 4.200l15.600 15.600M19.800 4.200L4.200 19.800M7.600 1.800l8.800 20.400M16.400 1.800L7.600 22.200M1.800 7.600l20.400 8.800M1.800 16.400l20.400-8.800" ' + STROKE + ' stroke-width="1.300"/>' +
+      '<circle cx="12" cy="12" r="6.500" fill="currentColor"/><path class="fg-cut" d="M9.500 10.500l1 1M14 9.500l-.8 1.200M10.500 14.500l1-1M14.500 14l-1.200-.6" ' + CUT + '/>',
+    hogweed: '<path d="M12 23.500V11M12 14L4 7.500M12 14l8-6.500M12 11L8 4.500M12 11l4-6.500" ' + STROKE + ' stroke-width="1.500"/>' +
+      [[3.5, 6], [8, 3.5], [12, 6.5], [16, 3.5], [20.5, 6]].map(function (at) {
+        return [[0, -1.6], [-2, 0], [2, 0], [0, 1.2]].map(function (by) {
+          return '<circle fill="currentColor" r="1.300" cx="' + (at[0] + by[0]) + '" cy="' + (at[1] + by[1]) + '"/>';
+        }).join("");
+      }).join("") +
+      '<path fill="currentColor" d="M12 20c-4 1-7-.5-9-4 2 .2 3 0 4-1 1.500.2 4 2 5 5zM12 20c4 1 7-.5 9-4-2 .2-3 0-4-1-1.500.2-4 2-5 5z"/>'
+  };
+
+  var TREE = '<path class="fg-trunk" d="M10.700 16h2.600v7.500h-2.600z"/><path class="fg-leaves" d="M12 .5l6 7.500h-2.500l4.500 5.500h-3l4 5H3l4-5H4L8.500 8H6z"/>';
+  var WAVES = '<path d="M3 8.500c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15.500c2-2 4-2 6 0s4 2 6 0 4-2 6 0" ' + STROKE + ' stroke-width="1.500"/>';
+  var SIGN = '<path class="fg-trunk" d="M10.800 12h2.400v11.500h-2.400z"/><path class="fg-board-sign" d="M3 3h13.500l5 4.500-5 4.500H3z"/><path class="fg-cut" d="M7 7.500h8M12.500 5l2.700 2.500-2.700 2.500" ' + CUT + '/>';
+  var CABIN = '<path class="fg-wall" d="M4 11h16v12H4z"/><path class="fg-roof" d="M12 1l11.500 10.500H.500z"/><path class="fg-door" d="M9.700 15h4.600v8H9.700z"/>';
+
+  // you: a forager under a wide straw hat, with a basket
+  var YOU = '<path class="fg-coat" d="M7.500 11h9c2.500 2.500 3.500 6.500 3.500 11.500H4C4 17.500 5 13.500 7.500 11z"/>' +
+    '<path class="fg-straw" d="M12 1.500c3 0 4.500 2 5 5.500 2.800.6 5 1.600 5 2.700 0 1.600-4.500 2.500-10 2.500S2 11.300 2 9.700C2 8.600 4.200 7.600 7 7c.5-3.500 2-5.500 5-5.500z"/>' +
+    '<path class="fg-band" d="M6.900 7.300c3.200 1 7 1 10.200 0" fill="none" stroke-width="1.800"/>' +
+    '<path class="fg-weave" d="M13.500 17c0-2.500 1.300-3.500 3-3.500s3 1 3 3.500" fill="none" stroke-width="1.200"/>' +
+    '<path class="fg-reed" d="M12 16.700h9l-1.200 6h-6.600z"/>';
+
+  function put(node, cell) {
+    node.cell = cell;
+    node.style.setProperty("--x", cell % G.SIZE);
+    node.style.setProperty("--y", Math.floor(cell / G.SIZE));
+  }
+
+  function make(id, name, art, cell) {
+    var node = document.createElement("div");
+    node.className = name + " is-new";
+    node.innerHTML = art;
+    put(node, cell);
+    el.board.appendChild(node);
+    setTimeout(function () { node.classList.remove("is-new"); }, 300);
+    if (id !== null) { nodes[id] = node; }
+    return node;
+  }
+
+  // the ground, once for every wood
+  function drawGround() {
+    el.board.textContent = "";
+    nodes = {};
+    cells = [];
+    for (var c = 0; c < G.CELLS; c++) {
+      var what = game ? game.ground[c] : "";
+      var node = document.createElement("div");
+      node.className = "fg-cell" + ((c + Math.floor(c / G.SIZE)) % 2 ? " is-odd" : "") + (what === "water" ? " is-water" : "");
+      node.innerHTML = what === "tree" ? svg(TREE) : what === "water" ? svg(WAVES) : game && c === game.exit ? svg(game.wood === G.WOODS - 1 ? CABIN : SIGN) : "";
+      el.board.appendChild(node);
+      cells.push(node);
+    }
+    if (game) { you = make(null, "fg-thing fg-you", svg(YOU), game.you); }
+  }
+
+  // what a plant does at a rank, in words. With "from", it shows the change
+  function does(p, rank, from) {
+    var power = G.PLANTS[p].power;
+    var text = PLANTS[p][2].replace("#", (from === undefined ? "" : power[from] + " <em>\u2192</em> ") + power[rank]);
+    return p === NETTLE && rank === G.RANKS - 1 ? text.replace("around you", "two squares out") : text;
+  }
+
+  function stars(rank) { return rank ? ' <i class="fg-rank">' + "\u2726".repeat(rank) + "</i>" : ""; }
+
+  /* Where things can go: your own steps, and the range of a weed you point
+     at, with the squares it can step to and the ones it can hit. */
+  function drawRange() {
+    var weed = game.weeds.filter(function (w) { return w.id === peek; })[0];
+    var range = weed ? G.range(game, weed) : { steps: [], hits: [] };
+    var mine = game.over || game.offer || game.camp || aiming !== -1 ? [] : [0, 1, 2, 3].map(function (way) { return G.next(game.you, way); });
+    cells.forEach(function (node, c) {
+      node.classList.toggle("is-step", mine.indexOf(c) !== -1 && !game.ground[c] && !G.weedAt(game, c));
+      node.classList.toggle("is-walk", range.steps.indexOf(c) !== -1);
+      node.classList.toggle("is-reach", range.hits.indexOf(c) !== -1);
+    });
+  }
+
+  function draw() {
+    var here = {};
+    var marks = {};
+    var aims = aiming === -1 ? [] : G.aims(game, game.bag[aiming]) || [];
+    game.plants.forEach(function (p) {
+      here[p.id] = true;
+      if (!nodes[p.id]) { make(p.id, "fg-thing fg-plant fg-tone-" + PLANTS[p.plant][1], svg(ART[p.plant]), p.cell); }
+    });
+    game.weeds.forEach(function (w) {
+      here[w.id] = true;
+      var node = nodes[w.id] || make(w.id, "fg-thing fg-weed fg-tone-" + WEEDS[w.kind][1], svg(POISON[w.kind]) + '<b class="fg-hp"></b>', w.cell);
+      put(node, w.cell);
+      node.lastChild.textContent = w.hp;
+      node.classList.toggle("is-ready", w.marks.length > 0);
+      w.marks.forEach(function (c) { marks[c] = true; });
+    });
+    Object.keys(nodes).forEach(function (id) {
+      if (here[id]) { return; }
+      var gone = nodes[id];
+      delete nodes[id];
+      gone.classList.add("is-leaving");
+      setTimeout(function () { gone.remove(); }, 260);
+    });
+    cells.forEach(function (node, c) {
+      node.classList.toggle("is-marked", Boolean(marks[c]) && !game.ground[c]);
+      node.classList.toggle("is-aim", aims.indexOf(c) !== -1);
+    });
+    put(you, game.you);
+    you.classList.toggle("is-hidden", game.hidden > 0);
+    you.classList.toggle("is-out", game.over === "lost");
+    drawRange();
+    drawStats();
+    drawBag();
+  }
+
+  function drawStats() {
+    el.wood.textContent = game ? "wood " + (game.wood + 1) + " of " + G.WOODS + (game.wild ? ", wild " + game.wild : "") : "six woods to home";
+    el.score.textContent = game ? G.score(game) + " points" : "best " + saved.best;
+    el.stats.hidden = !game;
+    if (!game) { return; }
+    var need = G.LEVELS[game.level];
+    var now = [
+      game.shield && "blocks " + game.shield, game.strong && "+" + game.strong + " next hit", game.spines && "spines " + game.spines,
+      game.mend && "healing " + game.mend, game.hidden && "hidden " + game.hidden, game.haste > 1 && "extra turns " + (game.haste - 1)
+    ].filter(Boolean);
+    el.stats.innerHTML = '<span class="fg-hearts" role="img" aria-label="' + Number(game.hp) + " of " + Number(game.max) + ' health"><b>' +
+      "\u2665".repeat(game.hp) + "</b>" + "\u2665".repeat(Math.max(0, game.max - game.hp)) + "</span><span>hits for " + Number(game.hit) + "</span><span>level " +
+      (Number(game.level) + 1) + (need ? ", " + Math.max(0, need - game.xp) + " to go" : "") + "</span>" +
+      now.map(function (text) { return "<span class=\"fg-now\">" + text + "</span>"; }).join("");
+  }
+
+  // each plant in your bag is a button that says what it does
+  function drawBag() {
+    el.bag.textContent = "";
+    if (!game || game.over) { return; }
+    var title = document.createElement("p");
+    title.textContent = "Your bag, " + game.bag.length + " of " + game.room;
+    el.bag.appendChild(title);
+    game.bag.forEach(function (p, slot) {
+      var b = document.createElement("button");
+      var aims = G.aims(game, p);
+      b.type = "button";
+      b.className = "fg-tone-" + PLANTS[p][1] + (slot === aiming ? " is-on" : "");
+      b.disabled = Boolean(game.offer || game.camp) || Boolean(aims && !aims.length);
+      b.innerHTML = svg(ART[p]) + "<span><b>" + PLANTS[p][0] + stars(game.ranks[p]) + "</b> " + does(p, game.ranks[p]) + "</span>";
+      b.addEventListener("click", function () { use(slot); });
+      el.bag.appendChild(b);
+    });
+  }
+
+  function pop(text, cell) {
+    var node = document.createElement("span");
+    node.className = "fg-pop";
+    node.textContent = text;
+    put(node, cell);
+    el.board.appendChild(node);
+    setTimeout(function () { node.remove(); }, 800);
+  }
+
+  function say(title, text) {
+    el.panel.innerHTML = '<p class="fg-lead"></p><p></p>';
+    el.panel.firstChild.textContent = title;
+    el.panel.lastChild.textContent = text;
+  }
+
+  function button(label, act, main) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    if (main) { b.className = "fg-go"; }
+    b.addEventListener("click", act);
+    el.actions.appendChild(b);
+    return b;
+  }
+
+  // ---- sound, off until you ask for it ----------------------------
+
+  var audio;
+  function note(step, length) {
+    if (!saved.sound) { return; }
+    try {
+      audio = audio || new AudioContext();
+      var from = audio.currentTime;
+      var tone = audio.createOscillator();
+      var loud = audio.createGain();
+      // a pentatonic scale, so any run of notes sounds all right
+      tone.frequency.value = 330 * Math.pow(2, (Math.floor(step / 5) * 12 + [0, 2, 4, 7, 9][step % 5]) / 12);
+      tone.type = "triangle";
+      loud.gain.setValueAtTime(0.12, from);
+      loud.gain.exponentialRampToValueAtTime(0.001, from + length);
+      tone.connect(loud).connect(audio.destination);
+      tone.start(from);
+      tone.stop(from + length);
+    } catch (e) {}
+  }
+
+  function drawSound() {
+    el.sound.textContent = saved.sound ? "sound on" : "sound off";
+    el.sound.setAttribute("aria-pressed", String(saved.sound));
+  }
+
+  // ---- choosing who to be -----------------------------------------
+
+  function choose() {
+    game = null;
+    row = null;
+    aiming = -1;
+    save();
+    drawGround();
+    drawStats();
+    drawBag();
+    drawScores();
+    el.actions.textContent = "";
+    say("Who are you today?", saved.wild ? "The woods are wilder than last time. Pick a forager to set off." : "Pick a forager, and get home through six woods.");
+    var left = G.CLASSES.map(function (c, i) { return i; });
+    for (var n = 0; n < 3; n++) { card(left.splice(Math.floor(Math.random() * left.length), 1)[0]); }
+  }
+
+  function card(kind) {
+    var c = G.CLASSES[kind];
+    var bag = c.bag.map(function (id) { return PLANTS[G.PLANTS.map(function (p) { return p.id; }).indexOf(id)][0]; });
+    offer(CLASSES[c.id][0], CLASSES[c.id][1] + " " + c.hp + " health. Starts with " + (bag[0] === bag[1] ? "two " + bag[0] + "s" : bag.join(" and ")) + ".", function () {
+      game = G.start(Math.floor(Math.random() * 4294967296), kind, saved.wild);
+      el.actions.textContent = "";
+      enter();
+    });
+  }
+
+  // a choice with a name and a line about it
+  function offer(name, text, act, art, tone) {
+    var b = button("", function () {
+      act();
+      el.board.focus({ preventScroll: true });
+    });
+    b.className = "fg-card";
+    if (art) { b.className += " has-art fg-tone-" + tone; }
+    b.innerHTML = (art || "") + "<span><b>" + name + "</b> " + text + "</span>";
+  }
+
+  function enter() {
+    aiming = -1;
+    drawGround();
+    draw();
+    save();
+    var last = game.wood === G.WOODS - 1;
+    var fresh = game.weeds.map(function (w) { return w.kind; })[0];
+    if (!game.wood && !saved.seen) { say("Pick up a plant", "Arrow keys or taps move you one square, and plants go in your bag. Then follow the sign out of the woods."); return; }
+    if (last) { say("Home is right there", "But giant hogweed blocks the door. Clear it to get in! " + WEEDS.hogweed[2]); return; }
+    say("Into " + PLACES[game.wood], WEEDS[fresh][0] + " grows here. " + WEEDS[fresh][2]);
+  }
+
+  // ---- your turn --------------------------------------------------
+
+  function walk(way) {
+    if (!game || game.over || game.offer || game.camp) { return; }
+    aiming = -1;
+    var to = G.next(game.you, way);
+    var hitting = G.weedAt(game, to);
+    var told = G.go(game, way);
+    if (told) {
+      if (hitting) { lunge(you, game.you, to); }
+      came(told);
+      return;
+    }
+    you.classList.remove("is-stuck");
+    void you.offsetWidth;
+    you.classList.add("is-stuck");
+    draw();
+  }
+
+  function rest() {
+    if (!game || game.over || game.offer || game.camp) { return; }
+    aiming = -1;
+    came(G.wait(game));
+  }
+
+  function use(slot) {
+    if (G.aims(game, game.bag[slot])) {
+      aiming = aiming === slot ? -1 : slot;
+      draw();
+      if (aiming !== -1) { say("Where to?", "Tap one of the glowing squares, or the plant again to keep it."); }
+      return;
+    }
+    aiming = -1;
+    came(G.use(game, slot));
+    el.board.focus({ preventScroll: true });
+  }
+
+  // a tap on a square: aim at it, hit it, ask about it, or walk toward it
+  function tap(cell) {
+    if (!game || game.over || game.offer || game.camp) { return; }
+    if (aiming !== -1) {
+      var told = G.use(game, aiming, cell);
+      aiming = -1;
+      if (told) { came(told); } else { draw(); }
+      return;
+    }
+    if (cell === game.you) { rest(); return; }
+    var weed = G.weedAt(game, cell);
+    if (weed && G.apart(cell, game.you) > 1) {
+      var about = WEEDS[weed.kind];
+      peek = weed.id;
+      drawRange();
+      say(about[0] + ", " + weed.hp + " health", about[2] + " Hits for " + G.WEEDS[weed.kind].hit + ". " + about[3]);
+      return;
+    }
+    var steps = G.reach(game, cell, true);
+    var best = -1;
+    for (var way = 0; way < 4; way++) {
+      var to = G.next(game.you, way);
+      if (steps[to] !== undefined && steps[to] < steps[game.you] && (best === -1 || (G.weedAt(game, G.next(game.you, best)) && !G.weedAt(game, to)))) { best = way; }
+    }
+    if (best !== -1) { walk(best); }
+  }
+
+  // lean into a hit and back
+  function lunge(node, from, to) {
+    node.style.setProperty("--dx", Math.sign(to % G.SIZE - from % G.SIZE));
+    node.style.setProperty("--dy", Math.sign(Math.floor(to / G.SIZE) - Math.floor(from / G.SIZE)));
+    node.classList.remove("is-lunging");
+    void node.offsetWidth;
+    node.classList.add("is-lunging");
+  }
+
+  /* Weeds go one after another, so you can follow each of them. Every step
+     leaves an arrow behind that fades, and the new marks wait for the last. */
+  function follow(told) {
+    var beat = 90;
+    var order = 0;
+    var seen = {};
+    told.forEach(function (t) {
+      if (t.what !== "moved" || !nodes[t.id]) { return; }
+      if (!seen[t.id]) { seen[t.id] = ++order; }
+      var wait = seen[t.id] * beat;
+      var trail = document.createElement("i");
+      trail.className = "fg-trail is-" + (t.to % G.SIZE === t.from % G.SIZE ? (t.to < t.from ? "up" : "down") : (t.to < t.from ? "left" : "right"));
+      trail.style.animationDelay = wait + "ms";
+      put(trail, t.from);
+      el.board.appendChild(trail);
+      setTimeout(function () { trail.remove(); }, wait + 900);
+      nodes[t.id].style.transitionDelay = wait + "ms";
+      nodes[t.id].style.animationDelay = wait + "ms";
+      nodes[t.id].classList.remove("is-walking");
+      void nodes[t.id].offsetWidth;
+      nodes[t.id].classList.add("is-walking");
+    });
+    var mine = ++turns;
+    el.board.style.setProperty("--wait", order ? order * beat + 160 + "ms" : "0ms");
+    setTimeout(function () {
+      if (mine !== turns) { return; }
+      Object.keys(nodes).forEach(function (id) {
+        nodes[id].style.transitionDelay = nodes[id].style.animationDelay = "";
+        nodes[id].classList.remove("is-walking");
+      });
+    }, order * beat + 400);
+  }
+
+  // show what happened, and say the one thing that matters most
+  function came(told) {
+    function first(what) { return told.filter(function (t) { return t.what === what; })[0]; }
+    peek = 0;
+    if (!first("exit")) { follow(told); }
+    draw();
+    told.forEach(function (t) {
+      if (t.what === "strike") {
+        if (nodes[t.id] && t.marks.length) { lunge(nodes[t.id], Number(nodes[t.id].cell), t.marks[0]); }
+        t.marks.forEach(function (c) {
+          cells[c].classList.remove("is-struck");
+          void cells[c].offsetWidth;
+          cells[c].classList.add("is-struck");
+        });
+      }
+      if (t.what === "hurt" || (t.what === "wound" && t.amount)) { pop("-" + t.amount, t.cell); }
+      if (t.what === "blocked" || (t.what === "wound" && !t.amount)) { pop("blocked", t.cell); }
+    });
+    if (first("wound") && first("wound").amount) {
+      note(0, 0.3);
+      el.board.classList.remove("is-hurt");
+      void el.board.offsetWidth;
+      el.board.classList.add("is-hurt");
+    } else if (first("cleared")) { note(5, 0.3); } else if (first("picked")) { note(3, 0.2); }
+
+    var got = first("picked");
+    var fresh = got && saved.found.indexOf(got.plant) === -1;
+    if (fresh) {
+      saved.found.push(got.plant);
+      drawGuide(got.plant);
+    }
+    if (game.over) { finish(); return; }
+    if (first("exit")) {
+      note(7, 0.4);
+      if (game.wood) { saved.seen = true; }
+      save();
+      camp();
+      return;
+    }
+    save();
+    if (game.offer) { level(); return; }
+    guide(got, fresh, first);
+  }
+
+  function guide(got, fresh, first) {
+    var p = got && PLANTS[got.plant];
+    var ready = game.weeds.some(function (w) { return w.marks.indexOf(game.you) !== -1; });
+    if (fresh) { say("New: " + p[0], p[3]); return; }
+    if (first("nobag")) { say("Your bag is full", "Use something first, then come back for the " + PLANTS[first("nobag").plant][0] + "."); return; }
+    if (first("free")) { say("Go again!", "Clearing that didn\u2019t use your turn."); return; }
+    if (first("sprout")) { say("Something else came up", "More weeds grow the longer you stay."); return; }
+    if (ready) { say("You\u2019re about to be hit", saved.seen ? "The hatched squares are hit next turn." : "The hatched squares are hit next turn. Step off them, hit back first, or use a plant."); return; }
+    if (got) { say("Picked " + p[0], "What it does: " + does(got.plant, game.ranks[got.plant]) + "."); return; }
+    if (first("cleared")) { say("Cleared!", WEEDS[first("cleared").kind][3]); return; }
+    if (!saved.seen && game.bag.length > 1) { say("Your bag is your toolkit", "Every plant does something different. Tap one to use it."); return; }
+    if (!saved.seen) { say("Your move", "Walk into a weed to hit it. Tap one further off to see where it can go."); return; }
+    say("Your move", "Space or a tap on yourself waits a turn.");
+  }
+
+  // between woods, one plant gets stronger
+  function camp() {
+    draw();
+    say("You made camp", "Brew something up! One plant works better from now on, and you can take one along if your bag has room.");
+    el.actions.textContent = "";
+    game.camp.forEach(function (p) {
+      var rank = game.ranks[p];
+      offer(PLANTS[p][0] + stars(rank + 1), does(p, rank + 1, rank), function () {
+        G.brew(game, p);
+        el.actions.textContent = "";
+        enter();
+      }, svg(ART[p]), PLANTS[p][1]);
+    });
+  }
+
+  function level() {
+    note(8, 0.5);
+    say("You leveled up!", "Pick one to keep for the rest of the way home.");
+    el.actions.textContent = "";
+    game.offer.forEach(function (id) {
+      offer(PERKS[id][0], PERKS[id][1], function () {
+        G.learn(game, id);
+        el.actions.textContent = "";
+        save();
+        draw();
+        if (game.offer) { level(); } else { say("Your move", "You\u2019re level " + (game.level + 1) + " now."); }
+      });
+    });
+  }
+
+  // ---- the end of a game, and the leaderboard ---------------------
+
+  function finish() {
+    var won = game.over === "won";
+    var points = G.score(game);
+    var best = points > saved.best;
+    note(won ? 9 : 0, 0.8);
+    saved.best = Math.max(saved.best, points);
+    saved.seen = true;
+    if (won) { saved.wild = Math.min(WILDEST, saved.wild + 1); }
+    el.actions.textContent = "";
+    say(won ? "You made it home!" : WEEDS[game.by][0] + " got you in " + PLACES[game.wood],
+      points + " points." + (best ? " That\u2019s your best yet!" : " Your best is " + saved.best + ".") +
+      (won ? " The woods grow back wilder next time." : game.wood > 3 ? " So close to home." : ""));
+    button("play again", restart, true).focus({ preventScroll: true });
+    var last = saved.scores[ROWS - 1];
+    if (points && (!last || points > last.score)) {
+      if (saved.initials) { sign(saved.initials); } else { ask(); }
+    }
+    save();
+  }
+
+  function restart() {
+    choose();
+    el.actions.firstChild.focus({ preventScroll: true });
+  }
+
+  // after the first time, your initials go on by themselves
+  function sign(who) {
+    saved.initials = who;
+    if (row) { row.who = who; }
+    else {
+      row = { who: who, score: G.score(game), kind: game.kind };
+      saved.scores = saved.scores.concat(row).sort(function (a, b) { return b.score - a.score; }).slice(0, ROWS);
+    }
+    save();
+    drawScores();
+    button("change initials", function (event) {
+      event.currentTarget.remove();
+      ask().focus({ preventScroll: true });
+    });
+  }
+
+  function ask() {
+    el.panel.insertAdjacentHTML("beforeend",
+      '<form class="fg-sign"><label for="fg-who">Sign the leaderboard with three initials</label>' +
+      '<input id="fg-who" type="text" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AAA" />' +
+      '<button type="submit">sign</button></form>');
+    var form = el.panel.querySelector("form");
+    var input = form.querySelector("input");
+    var ok = form.querySelector("button");
+    function check() {
+      input.value = clean(input.value);
+      ok.disabled = input.value.length !== 3;
+    }
+    input.value = saved.initials;
+    input.addEventListener("input", check);
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      check();
+      if (ok.disabled) { return; }
+      form.remove();
+      sign(input.value);
+      el.actions.firstChild.focus({ preventScroll: true });
+    });
+    check();
+    return input;
+  }
+
+  function drawScores() {
+    var body = el.scores.querySelector("tbody");
+    body.textContent = "";
+    el.scores.querySelector("table").hidden = !saved.scores.length;
+    el.scores.querySelector(".fg-empty").hidden = Boolean(saved.scores.length);
+    saved.scores.forEach(function (entry, i) {
+      var line = body.insertRow();
+      if (entry === row) { line.className = "is-now"; }
+      [i + 1, entry.who, entry.score, CLASSES[G.CLASSES[entry.kind].id][0]].forEach(function (value) { line.insertCell().textContent = value; });
+    });
+  }
+
+  // the field guide: every plant you've picked, and what's true about it
+  function drawGuide(fresh) {
+    el.guide.innerHTML = "<h3>Field guide</h3><p>" + saved.found.length + " of " + PLANTS.length + " edible plants found</p><ul>" + PLANTS.map(function (p, i) {
+      var found = saved.found.indexOf(i) !== -1;
+      return '<li class="fg-tone-' + p[1] + (found ? " is-found" : "") + (i === fresh ? " is-fresh" : "") + '">' + svg(ART[i]) +
+        "<div><b>" + (found ? p[0] : "not found yet") + "</b>" + (found ? "<p>" + p[3] + "</p>" : "") + "</div></li>";
+    }).join("") + "</ul>";
+  }
+
+  // ---- keys and taps ----------------------------------------------
+
+  var KEYS = {
+    ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3,
+    w: 0, d: 1, s: 2, a: 3, W: 0, D: 1, S: 2, A: 3
+  };
+
+  // only while the board has focus, so arrow keys still scroll the page
+  el.board.addEventListener("keydown", function (event) {
+    if (event.ctrlKey || event.metaKey || event.altKey || !game) { return; }
+    if (KEYS[event.key] !== undefined) { walk(KEYS[event.key]); }
+    else if (event.key === " ") { rest(); }
+    else if (event.key === "Escape" && aiming !== -1) {
+      aiming = -1;
+      draw();
+    }
+    else if (/^[1-9]$/.test(event.key) && game.bag[event.key - 1] !== undefined && !game.over && !game.offer && !game.camp) { use(event.key - 1); }
+    else { return; }
+    event.preventDefault();
+  });
+
+  el.board.addEventListener("click", function (event) {
+    var box = el.board.getBoundingClientRect();
+    var x = Math.floor((event.clientX - box.left) / box.width * G.SIZE);
+    var y = Math.floor((event.clientY - box.top) / box.height * G.SIZE);
+    if (x >= 0 && y >= 0 && x < G.SIZE && y < G.SIZE) { tap(y * G.SIZE + x); }
+  });
+
+  // with a mouse, pointing at a weed is enough to see its range
+  el.board.addEventListener("pointermove", function (event) {
+    if (event.pointerType !== "mouse" || !game || game.over) { return; }
+    var box = el.board.getBoundingClientRect();
+    var weed = G.weedAt(game, Math.floor((event.clientY - box.top) / box.height * G.SIZE) * G.SIZE + Math.floor((event.clientX - box.left) / box.width * G.SIZE));
+    if ((weed ? weed.id : 0) === peek) { return; }
+    peek = weed ? weed.id : 0;
+    drawRange();
+  });
+
+  el.sound.addEventListener("click", function () {
+    saved.sound = !saved.sound;
+    save();
+    drawSound();
+    note(4, 0.3);
+  });
+
+  // pick up where you left off, unless what was saved doesn't make sense
+  function resume() {
+    if (!saved.game) { return false; }
+    try {
+      game = saved.game;
+      if (!G.CLASSES[game.kind] || !(game.hp > 0) || game.ground.length !== G.CELLS || game.ranks.length !== PLANTS.length) { throw new Error("not a game"); }
+      drawGround();
+      draw();
+      if (game.offer) { level(); } else if (game.camp) { camp(); } else { say("Welcome back", "You\u2019re in " + PLACES[game.wood] + ", right where you stopped."); }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  drawSound();
+  if (!resume()) { choose(); }
+  drawScores();
+  drawGuide();
+  root.hidden = false;
+})();

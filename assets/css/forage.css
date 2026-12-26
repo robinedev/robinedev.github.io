@@ -257,8 +257,6 @@
 .fg-guide .is-fresh { border-color: var(--mustard); }
 .fg-care { margin: 12px 0 0; }
 
-.fg-feedback { margin: 22px 0 0; color: var(--ink-soft); }
-
 .fg-how { margin-top: 26px; }
 .fg-how ol { margin: 0 0 12px; padding-left: 22px; }
 .fg-how li + li { margin-top: 6px; }

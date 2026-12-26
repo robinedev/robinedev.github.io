@@ -34,6 +34,7 @@ include it to remove it entirely.
 │   ├── images/avatar.png
 │   └── favicon.svg
 ├── doc/                 content pages
+├── moved/               redirects from the old /doc/ addresses
 ├── index.html
 └── 404.html
 ```

@@ -1,7 +1,7 @@
 ---
 layout: page
 title: README
-permalink: /doc/readme/
+permalink: /readme/
 description: >-
   How I work, how requests reach me, when to catch me, and how we keep
   in sync.

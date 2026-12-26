@@ -1,7 +1,7 @@
 ---
 layout: page
 title: About
-permalink: /doc/about/
+permalink: /about/
 description: >-
   Senior IT engineer who builds and leads IT for startups: endpoints,
   identity, compliance, and support that people rarely need.
@@ -20,7 +20,7 @@ engineering and operations.
 Away from work, I forage and blend my own tea, keep a garden with one
 very determined mint plant, and play pickleball with strong opinions
 about footwork. I love getting to know people and learning from them,
-so [come say hi]({{ '/doc/contact/' | relative_url }}).
+so [come say hi]({{ '/contact/' | relative_url }}).
 
 ## What I can help with
 
@@ -38,7 +38,7 @@ so [come say hi]({{ '/doc/contact/' | relative_url }}).
 See the [work history]({{ '/#journey' | relative_url }}).
 
 I also do freelance marketing content for IT vendors!
-[See it here]({{ '/doc/creator-marketing/' | relative_url }}).
+[See it here]({{ '/creator-marketing/' | relative_url }}).
 
 ## My toolkit
 
@@ -56,4 +56,4 @@ I also do freelance marketing content for IT vendors!
 - Jamf Certified Tech
 
 > Looking for the working-with-me version instead? That'd be the
-> [README]({{ '/doc/readme/' | relative_url }}).
+> [README]({{ '/readme/' | relative_url }}).

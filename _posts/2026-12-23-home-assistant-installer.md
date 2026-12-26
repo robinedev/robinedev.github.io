@@ -7,6 +7,9 @@ description: >-
 date: 2026-12-23 09:00:00 -0500
 tags: [home-assistant, homelab, smart-home]
 reading_time: "3 min read"
+# the address this post first went out under. feed readers know it by this,
+# so keep it or they show the post as new again.
+feed_id: /doc/blog/home-assistant-installer/
 ---
 
 Home Assistant [released an official installer](https://www.home-assistant.io/blog/2026/12/21/meet-the-home-assistant-installer/)

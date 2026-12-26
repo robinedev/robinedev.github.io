@@ -53,7 +53,7 @@ markdown: kramdown
 kramdown:
   input: GFM
   syntax_highlighter: rouge
-permalink: /doc/blog/:title/
+permalink: /blog/:title/
 timezone: America/New_York
 timezone_name: Eastern Time   # shown on the profile tile, without the city
 

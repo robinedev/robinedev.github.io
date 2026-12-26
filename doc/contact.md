@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Contact
-permalink: /doc/contact/
+permalink: /contact/
 description: Ways to reach me, plus a link to book a tea chat.
 ---
 

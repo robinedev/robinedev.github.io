@@ -25,7 +25,7 @@ permalink: /feed.xml
 {% for post in site.posts limit: 20 %}
   <entry>
     <title>{{ post.title | xml_escape }}</title>
-    <id>{{ post.url | absolute_url }}</id>
+    <id>{{ post.feed_id | default: post.url | absolute_url }}</id>
     <link href="{{ post.url | absolute_url }}" rel="alternate" type="text/html" />
     <published>{{ post.date | date_to_xmlschema }}</published>
     <updated>{{ post.date | date_to_xmlschema }}</updated>

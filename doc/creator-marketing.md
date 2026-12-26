@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Creator and community marketing
-permalink: /doc/creator-marketing/
+permalink: /creator-marketing/
 description: "What I've been writing and making for IT vendors and dev tools."
 ---
 
@@ -54,7 +54,7 @@ That means I'm writing for the people who do my job. I've also been the admin on
 Industry news, newsletters, and a comic, mostly for Fleet, the open
 source device management tool I contribute to. The newest pieces are
 below. Everything else is on the
-[featured page]({{ '/doc/featured/' | relative_url }}), along with
+[featured page]({{ '/featured/' | relative_url }}), along with
 everything I've contributed on
 [GitHub](https://github.com/fleetdm/fleet/pulls?q=is%3Apr+author%3Arobinedev).
 
@@ -72,5 +72,5 @@ current as the featured page without editing this file. {%- endcomment %}
 <div class="pitch-cta">
   <p class="pitch-cta-lead">Give me fifteen minutes.</p>
   <p>I'll walk you through five ideas shaped around what you're building rather than recycled from someone else's deck. If none of them land, you keep them anyway.</p>
-  <p class="pitch-cta-link"><a href="{{ '/doc/contact/' | relative_url }}">Book a time, or just say hi</a></p>
+  <p class="pitch-cta-link"><a href="{{ '/contact/' | relative_url }}">Book a time, or just say hi</a></p>
 </div>

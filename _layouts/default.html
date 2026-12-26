@@ -56,7 +56,7 @@
   <body>
     <a class="skip" href="#content">Skip to content</a>
 
-    {%- assign path = page.url | remove_first: '/doc' | remove: 'index.html' | remove: '.html' -%}
+    {%- assign path = page.url | remove: 'index.html' | remove: '.html' -%}
     {%- if path != '/' -%}{%- assign path = path | split: '/' | join: '/' -%}{%- endif -%}
 
     <!-- the bar: pages as workspaces on the left, the tea and the

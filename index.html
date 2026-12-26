@@ -31,7 +31,7 @@ description: >-
       </p>
       <h3><a href="{{ latest.url | relative_url }}">{{ latest.title }}</a></h3>
       <p>{{ latest.description | default: latest.excerpt | strip_html | truncate: 200 }}</p>
-      <p class="more"><a href="{{ '/doc/blog/' | relative_url }}">All posts &rarr;</a></p>
+      <p class="more"><a href="{{ '/blog/' | relative_url }}">All posts &rarr;</a></p>
     </article>
   {% endif %}
 </section>
@@ -167,6 +167,6 @@ description: >-
   </div>
 
   <p class="more">
-    <a href="{{ '/doc/about/' | relative_url }}">More about me &rarr;</a>
+    <a href="{{ '/about/' | relative_url }}">More about me &rarr;</a>
   </p>
 </section>

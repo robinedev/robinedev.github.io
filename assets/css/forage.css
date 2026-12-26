@@ -5,6 +5,7 @@
 .fg-tone-red { --plant: var(--maroon); }
 .fg-tone-green { --plant: var(--moss); }
 .fg-tone-blue { --plant: var(--navy); }
+.fg-tone-teal { --plant: var(--teal); }
 .fg-tone-gold { --plant: var(--ochre); }
 
 .fg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 12px; }
@@ -43,8 +44,8 @@
 }
 .fg-board:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.fg-cell { position: relative; aspect-ratio: 1; background: var(--card); }
-.fg-cell.is-odd { background: var(--sunk); }
+.fg-cell { position: relative; aspect-ratio: 1; background: var(--even); }
+.fg-cell.is-odd { background: var(--odd); }
 .fg-cell svg { display: block; width: 100%; height: 100%; padding: 4%; box-sizing: border-box; pointer-events: none; }
 .fg-cell.is-water { background: color-mix(in srgb, var(--teal) 28%, var(--card)); color: var(--teal); }
 /* what weeds leave behind */
@@ -55,10 +56,28 @@
 .fg-cell b { position: absolute; right: 2px; bottom: 1px; z-index: 1; padding: 0 3px; border-radius: 4px; background: var(--card); color: var(--ink); font: 700 0.75rem / 1.2 var(--mono); }
 .fg-trunk { fill: var(--walnut); }
 .fg-leaves { fill: color-mix(in srgb, var(--moss) 55%, var(--sunk)); }
-.fg-board-sign,
-.fg-roof { fill: var(--accent); }
-.fg-wall { fill: var(--mustard); }
-.fg-door { fill: var(--walnut); }
+.fg-board-sign { fill: var(--accent); }
+.fg-bark { fill: var(--card); stroke: var(--ink-faint); stroke-width: 0.6; }
+.fg-knots { stroke: var(--ink-soft); }
+.fg-snag { fill: var(--ink-faint); }
+.fg-star { fill: var(--mustard); }
+.fg-apple { fill: var(--moss); stroke: var(--card); stroke-width: 0.8; }
+
+/* each area has a ground of its own */
+.fg-board { --even: var(--card); --odd: var(--sunk); }
+.fg-board.is-creek { --even: color-mix(in srgb, var(--teal) 7%, var(--card)); --odd: color-mix(in srgb, var(--teal) 15%, var(--card)); }
+.fg-board.is-birches { --even: color-mix(in srgb, var(--mustard) 8%, var(--card)); --odd: color-mix(in srgb, var(--mustard) 19%, var(--card)); }
+.fg-board.is-bog { --even: color-mix(in srgb, var(--moss) 15%, var(--card)); --odd: color-mix(in srgb, var(--walnut) 22%, var(--card)); }
+.fg-board.is-forest { --even: color-mix(in srgb, var(--moss) 13%, var(--card)); --odd: color-mix(in srgb, var(--moss) 23%, var(--card)); }
+.fg-board.is-shore { --even: color-mix(in srgb, var(--ochre) 13%, var(--card)); --odd: color-mix(in srgb, var(--ochre) 22%, var(--card)); }
+.fg-board.is-forest .fg-leaves { fill: color-mix(in srgb, var(--moss) 85%, var(--ink)); }
+.fg-board.is-birches .fg-leaves { fill: color-mix(in srgb, var(--mustard) 75%, var(--moss)); }
+
+/* what you can't see at night. Marks still show, so nothing hits you unseen */
+.fg-cell.is-dark { background: color-mix(in srgb, var(--navy) 38%, var(--sunk)); }
+.fg-cell.is-dark > svg,
+.fg-cell.is-dark > b { opacity: 0.18; }
+.fg-thing.is-unseen { opacity: 0; }
 .fg-cell .fg-cut { stroke: var(--card); }
 
 /* squares about to be hit, and squares you can aim at */
@@ -107,6 +126,12 @@
 
 /* you, and everyone's coat */
 .fg-you { z-index: 2; }
+.fg-friend { z-index: 1; }
+.fg-friend svg { scale: 0.88; }
+.fg-lost svg { opacity: 0.75; }
+.fg-lost .fg-hp { background: var(--mustard); color: var(--on-accent); }
+.fg-friend .fg-pale,
+.fg-lost .fg-pale { fill: var(--rule); }
 .fg-coat-green { --coat: var(--moss); }
 .fg-coat-red { --coat: var(--maroon); }
 .fg-coat-blue { --coat: var(--navy); }
@@ -184,13 +209,16 @@
 /* health, and anything you've got going */
 .fg-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin: -2px 0 10px; color: var(--ink-soft); font-family: var(--mono); font-size: 0.9375rem; }
 .fg-stats[hidden] { display: none; }
-.fg-hearts { color: var(--rule); font-size: 1.2rem; line-height: 1.2; letter-spacing: 0.06em; }
+.fg-hearts { color: var(--rule); font-size: 1.2rem; line-height: 1.2; letter-spacing: 0.06em; overflow-wrap: anywhere; }
 .fg-hearts b { font-weight: 400; color: var(--maroon); }
 .fg-level { color: var(--ink); font-weight: 600; }
 .fg-xp { align-self: center; width: 110px; height: 9px; border: 1px solid var(--ink-faint); border-radius: 4px; background: var(--sunk); overflow: hidden; }
 .fg-xp i { display: block; width: 100%; height: 100%; background: var(--mustard); transform-origin: left; scale: var(--xp) 1; }
 .fg-sheet { display: flex; flex-wrap: wrap; gap: 0 12px; font-family: var(--mono); font-size: 0.875rem; }
 .fg-sheet b { color: var(--ink); }
+.fg-kept { display: flex; gap: 7px; align-self: center; }
+.fg-kept svg { display: block; width: 20px; height: 20px; color: var(--ochre); }
+.fg-kept .fg-cut { stroke: var(--card); }
 .fg-ups { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 2px 12px; margin: 8px 0 0; padding: 0; list-style: none; color: var(--ink-soft); font: 0.875rem / 1.5 var(--mono); }
 .fg-ups li { margin: 0; }
 .fg-ups .is-up { color: var(--ink); font-weight: 700; }
@@ -258,6 +286,9 @@
   background: var(--card);
   cursor: pointer;
 }
+.fg-art { flex: none; color: var(--plant); }
+.fg-card .fg-art svg { width: 26px; height: 26px; }
+.fg-art + .fg-art { margin-left: -4px; }
 .fg-bag button b { display: block; color: var(--ink); font-weight: 600; }
 .fg-bag button svg { flex: none; width: 28px; height: 28px; color: var(--plant); }
 .fg-bag button:hover:not(:disabled) { border-color: var(--accent); }

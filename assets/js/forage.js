@@ -52,25 +52,27 @@
     felled: ["There goes a tree", "The hogweed knocks down whatever you hide behind."]
   };
 
+  // each forager: a name, a coat, a tool, and what sets them apart
   var CLASSES = {
-    herbalist: ["herbalist", "Healing plants give you 1 more."],
-    woodcutter: ["woodcutter", "Hits for 2, but has less health."],
-    runner: ["trail runner", "Clearing a weed doesn\u2019t use your turn."],
-    gardener: ["gardener", "Carries one more plant."],
-    camper: ["camper", "Has the most health."],
-    thrower: ["nut thrower", "Throws walnuts twice as hard."]
+    herbalist: ["herbalist", "green", "Healing plants give 1 more."],
+    woodcutter: ["woodcutter", "red", "Hits hard, but has less health."],
+    runner: ["trail runner", "blue", "Fast. Clearing a weed doesn\u2019t use a turn."],
+    gardener: ["gardener", "teal", "Carries one more plant."],
+    camper: ["camper", "gold", "Has the most health."],
+    thrower: ["nut thrower", "brown", "Lands critical hits, and throws walnuts harder."]
   };
+  var TOOLS = { sickle: "sickle", hatchet: "hatchet", stick: "digging stick" };
+  var STATS = { max: "health", hit: "strength", skill: "skill", speed: "speed", luck: "luck" };
 
   var PERKS = {
-    health: ["sturdier", "2 more health"],
-    hit: ["sharper knife", "hit for 1 more"],
     room: ["bigger bag", "carry one more plant"],
     tea: ["strong tea", "healing plants give 1 more"],
     feet: ["light feet", "clearing a weed doesn\u2019t use your turn"],
     aim: ["good aim", "walnuts hit for 2 more"],
     gloves: ["thick gloves", "blocks the first hit in every wood"],
     boots: ["tall boots", "burs and poisoned ground don\u2019t hurt you"],
-    eye: ["keen eye", "one more plant in every wood"]
+    eye: ["keen eye", "one more plant in every wood"],
+    wind: ["second wind", "critical hits heal 1"]
   };
 
   var PLACES = ["the meadow", "the creek", "the birch wood", "the bog", "the old forest", "the last wood"];
@@ -88,6 +90,8 @@
   var NETTLE = 5;
   var aiming = -1;     // the bag slot you're about to use, or -1
   var peek = 0;        // the weed whose range is showing, by id
+  var pops = {};       // how many words are floating up from each square
+  var shown = {};      // the level and experience on the bar
   var turns = 0;       // counts your moves, so an old one can't finish late
 
   // ---- what we remember -------------------------------------------
@@ -242,12 +246,34 @@
   var SIGN = '<path class="fg-trunk" d="M10.800 12h2.400v11.500h-2.400z"/><path class="fg-board-sign" d="M3 3h13.500l5 4.500-5 4.500H3z"/><path class="fg-cut" d="M7 7.500h8M12.500 5l2.700 2.500-2.700 2.500" ' + CUT + '/>';
   var CABIN = '<path class="fg-wall" d="M4 11h16v12H4z"/><path class="fg-roof" d="M12 1l11.500 10.500H.500z"/><path class="fg-door" d="M9.700 15h4.600v8H9.700z"/>';
 
-  // you: a forager under a wide straw hat, with a basket
-  var YOU = '<path class="fg-coat" d="M7.500 11h9c2.500 2.500 3.500 6.500 3.500 11.500H4C4 17.500 5 13.500 7.500 11z"/>' +
-    '<path class="fg-straw" d="M12 1.500c3 0 4.500 2 5 5.500 2.800.6 5 1.600 5 2.700 0 1.600-4.500 2.500-10 2.500S2 11.300 2 9.700C2 8.600 4.200 7.600 7 7c.5-3.500 2-5.500 5-5.500z"/>' +
-    '<path class="fg-band" d="M6.900 7.300c3.200 1 7 1 10.200 0" fill="none" stroke-width="1.800"/>' +
-    '<path class="fg-weave" d="M13.500 17c0-2.500 1.300-3.500 3-3.500s3 1 3 3.500" fill="none" stroke-width="1.200"/>' +
-    '<path class="fg-reed" d="M12 16.700h9l-1.200 6h-6.600z"/>';
+  /* You. Everyone has a coat in their own color, and a hat and a tool that
+     set them apart. In the order of CLASSES in the rules, by id. */
+  var COAT = '<path class="fg-coat" d="M7.500 11h9c2.500 2.500 3.500 6.500 3.500 12H4C4 17.500 5 13.500 7.500 11z"/>';
+  function handle(d) { return '<path class="fg-handle" d="' + d + '" fill="none" stroke-width="1.700" stroke-linecap="round"/>'; }
+  var WHO = {
+    // a hood with a leaf on it, and a sickle
+    herbalist: COAT + '<path class="fg-coat" d="M12 1c4.500 0 6.500 4 6.500 7.500 0 2.500-2 4.500-6.500 4.500s-6.500-2-6.500-4.500C5.500 5 7.500 1 12 1z"/>' +
+      '<path class="fg-shade" d="M12 5c2.500 0 4 1.700 4 3.700S14.500 12 12 12s-4-1.300-4-3.300S9.500 5 12 5z"/><path class="fg-straw" d="M12 4.500C9.500 4 9 2 9.500.500c2.500 0 3.500 1.500 2.500 4zM12.500 4.500C12.500 2 14 1 16 1.300c0 2.200-1.300 3.300-3.500 3.200z"/>' +
+      handle("M18 22.500v-5") + '<path class="fg-steel" d="M18 17.500c-1.500-4.500 1.500-7 5-5.500-2.500.3-4 2-3.300 5.500z"/>',
+    // a knitted hat with a bobble, and a hatchet
+    woodcutter: COAT + '<path class="fg-shade" d="M7 7h10v2.500c0 2-2 3.500-5 3.500s-5-1.500-5-3.500z"/><circle class="fg-pale" cx="12" cy="1.800" r="1.800"/>' +
+      '<path class="fg-coat" d="M6.500 7.500c0-3.500 2-5 5.500-5s5.500 1.500 5.500 5z"/><path class="fg-straw" d="M5.800 6.300h12.400v2.700H5.800z"/>' +
+      handle("M18.500 23V12") + '<path class="fg-steel" d="M17.500 11.500h2c1.500 0 2.500-.7 3.800-1.500v7c-1.300-.8-2.300-1.500-3.800-1.500h-2z"/>',
+    // a cap with a long brim, and a stripe across the shirt
+    runner: COAT + '<path class="fg-straw" d="M5.300 16l13.400 0 .6 2.500H4.700z"/><path class="fg-shade" d="M7 7h10v2.500c0 2-2 3.500-5 3.500s-5-1.500-5-3.500z"/>' +
+      '<path class="fg-coat" d="M6.500 7.300C6.500 3.500 8.500 2 12 2s5.500 1.500 5.500 5.300z"/><path class="fg-straw" d="M11 5.800h9.500c1.500 0 2.500 1 2.500 2.500H11z"/>',
+    // a wide straw hat, and a basket
+    gardener: COAT + '<path class="fg-straw" d="M12 1.500c3 0 4.500 2 5 5.500 2.800.6 5 1.600 5 2.700 0 1.600-4.500 2.500-10 2.500S2 11.300 2 9.700C2 8.600 4.200 7.600 7 7c.5-3.500 2-5.500 5-5.500z"/>' +
+      '<path class="fg-band" d="M6.900 7.300c3.200 1 7 1 10.200 0" fill="none" stroke-width="1.800"/>' +
+      '<path class="fg-weave" d="M13.500 17c0-2.500 1.300-3.500 3-3.500s3 1 3 3.500" fill="none" stroke-width="1.200"/><path class="fg-reed" d="M12 16.700h9l-1.200 6h-6.600z"/>',
+    // a tall pack with a rolled blanket, and a ranger hat
+    camper: '<path class="fg-reed" d="M3 9h18v12H3z"/><rect class="fg-steel" x="1.500" y="4.500" width="21" height="4.500" rx="2.200"/>' + COAT +
+      '<path class="fg-shade" d="M8 8h8v1.500c0 2-1.500 3-4 3s-4-1-4-3z"/><path class="fg-coat" d="M8 7c0-4 1-6 2.500-6 .7 0 1 .6 1.500.6s.8-.6 1.500-.6C15 1 16 3 16 7l4.500 1v1.500h-17V8z"/><path class="fg-hatband" d="M8 5.700h8V7.500H8z"/>',
+    // an acorn cap, and a walnut ready to go
+    thrower: COAT + '<path class="fg-shade" d="M7 7h10v2.500c0 2-2 3.500-5 3.500s-5-1.500-5-3.500z"/>' +
+      '<path class="fg-coat" d="M5.500 8C5.500 4.500 8 2.800 11 2.600L11.300.300h1.600L13 2.600c3 .2 5.500 1.900 5.500 5.400z"/><path class="fg-hatch" d="M8 7.500l3-4.500M12 7.500l3-4M9 4l3 3.500M13 3.500l3 4" fill="none" stroke-width="0.900"/>' +
+      '<circle class="fg-nut" cx="19" cy="15.500" r="4"/><path class="fg-hatch" d="M19 11.700c-1.200 2.500 1.200 5 0 7.600" fill="none" stroke-width="1"/>'
+  };
 
   function put(node, cell) {
     node.cell = cell;
@@ -266,8 +292,11 @@
     return node;
   }
 
+  function me() { return G.CLASSES[game.kind].id; }
+
   // the ground, once for every wood
   function drawGround() {
+    root.classList.toggle("is-choosing", !game);
     el.board.textContent = "";
     nodes = {};
     cells = [];
@@ -277,7 +306,7 @@
       el.board.appendChild(node);
       cells.push(node);
     }
-    if (game) { you = make(null, "fg-thing fg-you", svg(YOU), game.you); }
+    if (game) { you = make(null, "fg-thing fg-you fg-coat-" + CLASSES[me()][1], svg(WHO[me()]), game.you); }
   }
 
   /* The ground, and whatever weeds have left on it. It's only drawn again
@@ -358,15 +387,20 @@
     el.score.textContent = game ? G.score(game) + " points" : "best " + saved.best;
     el.stats.hidden = !game;
     if (!game) { return; }
-    var need = G.LEVELS[game.level];
     var now = [
       game.shield && "blocks " + game.shield, game.strong && "+" + game.strong + " next hit", game.spines && "spines " + game.spines,
       game.mend && "healing " + game.mend, game.hidden && "hidden " + game.hidden, game.haste > 1 && "extra turns " + (game.haste - 1)
     ].filter(Boolean);
     el.stats.innerHTML = '<span class="fg-hearts" role="img" aria-label="' + Number(game.hp) + " of " + Number(game.max) + ' health"><b>' +
-      "\u2665".repeat(game.hp) + "</b>" + "\u2665".repeat(Math.max(0, game.max - game.hp)) + "</span><span>hits for " + Number(game.hit) + "</span><span>level " +
-      (Number(game.level) + 1) + (need ? ", " + Math.max(0, need - game.xp) + " to go" : "") + "</span>" +
+      "\u2665".repeat(game.hp) + "</b>" + "\u2665".repeat(Math.max(0, game.max - game.hp)) + "</span>" +
+      '<span class="fg-level">level ' + (Number(game.level) + 1) + '</span><span class="fg-xp" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="' + G.LEVEL + '" aria-valuenow="' + Number(game.xp) + '"><i></i></span>' +
+      '<span class="fg-sheet">' + G.STATS.slice(1).map(function (stat) { return "<span>" + STATS[stat] + " <b>" + Number(game[stat]) + "</b></span>"; }).join("") + "</span>" +
       now.map(function (text) { return "<span class=\"fg-now\">" + text + "</span>"; }).join("");
+    // the bar fills from where it was, and starts over with a new level
+    var bar = el.stats.querySelector(".fg-xp i");
+    bar.style.setProperty("--from", (shown.level === game.level ? shown.xp : 0) / G.LEVEL);
+    bar.style.setProperty("--xp", game.xp / G.LEVEL);
+    shown = { level: game.level, xp: game.xp };
   }
 
   // each plant in your bag is a button that says what it does
@@ -388,7 +422,14 @@
     });
   }
 
+  // short words that float up from a square, one after another if there are a few
   function pop(text, cell) {
+    var before = pops[cell] || 0;
+    pops[cell] = before + 1;
+    setTimeout(function () { float(text, cell); }, before * 320);
+  }
+
+  function float(text, cell) {
     var node = document.createElement("span");
     node.className = "fg-pop";
     node.textContent = text;
@@ -457,21 +498,23 @@
   function card(kind) {
     var c = G.CLASSES[kind];
     var bag = c.bag.map(function (id) { return PLANTS[G.PLANTS.map(function (p) { return p.id; }).indexOf(id)][0]; });
-    offer(CLASSES[c.id][0], CLASSES[c.id][1] + " " + c.hp + " health. Starts with " + (bag[0] === bag[1] ? "two " + bag[0] + "s" : bag.join(" and ")) + ".", function () {
+    var good = G.TOOLS[c.tool].map(function (id) { return WEEDS[id][0].toLowerCase(); }).join(" and ");
+    offer(CLASSES[c.id][0], CLASSES[c.id][2] + " The " + TOOLS[c.tool] + " is good against " + good + ". Starts with " + (bag[0] === bag[1] ? "two " + bag[0] + "s" : bag.join(" and ")) + "." +
+      '<span class="fg-sheet">' + G.STATS.map(function (stat) { return "<span>" + STATS[stat] + " <b>" + (stat === "max" ? c.hp : c[stat]) + "</b></span>"; }).join("") + "</span>", function () {
       game = G.start(Math.floor(Math.random() * 4294967296), kind, saved.wild);
       el.actions.textContent = "";
       enter();
-    });
+    }, svg(WHO[c.id]), "", " fg-coat-" + CLASSES[c.id][1]);
   }
 
   // a choice with a name and a line about it
-  function offer(name, text, act, art, tone) {
+  function offer(name, text, act, art, tone, coat) {
     var b = button("", function () {
       act();
       el.board.focus({ preventScroll: true });
     });
     b.className = "fg-card";
-    if (art) { b.className += " has-art fg-tone-" + tone; }
+    if (art) { b.className += " has-art" + (coat || " fg-tone-" + tone); }
     b.innerHTML = (art || "") + "<span><b>" + name + "</b> " + text + "</span>";
   }
 
@@ -527,6 +570,12 @@
   // a square with something in the way, or something nasty on it
   function rough(cell) { return Boolean(G.weedAt(game, cell) || (game.floor[cell] && game.floor[cell].what !== "seed")); }
 
+  // what would happen if you hit a weed: like "you hit for 2, twice"
+  function odds(weed) {
+    var plan = G.forecast(game, weed);
+    return "You hit for " + (plan.hit + plan.strong) + (plan.times > 1 ? ", twice" : "") + ", with a " + plan.crit + "% chance of a critical.";
+  }
+
   // a tap on a square: aim at it, hit it, ask about it, or walk toward it
   function tap(cell) {
     if (!game || game.over || game.offer || game.camp) { return; }
@@ -542,7 +591,7 @@
       var about = WEEDS[weed.kind];
       peek = weed.id;
       drawRange();
-      say((weed.big ? "Overgrown " + about[0].toLowerCase() : about[0]) + ", " + weed.hp + " health", about[2] + " Hits for " + G.strength(weed) + ". " + about[3]);
+      say((weed.big ? "Overgrown " + about[0].toLowerCase() : about[0]) + ", " + weed.hp + " health", about[2] + " Hits for " + G.strength(weed) + ", and you dodge " + game.luck * G.DODGE + "%. " + odds(weed));
       return;
     }
     var steps = G.reach(game, cell, true);
@@ -600,6 +649,7 @@
   function came(told) {
     function first(what) { return told.filter(function (t) { return t.what === what; })[0]; }
     peek = 0;
+    pops = {};
     if (!first("exit")) { follow(told); }
     draw();
     told.forEach(function (t) {
@@ -611,6 +661,8 @@
           cells[c].classList.add("is-struck");
         });
       }
+      if (t.what === "crit") { pop("critical!", t.cell); }
+      if (t.what === "dodged") { pop("dodged", t.cell); }
       if (t.what === "withered") { pop("withered", t.cell); }
       if (t.what === "cut") { pop("snip", t.cell); }
       if (t.what === "hurt" || (t.what === "wound" && t.amount)) { pop("-" + t.amount, t.cell); }
@@ -634,11 +686,12 @@
       note(7, 0.4);
       if (game.wood) { saved.seen = true; }
       save();
-      camp();
+      if (game.offer) { level(told); } else { camp(told); }
       return;
     }
     save();
-    if (game.offer) { level(); return; }
+    if (game.offer) { level(told); return; }
+    if (first("level")) { grew(told); return; }
     guide(told, got, fresh, first);
   }
 
@@ -662,16 +715,20 @@
     if (first("left")) { say("It left something behind", "Overgrown weeds leave a plant, and so does any weed that another one gets."); return; }
     if (first("trampled")) { say("Trampled!", "That seed won\u2019t be coming up."); return; }
     if (got) { say("Picked " + p[0], "What it does: " + does(got.plant, game.ranks[got.plant]) + "."); return; }
-    if (first("cleared")) { say("Cleared!", WEEDS[first("cleared").kind][3]); return; }
+    if (first("cleared")) { say(first("crit") ? "Critical hit!" : "Cleared!", earned(told) + WEEDS[first("cleared").kind][3]); return; }
     if (!saved.seen && game.bag.length > 1) { say("Your bag is your toolkit", "Every plant does something different. Tap one to use it."); return; }
     if (!saved.seen) { say("Your move", "Walk into a weed to hit it. Tap one further off to see where it can go."); return; }
+    var next = game.weeds.filter(function (w) { return G.apart(w.cell, game.you) === 1; })[0];
+    if (next) { say(WEEDS[next.kind][0] + ", " + next.hp + " health", odds(next)); return; }
     say("Your move", "Space or a tap on yourself waits a turn.");
   }
 
   // between woods, one plant gets stronger
-  function camp() {
+  function camp(told) {
+    var got = earned(told);
     draw();
-    say("You made camp", "Brew something up! One plant works better from now on, and you can take one along if your bag has room.");
+    say("You made camp", got + "One plant works better from now on, and you can take one along if your bag has room.");
+    if (told && told.some(function (t) { return t.what === "level"; })) { sheet(told); }
     el.actions.textContent = "";
     game.camp.forEach(function (p) {
       var rank = game.ranks[p];
@@ -683,9 +740,38 @@
     });
   }
 
-  function level() {
+  // the experience a turn brought, in words
+  function earned(told) {
+    var all = 0;
+    var quick = 0;
+    (told || []).forEach(function (t) {
+      if (t.what !== "xp") { return; }
+      all += t.amount;
+      quick += t.quick;
+    });
+    return all ? "+" + all + " experience" + (quick ? ", " + quick + " of it for being quick" : "") + ". " : "";
+  }
+
+  // every stat, with the ones that just went up standing out
+  function sheet(told) {
+    var ups = {};
+    told.forEach(function (t) { if (t.what === "level") { t.ups.forEach(function (stat) { ups[stat] = (ups[stat] || 0) + 1; }); } });
+    el.panel.insertAdjacentHTML("beforeend", '<ul class="fg-ups">' + G.STATS.map(function (stat) {
+      return "<li" + (ups[stat] ? ' class="is-up"' : "") + ">" + STATS[stat] + " <b>" + Number(game[stat]) + "</b>" + (ups[stat] ? " <em>+" + ups[stat] + "</em>" : "") + "</li>";
+    }).join("") + "</ul>");
+  }
+
+  function grew(told) {
     note(8, 0.5);
-    say("You leveled up!", "Pick one to keep for the rest of the way home.");
+    say("Level " + (game.level + 1) + "!", earned(told));
+    sheet(told);
+  }
+
+  // every third level brings a skill to pick too
+  function level(told) {
+    note(8, 0.5);
+    say("Level " + (game.level + 1) + "!", "You can learn a skill. Pick one to keep for the rest of the way home.");
+    if (told) { sheet(told); }
     el.actions.textContent = "";
     game.offer.forEach(function (id) {
       offer(PERKS[id][0], PERKS[id][1], function () {
@@ -693,7 +779,7 @@
         el.actions.textContent = "";
         save();
         draw();
-        if (game.offer) { level(); } else { say("Your move", "You\u2019re level " + (game.level + 1) + " now."); }
+        if (game.camp) { camp(); } else { say("You learned " + PERKS[id][0], "It lasts the rest of the way home."); }
       });
     });
   }
@@ -780,8 +866,8 @@
     if (!saved.game) { return false; }
     try {
       game = saved.game;
-      if (!G.CLASSES[game.kind] || !(game.hp > 0) || game.ground.length !== G.CELLS || game.ranks.length !== PLANTS.length) { throw new Error("not a game"); }
-      if (!Array.isArray(game.floor) || game.floor.length !== G.CELLS) { game.floor = game.ground.map(function () { return null; }); }
+      if (!G.CLASSES[game.kind] || !(game.hp > 0) || game.ground.length !== G.CELLS || game.ranks.length !== PLANTS.length ||
+        !Array.isArray(game.floor) || !G.STATS.every(function (stat) { return game[stat] > 0; })) { throw new Error("not a game"); }
       drawGround();
       draw();
       if (game.offer) { level(); } else if (game.camp) { camp(); } else { say("Welcome back", "You\u2019re in " + PLACES[game.wood] + ", right where you stopped."); }

@@ -7,7 +7,9 @@
    on its next turn, whoever is standing there by then. So you can step
    away, or leave another weed standing in it. The weeds change the woods
    too: vines, burs, poison, seeds and floods. Every plant you pick is
-   something to use, and weeds you clear bring you closer to a level.
+   something to use, and clearing weeds earns experience, more of it the
+   fewer turns you take. A level raises a few stats, by luck and by who
+   you are, and every third one teaches you a skill.
    Between woods you make camp, and one of your plants gets stronger.
    ============================================================= */
 var Forage = (function () {
@@ -51,14 +53,14 @@ var Forage = (function () {
      down a line and seeds the end of it. Sandbur rolls down a line and
      sheds burs. Hemlock stays put and floods the ground near you.
      Nightshade is slow, bursts all round and leaves poison. The hogweed
-     guards the last wood. "worth" is experience. */
+     guards the last wood. "worth" is how much experience it brings. */
   var WEEDS = {
-    ivy: { hp: 2, hit: 1, worth: 1 },
-    pokeweed: { hp: 1, hit: 1, worth: 1 },
-    sandbur: { hp: 1, hit: 1, worth: 1 },
-    hemlock: { hp: 2, hit: 1, worth: 2 },
-    nightshade: { hp: 3, hit: 2, worth: 2 },
-    hogweed: { hp: 14, hit: 2, worth: 5 }
+    ivy: { hp: 2, hit: 1, speed: 3, worth: 1 },
+    pokeweed: { hp: 1, hit: 1, speed: 1, worth: 1 },
+    sandbur: { hp: 1, hit: 1, speed: 5, worth: 1 },
+    hemlock: { hp: 2, hit: 1, speed: 1, worth: 2 },
+    nightshade: { hp: 3, hit: 2, speed: 2, worth: 2 },
+    hogweed: { hp: 14, hit: 2, speed: 4, worth: 5 }
   };
 
   // who grows in each wood, how many, and how many of them are overgrown:
@@ -72,21 +74,31 @@ var Forage = (function () {
     { weeds: 4, from: ["ivy", "pokeweed", "sandbur", "hemlock"] }
   ];
 
+  /* Who you can be. "grows" is how likely each stat is to go up with a
+     level, out of 100, in the order of STATS. */
+  var STATS = ["max", "hit", "skill", "speed", "luck"];
   var CLASSES = [
-    { id: "herbalist", hp: 6, hit: 1, bag: ["dandelion"], perk: "tea" },
-    { id: "woodcutter", hp: 5, hit: 2, bag: ["walnut"], perk: "" },
-    { id: "runner", hp: 6, hit: 1, bag: ["chicory"], perk: "feet" },
-    { id: "gardener", hp: 6, hit: 1, bag: ["nettle", "violet"], perk: "room" },
-    { id: "camper", hp: 8, hit: 1, bag: ["rosehip"], perk: "" },
-    { id: "thrower", hp: 6, hit: 1, bag: ["walnut", "walnut"], perk: "aim" }
+    { id: "herbalist", hp: 6, hit: 1, skill: 3, speed: 2, luck: 4, tool: "sickle", bag: ["dandelion"], perk: "tea", grows: [45, 20, 45, 40, 60] },
+    { id: "woodcutter", hp: 5, hit: 2, skill: 1, speed: 1, luck: 2, tool: "hatchet", bag: ["walnut"], perk: "", grows: [50, 35, 25, 25, 30] },
+    { id: "runner", hp: 6, hit: 1, skill: 2, speed: 5, luck: 3, tool: "sickle", bag: ["chicory"], perk: "feet", grows: [40, 15, 40, 70, 45] },
+    { id: "gardener", hp: 6, hit: 1, skill: 4, speed: 3, luck: 3, tool: "stick", bag: ["nettle", "violet"], perk: "room", grows: [45, 20, 55, 45, 45] },
+    { id: "camper", hp: 8, hit: 1, skill: 2, speed: 2, luck: 3, tool: "hatchet", bag: ["rosehip"], perk: "", grows: [70, 25, 35, 30, 40] },
+    { id: "thrower", hp: 6, hit: 1, skill: 5, speed: 3, luck: 2, tool: "stick", bag: ["walnut", "walnut"], perk: "aim", grows: [40, 20, 65, 45, 35] }
   ];
 
-  // what a level can bring. "many" ones can be taken again
+  // each tool does 1 more to the weeds it's made for
+  var TOOLS = { sickle: ["ivy"], hatchet: ["pokeweed", "hemlock"], stick: ["sandbur", "nightshade"] };
+  var TWICE = 4;       // this much faster than a weed, and you hit it twice
+  var CRIT = 3;        // chance of a critical hit for each point of skill
+  var DODGE = 2;       // chance to dodge for each point of luck
+
+  // skills you can learn. "many" ones can be taken again
   var PERKS = [
-    { id: "health", many: true }, { id: "hit", many: true }, { id: "room", many: true }, { id: "tea" },
-    { id: "feet" }, { id: "aim" }, { id: "gloves" }, { id: "boots" }, { id: "eye" }
+    { id: "room", many: true }, { id: "tea" }, { id: "feet" }, { id: "aim" }, { id: "gloves" }, { id: "boots" }, { id: "eye" }, { id: "wind" }
   ];
-  var LEVELS = [3, 7, 12, 18, 25, 33];
+  var LEVEL = 100;     // experience for a level
+  var LEARNS = 3;      // a skill comes with every third level
+  var BRISK = 14;      // clear a weed, or a wood, sooner than this for more experience
 
   // ---- luck, kept in the game so a saved one carries on the same ---
 
@@ -168,7 +180,7 @@ var Forage = (function () {
   function start(seed, kind, wild) {
     var c = CLASSES[kind];
     var game = {
-      dice: seed >>> 0, kind: kind, wild: wild || 0, wood: 0, hp: c.hp, max: c.hp, hit: c.hit, room: 4, perks: [],
+      dice: seed >>> 0, kind: kind, wild: wild || 0, wood: 0, hp: c.hp, max: c.hp, hit: c.hit, skill: c.skill, speed: c.speed, luck: c.luck, room: 4, perks: [],
       bag: c.bag.map(function (id) { return index(id); }), xp: 0, level: 0, cleared: 0, picked: [], over: "", by: "",
       ids: 1, shield: 0, hidden: 0, haste: 0, spines: 0, mend: 0, strong: 0, offer: null, camp: null,
       ranks: PLANTS.map(function () { return 0; }), map: -1
@@ -300,7 +312,7 @@ var Forage = (function () {
 
   function add(game, kind, cell) {
     if (cell === undefined) { return null; }
-    var w = { id: game.ids++, kind: kind, cell: cell, hp: WEEDS[kind].hp + (game.wood > 2 && kind !== "hogweed" ? 1 : 0), marks: [], rest: 0 };
+    var w = { id: game.ids++, kind: kind, cell: cell, hp: WEEDS[kind].hp + (kind === "hogweed" ? 0 : game.wood > 3 ? 2 : game.wood > 1 ? 1 : 0), marks: [], rest: 0 };
     game.weeds.push(w);
     return w;
   }
@@ -406,7 +418,7 @@ var Forage = (function () {
     game.weeds.splice(game.weeds.indexOf(weed), 1);
     if (!weed.late) {
       game.cleared++;
-      game.xp += WEEDS[weed.kind].worth + (weed.big ? 1 : 0);
+      earn(game, 11 + WEEDS[weed.kind].worth * 7 + (weed.big ? 12 : 0), told);
     }
     told.push({ what: "cleared", id: weed.id, kind: weed.kind, cell: weed.cell });
     if ((lured || weed.big) && !weed.late && !plantAt(game, weed.cell)) {
@@ -414,13 +426,66 @@ var Forage = (function () {
       game.plants.push({ id: game.ids++, plant: draw(game), cell: weed.cell });
       told.push({ what: "left", cell: weed.cell });
     }
-    if (game.xp >= LEVELS[game.level] && !game.offer) { offer(game); }
     return true;
+  }
+
+  /* Experience: what it's worth, up to as much again for being quick about
+     it, and a bit of luck. Each level makes the next one slower to come. */
+  function earn(game, worth, told) {
+    var quick = Math.round(worth * Math.max(0, BRISK - game.turn) / BRISK);
+    var amount = Math.max(1, worth + quick + Math.floor(roll(game) * 10) - game.level * 2);
+    game.xp += amount;
+    told.push({ what: "xp", amount: amount, quick: Math.min(quick, amount) });
+    while (game.xp >= LEVEL) {
+      game.xp -= LEVEL;
+      told.push({ what: "level", ups: grow(game) });
+    }
+  }
+
+  // a level: every stat might go up by one, and one of them always does
+  function grow(game) {
+    var chance = CLASSES[game.kind].grows;
+    var ups = STATS.filter(function (stat, i) { return roll(game) * 100 < chance[i]; });
+    if (!ups.length) { ups.push(pick(game, STATS.slice(2))); }
+    ups.forEach(function (stat) { game[stat]++; });
+    if (ups.indexOf("max") !== -1) { game.hp++; }
+    game.level++;
+    if ((game.level + 1) % LEARNS === 0) { offer(game); }
+    return ups;
+  }
+
+  // what hitting a weed would do: how hard, how many times, and the chance of three times that
+  function forecast(game, weed) {
+    return {
+      hit: game.hit + (TOOLS[CLASSES[game.kind].tool].indexOf(weed.kind) !== -1 ? 1 : 0), strong: game.strong,
+      times: game.speed - WEEDS[weed.kind].speed >= TWICE ? 2 : 1, crit: Math.min(100, game.skill * CRIT)
+    };
+  }
+
+  // hit a weed you walk into. True if that cleared it
+  function attack(game, weed, told) {
+    var plan = forecast(game, weed);
+    var gone = false;
+    game.strong = 0;
+    for (var n = 0; n < plan.times && !gone; n++) {
+      var crit = roll(game) * 100 < plan.crit;
+      if (crit) {
+        told.push({ what: "crit", cell: weed.cell });
+        if (has(game, "wind")) { heal(game, 1); }
+      }
+      gone = hurt(game, weed, (plan.hit + (n ? 0 : plan.strong)) * (crit ? 3 : 1), told);
+    }
+    if (!gone && !weed.late) { earn(game, 2, told); }
+    return gone;
   }
 
   function strength(weed) { return WEEDS[weed.kind].hit + (weed.big ? 1 : 0); }
 
   function wound(game, weed, told) {
+    if (roll(game) * 100 < game.luck * DODGE) {
+      told.push({ what: "dodged", cell: game.you });
+      return;
+    }
     harm(game, strength(weed), weed.kind, told);
     if (game.spines) { hurt(game, weed, game.sharp, told); }
   }
@@ -447,17 +512,11 @@ var Forage = (function () {
     game.offer = some(game, able, 3);
   }
 
-  // take one of the three things a level offers
+  // learn one of the three skills on offer
   function learn(game, id) {
     if (!game.offer || game.offer.indexOf(id) === -1) { return; }
     game.offer = null;
-    game.level++;
-    game.hp = Math.min(game.max, game.hp + 1);
-    if (id === "health") { game.max += 2; game.hp += 2; }
-    else if (id === "hit") { game.hit++; }
-    else if (id === "room") { game.room++; }
-    else { game.perks.push(id); }
-    if (game.xp >= LEVELS[game.level]) { offer(game); }
+    if (id === "room") { game.room++; } else { game.perks.push(id); }
   }
 
   // ---- your turn --------------------------------------------------
@@ -470,8 +529,7 @@ var Forage = (function () {
     var weed = weedAt(game, to);
     var free = false;
     if (weed) {
-      free = hurt(game, weed, game.hit + game.strong, told) && has(game, "feet");
-      game.strong = 0;
+      free = attack(game, weed, told) && has(game, "feet");
       if (free) { told.push({ what: "free" }); }
     } else if (game.floor[to] && game.floor[to].what === "vine") {
       game.floor[to] = null;
@@ -482,7 +540,11 @@ var Forage = (function () {
       if (game.over) { return told; }
       gather(game, told);
       if (to === game.exit && !game.weeds.some(function (w) { return w.kind === "hogweed"; })) {
-        if (game.wood === WOODS - 1) { game.over = "won"; } else { told.push({ what: "exit" }); camp(game); }
+        if (game.wood === WOODS - 1) { game.over = "won"; } else {
+          told.push({ what: "exit", turns: game.turn });
+          if (game.turn < BRISK) { earn(game, 14, told); }
+          camp(game);
+        }
         return told;
       }
     }
@@ -770,8 +832,8 @@ var Forage = (function () {
   }
 
   return {
-    SIZE: SIZE, CELLS: CELLS, WOODS: WOODS, RANKS: RANKS, PLANTS: PLANTS, WEEDS: WEEDS, CLASSES: CLASSES, LEVELS: LEVELS,
+    SIZE: SIZE, CELLS: CELLS, WOODS: WOODS, RANKS: RANKS, PLANTS: PLANTS, WEEDS: WEEDS, CLASSES: CLASSES, STATS: STATS, TOOLS: TOOLS, LEVEL: LEVEL, DODGE: DODGE,
     next: next, apart: apart, weedAt: weedAt, reach: reach, start: start, go: go, wait: wait, aims: aims, use: use,
-    learn: learn, brew: brew, range: range, strength: strength, score: score
+    learn: learn, brew: brew, range: range, strength: strength, forecast: forecast, score: score
   };
 })();

@@ -3,89 +3,82 @@ layout: page
 title: README
 permalink: /readme/
 description: >-
-  How I work, how requests reach me, when to catch me, and how we keep
-  in sync.
+  How I work, the best ways to reach me, how to share feedback, and what
+  you can expect from me on a project.
 ---
 
 # Readme.md
 
-Most of the IT problems I inherit were never technical. Someone left,
-and the only copy of how it worked left with them.
+Hi, I'm Aube, and I wrote myself a readme! Think of this page as a
+shortcut to getting to know me at work, from how I handle a project to
+the best time of day to reach me. I'd love to hear how you work, too.
 
-So here's how I work, and how I talk to you while I'm doing it.
+## How I work
 
-## When you send me something
+Send me a request in whatever form comes easiest, whether that's a
+paragraph, a phone call, or a rough mockup. I'll reply with a sketch or
+a few notes on what I understood, so we're on the same page before I
+start building.
 
-You'll get back a sketch, or a short write-up of what I understood.
-Please call out anything I've got wrong.
-
-Send it over however's easiest for you, whether that's a paragraph, a
-call, or a rough mockup. Diagrams stick in my head best, so if
-you've already got one I'd love to see it. If you haven't, I'm happy
-to draw one up and walk through it with you.
+Because diagrams stick in my head best, I'd love to see yours if you
+have one, and if you don't, I'm happy to draw it myself and walk you
+through it.
 
 {% include diagram-workflow.html %}
 
-For anything with real consequences I like to write it up as an RFC,
-usually from the
-[HashiCorp template](https://www.hashicorp.com/en/how-hashicorp-works/articles/rfc-template).
-That keeps the reasoning out in the open, with room for everyone to
-weigh in. I'm happy to use whatever your team already runs on.
+When a change is big enough to affect a lot of people, I start with an
+RFC, a short plan that everyone can read and question before anything
+happens. I usually write mine from the
+[HashiCorp template](https://www.hashicorp.com/en/how-hashicorp-works/articles/rfc-template),
+though I'm glad to follow your team's format if you have one.
 
 ## When to catch me
 
-Mornings tend to be my building hours, and afternoons are better for
-people. If you need me heads-down on something, the morning is your
-best bet. If you'd rather think it through out loud, grab an
-afternoon.
+I do most of my building in the morning, so that's the best time to
+leave me with something that needs focus. Afternoons are for
+conversation, which I look forward to, because hearing how your team
+works day to day helps me build something that fits.
 
-I look forward to the people half. Bouncing an idea around, hearing
-how your team works day to day, finding out what's been driving
-everyone up the wall.
-
-## What I look at first on a new team
-
-I start by taking stock of what's running across configuration and
-endpoints. Systems drift over time, so it's worth seeing the current
-picture before changing anything.
-
-After that I'm chasing two questions. What did nobody write down, and
-what happens fifty times a month? The first is usually sitting in one
-person's head, and that's a lot for anyone to carry alone. The second
-should be automated, and I'd love to take it off your hands.
-
-All of it goes somewhere visible, Jira or whatever you already use.
-You can check on something without having to ask me.
-
-## How we keep in sync
-
-If a project has gone quiet, please nudge me. I run a lot of threads
-and the quiet one always slips.
-
-Ask for an update any time. You won't be bothering me.
-
-If something's wrong, I'd rather hear it early and plainly. For
-anything bigger, writing it down first helps me sit with it properly
-before we talk.
-
-## Reaching me
+## The best way to reach me
 
 | channel | good for | you can expect |
 | --- | --- | --- |
-| Ticket | anything with a deliverable | same working day |
-| Chat | quick unblocks, "is this normal?" | almost instant |
-| Email | external, formal, anything with a paper trail | a day or two |
-| Meeting | decisions, conflict, onboarding, demos | happy to, with an agenda and a written recap |
+| Ticket | anything you need made, fixed, or set up | same working day |
+| Chat | quick questions, "is this normal?" | usually within the hour |
+| Email | formal requests, or people outside the company | a day or two |
+| Meeting | decisions, planning, onboarding, demos | happy to, with an agenda and a written recap |
 
-If something has to wait, I'll tell you rather than leave you
-wondering.
+I'll keep you posted as the work moves along, and you're welcome to check
+in whenever you'd like an update.
 
-## When the work is done
+## Giving me feedback
 
-Whatever I build should keep running without me, automated and
-documented and owned in one place. And if something goes wrong, or
-turns out to be outside my lane, you'll hear it from me early. Usually
-with a name of someone better placed to help.
+I welcome feedback at any stage of a project, and the earlier I hear it,
+the more of it I can build in. For a bigger topic, send me a few lines
+before we meet so I can come prepared with ideas.
 
-The job isn't done when it works. It's done when it keeps working
-without me.
+## When I join a new team
+
+Before I change anything, I get familiar with what's already running and
+why it was set up that way. From there, I look for places where
+documentation would help, and I ask which tasks your team repeats most
+often, since that's usually work I can automate to give you the time
+back.
+
+Everything I find goes into Jira, or whichever tool you already use, so
+you can follow along at any point.
+
+## When I hand things over
+
+I provide documentation along with the work, linking the related tickets
+and adding context where possible, so you can see how a decision was
+made as well as what was built. I'll also write an AI skill, using tools
+your team has approved, that checks references across the documentation
+and helps everything stay consistent as it grows.
+
+## Outside of work
+
+When I'm not working, I forage and blend my own tea, play pickleball,
+and look after a garden where one very determined mint plant does as it
+pleases. If you'd like to team up or swap readmes,
+[come say hi]({{ '/contact/' | relative_url }})!
